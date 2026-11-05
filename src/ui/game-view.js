@@ -1,7 +1,7 @@
 // Hot-seat game screen: hand-over, map interaction, HUD, production, victory.
 import { apply, idleUnits, idleFacilities, roadTurns, productionOptions } from '../logic/game.js';
 import { reachable } from '../logic/movement.js';
-import { attackTargets, healTargets } from '../logic/combat.js';
+import { attackTargets, healTargets, hitChance } from '../logic/combat.js';
 import { ramTargets } from '../logic/ram.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
@@ -63,6 +63,8 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (e.type === 'discovered') out.push('Feind entdeckt!');
       if (e.type === 'captured') out.push(`${BUILDINGS[state.tiles[e.at].building].name} erobert`);
       if (e.type === 'damage') out.push(`Treffer: -${e.amount} ❤`);
+      if (e.type === 'secondServe') out.push('🎾 Fehler – 2. Aufschlag');
+      if (e.type === 'miss') out.push('Daneben!');
       if (e.type === 'counter') out.push('🥋 Gegenschlag!');
       if (e.type === 'ram') out.push('🏉 Gerammt!');
       if (e.type === 'healed') out.push(`➕ Behandelt: +${e.amount} ❤`);
@@ -114,18 +116,20 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   // ---------- selection ----------
   function select(kind, id) {
     sel = kind ? { kind, id } : null; pending = null; rams = {}; merging = false;
-    view.reach = []; view.targets = []; view.heals = []; view.boards = []; view.unloads = []; view.selected = null; view.path = null; view.pathColor = null;
+    view.reach = []; view.targets = []; view.heals = []; view.boards = []; view.unloads = []; view.follows = []; view.chances = {}; view.selected = null; view.path = null; view.pathColor = null;
     if (kind === 'unit') {
       const u = state.units[id];
       view.selected = u.at;
       if (u.owner === state.current) {
         if (!u.hasAttacked && !u.attacksUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
         if (!u.hasMoved && !u.hasAttacked) view.targets = attackTargets(state, id);
+        if (UNITS[u.type].hit) view.chances = Object.fromEntries(view.targets.map(t => [t, Math.round(hitChance(u, state.units[t]) * 100)]));
         rams = ramTargets(state, id);
         view.targets = [...view.targets, ...Object.keys(rams)];
         view.heals = healTargets(state, id);
         view.boards = boardTargets(state, id);       // carriers to climb aboard (green)
         view.unloads = unloadTargets(state, id);     // tiles where the cargo can step off (green)
+        if (state.follow?.unitId === id) view.follows = Object.keys(state.follow.options);   // optional free step (yellow)
       }
     }
     if (kind === 'facility') view.selected = id;
@@ -151,6 +155,8 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (cfg.zoc) line.textContent += ' · 🧱 blockiert Nachbarfelder';
       if (cfg.counter) line.textContent += ' · 🥋 schlägt zurück';
       if (cfg.ram) line.textContent += ' · 🏉 rammt (mind. 2 Felder Anlauf)';
+      if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schaden` : '');
+      if (mine && state.follow?.unitId === u.id) line.textContent += ' · gelbes Feld antippen zum Nachlaufen (freiwillig)';
       if (cfg.splash) line.textContent += ' · 💥 Kugel trifft auch den Gegner dahinter (halbe Kraft)';
       if (cfg.climb) line.textContent += ' · 🧗 klettert; auf dem Berg +2 Sicht; bergab +1 Angriff/Reichweite';
       if (cfg.swim) line.textContent += ' · 🏊 schwimmt; an Land langsam';
@@ -255,6 +261,11 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     if (mine && view.unloads.includes(k) && !seenUnit) {
       const ev = act({ type: 'unload', unitId: me.id, to: k });
       if (ev) select('unit', me.id);
+      return;
+    }
+    if (mine && view.follows.includes(k)) {
+      const ev = act({ type: 'follow', unitId: me.id, to: k });
+      if (ev && state.winner === null) select('unit', me.id);
       return;
     }
     if (mine && view.heals.includes(seenUnit?.id)) {

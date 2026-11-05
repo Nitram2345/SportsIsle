@@ -24,7 +24,7 @@ test('config: new units and their facilities', () => {
 // ---------- soccer: dazed after taking damage ----------
 test('hit soccer player is dazed: next own turn half move (floor), no attack, then normal', () => {
   let s = gameFrom(row()); exploreAll(s, 0); exploreAll(s, 1);
-  const g = place(s, 'golfer', 0, '0,0'); const f = place(s, 'soccer', 1, '3,0'); place(s, 'jogger', 0, '2,0');
+  const g = place(s, 'climber', 0, '1,0'); const f = place(s, 'soccer', 1, '3,0'); place(s, 'jogger', 0, '2,0');
   s = attack(s, g.id, f.id).state;
   assert.equal(s.units[f.id].dazed, true);
   s = end(s);                                   // player 1's turn

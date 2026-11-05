@@ -92,6 +92,7 @@ export function createRenderer(canvas) {
     // markings are hidden while an animation plays
     if (!anim && view.reach?.length) fill(view.reach, 'rgba(80,170,255,.30)', 0.96);
     if (!anim && view.unloads?.length) fill(view.unloads, 'rgba(52,199,89,.35)', 0.96);
+    if (!anim && view.follows?.length) fill(view.follows, 'rgba(255,204,0,.35)', 0.96);
     if (!anim && view.path?.length && view.selected) {
       const col = view.pathColor ?? 'rgba(255,255,255,.9)';
       ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.setLineDash([2, 6]); ctx.lineCap = 'round';
@@ -115,7 +116,10 @@ export function createRenderer(canvas) {
       const targets = new Set(fx ? [] : view.targets ?? []), heals = new Set(fx ? [] : [...(view.heals ?? []), ...(view.boards ?? [])]);
       for (const { u, p } of units) {
         const color = state.players[u.owner].color, feet = p.y + HEX_SIZE * 0.55, k = HEX_SIZE / 19 * 1.08;
-        if (targets.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]); }
+        if (targets.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+          const pct = view.chances?.[u.id];   // hit chance before attacking
+          if (pct !== undefined) { ctx.font = `bold ${Math.round(HEX_SIZE * 0.36)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); ctx.fillStyle = '#fff'; ctx.fillText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); }
+        }
         if (heals.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#34c759'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]); }
         ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(p.x, feet, 11 * k, 3.2 * k, 0, 0, 6.2832); ctx.fill();
         const img = getUnitSprite(u.type, color, u.skin);

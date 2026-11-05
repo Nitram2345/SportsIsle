@@ -6,6 +6,7 @@ import { effective, updateMemory, bonus, maxHp } from './vision.js';
 import { doMove, moveCost } from './movement.js';
 import { doAttack, doHeal } from './combat.js';
 import { doRam } from './ram.js';
+import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
 
@@ -225,6 +226,8 @@ const getUnit = (s, id) => s.units[id] ?? (() => { throw new Error('Einheit nich
 export function apply(state, action) {
   if (state.winner !== null) throw new Error('Das Spiel ist vorbei.');
   const s = structuredClone(state), events = [];
+  // a follow-up offer is good for the very next action only
+  const follow = s.follow; s.follow = null;
   switch (action?.type) {
     case 'move': {
       const u = getUnit(s, action.unitId);
@@ -235,6 +238,12 @@ export function apply(state, action) {
     case 'produce': doProduce(s, action.at, action.unitType, action.rank ?? 0); break;
     case 'pause': doPause(s, action.at); break;
     case 'endTurn': endTurn(s, events); break;
+    case 'follow': {
+      const u = getUnit(s, action.unitId);
+      doFollow(s, u, action.to, follow, events);
+      capture(s, u.at, u.owner, events);
+      break;
+    }
     case 'attack': doAttack(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'heal': doHeal(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'buildRoad': doBuildRoad(s, getUnit(s, action.unitId)); break;

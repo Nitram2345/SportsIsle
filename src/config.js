@@ -92,6 +92,15 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // boat       – moves only on water (all water tiles cost 1).
 // splash     – also hits the enemy on the tile right behind the target with this share of its attack.
 // mergeInto  – two equal canoes side by side merge into this type (button, locked one turn).
+// hit        – chance to hit by distance [1 tile, 2 tiles, ...] (last value for farther; none = always hits).
+// secondServe – a miss gets one more try with this chance (tennis).
+// closeBonus – extra damage share for a hit from the neighbouring tile (golf).
+// follow     – optional free step after the attack (tap a marked tile):
+//              net  – after a hit: 1 tile toward the target or ~60° to its right,
+//              ball – after a hit: as many tiles as the shot, each closer to the target or onto its neighbours,
+//              line – along the ball's line as far as the shot; after a miss in a wider corridor (searching),
+//              back – 1 of the 3 tiles facing away from the target (followDown: not uphill).
+// unloadHeal – a passenger stepping off gets this many hp back.
 UNITS.jogger.multiMove = true;
 UNITS.jogger.roadBuild = true;
 UNITS.hockey.zoc = true;
@@ -108,6 +117,12 @@ UNITS.lifeguard.swim = true;
 UNITS.lifeguard.whistle = true;
 UNITS.lifeguard.carry = 1;
 UNITS.shotput.splash = 0.5;
+UNITS.tennis.hit = [0.65]; UNITS.tennis.secondServe = 0.45; UNITS.tennis.follow = 'net';
+UNITS.soccer.hit = [0.9]; UNITS.soccer.follow = 'ball';
+UNITS.golfer.hit = [0.95, 0.9, 0.65]; UNITS.golfer.closeBonus = 0.25; UNITS.golfer.follow = 'line';
+UNITS.climber.follow = 'back'; UNITS.climber.followDown = true;
+UNITS.shotput.follow = 'back';
+UNITS.lifeguard.unloadHeal = 1;
 // Beach towers stand only on beach or shallow water (overrides TERRAIN.buildable).
 BUILDINGS.tower.onlyOn = ['beach', 'shallow'];
 BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];

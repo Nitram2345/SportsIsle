@@ -52,7 +52,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
   };
 
   if (!reduced) switch (action.type) {
-    case 'move': {
+    case 'move': case 'follow': {
       const ev = events.find(e => e.type === 'moved');
       if (ev) glide(ev.unitId, [ev.from, ...ev.path]);
       break;
@@ -63,6 +63,8 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       for (const e of events) {
         if (e.type === 'counter') { striker = e.unitId; victimFallback = e.targetId; }
         if (e.type === 'splash') splash = true;    // shot put rolls on: no second throw
+        if (e.type === 'secondServe') { strike(striker, before.units[striker].at, before.units[action.targetId].at); pop(striker, before.units[striker].at, '2. Aufschlag', '#ffcc00'); }
+        if (e.type === 'miss') { strike(striker, before.units[striker].at, before.units[e.targetId].at); pop(e.targetId, before.units[e.targetId].at, 'daneben', '#ffffff'); }
         if (e.type === 'whistle') pop(e.targetId, before.units[e.targetId].at, '📣', '#ffcc00');
         if (e.type === 'damage') {
           if (!splash) strike(striker, before.units[striker].at, before.units[e.targetId]?.at ?? at(victimFallback));

@@ -3,6 +3,8 @@ import { UNITS, TERRAIN, BUILDINGS, SPECIALS } from '../config.js';
 import { distance, lineBetween, extend } from './hex.js';
 import { visibleUnits, effective, maxHp, bonus } from './vision.js';
 import { dropCargo } from './transport.js';
+import { followOptions } from './follow.js';
+import { random } from './rng.js';
 
 export function attackRange(state, unit, targetAt) {
   const cfg = UNITS[unit.type];
@@ -65,11 +67,12 @@ export function doAttack(state, unit, targetId, events) {
     if (hurt && distance(unit.at, target.at) === 1) wound(state, target, hurt, events);
     return;
   }
-  const behind = UNITS[unit.type].splash ? extend(unit.at, target.at) : null;
-  hit(state, unit, target, events);
-  counterStrike(state, unit, target, events);
+  const behind = UNITS[unit.type].splash ? extend(unit.at, target.at) : null, targetAt = target.at;
+  const landed = rollHit(state, unit, target, events);
+  if (landed) hit(state, unit, target, events, closeBonus(unit, target));
+  if (landed) counterStrike(state, unit, target, events);
   // shot put: the enemy right behind the target (straight line) takes a share of the attack
-  if (behind && state.units[unit.id]) {
+  if (landed && behind && state.units[unit.id]) {
     const back = Object.values(state.units).find(u => u.at === behind && u.owner !== unit.owner);
     if (back) {
       const atk = Math.floor(effective(unit, 'atk') * UNITS[unit.type].splash);
@@ -78,6 +81,9 @@ export function doAttack(state, unit, targetId, events) {
       wound(state, back, amount, events);
     }
   }
+  // optional free step afterwards (expires with the next action)
+  const options = state.units[unit.id] ? followOptions(state, unit, targetAt, landed) : {};
+  if (Object.keys(options).length) state.follow = { unitId: unit.id, options };
 }
 
 // Physio: own units on neighbouring tiles that are hurt or dazed, not treated this turn.
@@ -121,8 +127,27 @@ export function counterStrike(state, attacker, target, events) {
   }
 }
 
-export function hit(state, attacker, target, events) {
-  wound(state, target, damage(state, attacker, target), events);
+export function hit(state, attacker, target, events, extra = 0) {
+  wound(state, target, Math.round(damage(state, attacker, target) * (1 + extra)), events);
+}
+
+// Chance to hit at this distance (UNITS.hit by distance, last value for farther).
+export const hitChance = (unit, target) => {
+  const h = UNITS[unit.type].hit;
+  return h ? h[Math.min(distance(unit.at, target.at), h.length) - 1] : 1;
+};
+const closeBonus = (unit, target) => distance(unit.at, target.at) === 1 ? UNITS[unit.type].closeBonus ?? 0 : 0;
+
+// Seeded roll; tennis gets a second serve after a miss.
+function rollHit(state, unit, target, events) {
+  if (!UNITS[unit.type].hit || random(state) < hitChance(unit, target)) return true;
+  const second = UNITS[unit.type].secondServe;
+  if (second) {
+    events.push({ type: 'secondServe', unitId: unit.id });
+    if (random(state) < second) return true;
+  }
+  events.push({ type: 'miss', unitId: unit.id, targetId: target.id });
+  return false;
 }
 
 // Apply damage: event, knock-out (drops cargo), soccer daze.

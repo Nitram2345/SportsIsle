@@ -16,7 +16,7 @@ export function moveCost(tile, unit = null) {
 
 // Unit positions split into own and foreign-but-visible (hidden enemies are ignored).
 // zone = tiles next to a visible enemy with zone of control.
-function occupancy(state, unit) {
+export function occupancy(state, unit) {
   const own = new Set(), enemy = new Set(), zone = new Set(), vis = visibleTiles(state, unit.owner);
   for (const u of Object.values(state.units)) {
     if (u.id === unit.id) continue;
@@ -31,7 +31,7 @@ function occupancy(state, unit) {
 
 // Wading: non-swimmers stop when entering shallow water; from shallow water they can
 // make exactly one step (any terrain they could enter), then they are done.
-const wades = (state, unit, k) => !UNITS[unit.type].swim && !UNITS[unit.type].boat && TERRAIN[state.tiles[k].terrain].flags.includes('shallow');
+export const wades = (state, unit, k) => !UNITS[unit.type].swim && !UNITS[unit.type].boat && TERRAIN[state.tiles[k].terrain].flags.includes('shallow');
 
 // Boats may land on a capturable facility right next to water (and capture it); the trip ends there.
 export const landing = (state, unit, k) => !!UNITS[unit.type].boat && !!state.tiles[k]

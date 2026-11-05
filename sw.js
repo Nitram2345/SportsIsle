@@ -1,5 +1,5 @@
 // Offline cache. ponytail: SHELL is maintained by hand; tests/pwa.test.js fails when it drifts. Bump CACHE on every release.
-const CACHE = 'sbi-v23';
+const CACHE = 'sbi-v24';
 const SHELL = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ const SHELL = [
   'src/main.js',
   'src/storage.js',
   'src/logic/combat.js',
+  'src/logic/follow.js',
   'src/logic/game.js',
   'src/logic/hex.js',
   'src/logic/map.js',

@@ -3,7 +3,7 @@
 import { UNITS } from '../config.js';
 import { neighbors, distance } from './hex.js';
 import { moveCost } from './movement.js';
-import { bonus } from './vision.js';
+import { bonus, maxHp } from './vision.js';
 
 // cargo is a list; older saves stored a single unit or null
 export const cargoOf = c => !c?.cargo ? [] : Array.isArray(c.cargo) ? c.cargo : [c.cargo];
@@ -44,8 +44,11 @@ export function doUnload(state, carrier, to, events, cargoId) {
   if (!u) throw new Error('Aussteigen geht erst im nächsten Zug.');
   if (!unloadTargets(state, carrier.id, u.id).includes(to)) throw new Error('Dort kann die Einheit nicht aussteigen.');
   carrier.cargo = cargoOf(carrier).filter(x => x.id !== u.id);
-  state.units[u.id] = { ...u, at: to, hasMoved: true, movesLeft: 0, justBoarded: false };
+  // lifeguard patches the passenger up on the way out
+  const hp = Math.min(maxHp(u), u.hp + (UNITS[carrier.type].unloadHeal ?? 0));
+  state.units[u.id] = { ...u, at: to, hp, hasMoved: true, movesLeft: 0, justBoarded: false };
   events.push({ type: 'unloaded', unitId: u.id, carrierId: carrier.id, from: carrier.at, to });
+  if (hp > u.hp) events.push({ type: 'healed', unitId: u.id, amount: hp - u.hp });
 }
 
 // Carrier knocked out: in deep water the passengers drown; in shallow water or on land
