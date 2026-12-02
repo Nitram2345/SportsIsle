@@ -179,3 +179,15 @@ export const RANK_BONUS = {
   physio: [{}, { heal: 1 }, { gift: true }, { treats: 1 }],          // treats: extra patients per turn
   lifeguard: [{}, { range: 1 }, { carry: 1 }, { range: 1, hurtAdjacent: 1 }],   // carry: extra seats
 };
+
+// Computer players. randomness: share of decisions taken at random; idleChance: a unit just stays;
+// mergeChance: merge/promote an adjacent partner; memory: remembers enemies seen earlier;
+// mapKnown: knows all terrain; follow: uses follow-up steps; danger: weight of threat on a tile;
+// focus: bonus for hitting hurt targets; coordinated: picks the best action over all units;
+// production: 'random' | 'cheap' | 'counter'.
+export const AI_LEVELS = {
+  amateur: { name: 'Einfacher Amateur', randomness: 0.5, idleChance: 0.2, mergeChance: 0.3, memory: false, mapKnown: false, follow: false, danger: 0, focus: 0, coordinated: false, production: 'random' },
+  club: { name: 'Club Spieler', randomness: 0.1, idleChance: 0, mergeChance: 1, memory: true, mapKnown: false, follow: true, danger: 0.2, focus: 0, coordinated: false, production: 'cheap' },
+  national: { name: 'Nationaler Held', randomness: 0, idleChance: 0, mergeChance: 1, memory: true, mapKnown: false, follow: true, danger: 1, focus: 1, coordinated: false, production: 'counter' },
+  pro: { name: 'Internationale Spitze', randomness: 0, idleChance: 0, mergeChance: 1, memory: true, mapKnown: true, follow: true, danger: 1, focus: 1.5, coordinated: true, production: 'counter' },
+};

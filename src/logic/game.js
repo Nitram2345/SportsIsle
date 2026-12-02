@@ -32,7 +32,7 @@ export function createGame(map, players, { seed, startSlots }) {
   const state = {
     version: 1, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
-    players: players.map(p => ({ name: p.name, color: p.color, alive: true })),
+    players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null })),
     current: 0, round: 1, winner: null,
     units: {}, nextId: 1, facilities: {},
     explored: players.map(() => ({})), lastSeen: players.map(() => ({})),
@@ -238,6 +238,13 @@ export function apply(state, action) {
     case 'produce': doProduce(s, action.at, action.unitType, action.rank ?? 0); break;
     case 'pause': doPause(s, action.at); break;
     case 'endTurn': endTurn(s, events); break;
+    case 'notes': {
+      // computer player's private notes; not a game move, so a follow offer stays open
+      if (!s.players[action.pid]?.ai) throw new Error('Nur Computer-Spieler haben Notizen.');
+      s.players[action.pid].notes = action.notes;
+      s.follow = follow;
+      break;
+    }
     case 'follow': {
       const u = getUnit(s, action.unitId);
       doFollow(s, u, action.to, follow, events);
