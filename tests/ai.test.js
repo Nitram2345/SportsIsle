@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AI_LEVELS, PLAYER_COLORS } from '../src/config.js';
-import { apply, createGame } from '../src/logic/game.js';
+import { apply, createGame, freeTilesNear } from '../src/logic/game.js';
 import { observe, knownTile, knownEnemies, nextAction, playTurn } from '../src/logic/ai.js';
 import { BUILDINGS, RULES } from '../src/config.js';
 import { distance } from '../src/logic/hex.js';
@@ -278,4 +278,23 @@ test('pro turn on archipel stays fast', () => {
   do s = playTurn(s, s.current); while (s.current !== 0 && s.winner === null);
   const ms = performance.now() - t0;
   assert.ok(ms < 16 * 500, `${Math.round(ms)} ms`);
+});
+
+test('late-game pro turn stays fast (many units)', () => {
+  const s = mapGame('archipel', ['pro', 'pro']);
+  exploreAll(s, 0); exploreAll(s, 1);
+  const types = ['tennis', 'golfer', 'hockey', 'soccer', 'jogger', 'lifeguard', 'physio', 'rugby', 'swimmer'];
+  // one big front: both sides mixed around player 0's start
+  const home = Object.values(s.units).find(u => u.owner === 0).at;
+  freeTilesNear(s, home, 90).forEach((k, i) => place(s, types[i % types.length], i % 2, k));
+  let worst = 0, t = s;
+  const t0 = performance.now();
+  while (t.current === 0 && t.winner === null) {
+    const a = performance.now(), { action, notes } = nextAction(t, 0);
+    worst = Math.max(worst, performance.now() - a);
+    t = apply(apply(t, { type: 'notes', pid: 0, notes }).state, action).state;
+  }
+  const total = performance.now() - t0;
+  assert.ok(worst < 100, `worst step ${Math.round(worst)} ms`);
+  assert.ok(total < 1500, `turn ${Math.round(total)} ms`);
 });

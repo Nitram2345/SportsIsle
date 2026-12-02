@@ -55,9 +55,10 @@ function context(state, pid, notes) {
   const backup = k => own.filter(o => fights(o) && distance(o.at, k) <= UNITS[o.type].move + UNITS[o.type].range).length;
   const threat = (u, k) => { const a = attackers(k); if (a.length < backup(k)) return 0; return Math.min(1, a.reduce((sum, atk) => sum + Math.max(1, atk - effective(u, 'def')), 0) / u.hp); };
   const own = Object.values(state.units).filter(u => u.owner === pid);
-  const fields = {};
+  const fields = {}, hits = {};
+  const targetsOf = id => hits[id] ??= attackTargets(state, id);   // fog check is costly: once per unit and call
   const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) ? enemies.filter(fights).map(e => e.at) : [])]);
-  return { state, pid, notes, level, tiles, enemies, targets, capturable, threat, field, own };
+  return { state, pid, notes, level, tiles, enemies, targets, capturable, threat, field, own, targetsOf };
 }
 
 const SCOUT = 6;     // an unexplored tile counts as a goal this far away (known goals nearby win)
@@ -99,16 +100,16 @@ function tileScore(c, u, k, pull) {
 const roll = c => random(c.notes);
 
 // All candidate actions of one unit with scores (stay = 0 is implicit).
-function candidates(c, u) {
+function candidates(c, u, moves = true) {
   const { state, level } = c, out = [];
   const fresh = !u.hasMoved && !u.hasAttacked;
   if (fresh || (u.attacksUsed && !u.hasAttacked)) {
-    for (const id of attackTargets(state, u.id)) {
+    for (const id of c.targetsOf(u.id)) {
       const t = state.units[id], max = maxHp(t);
       let score;
       if (UNITS[u.type].whistle) {
         score = effective(t, 'atk');
-        if (level.coordinated && c.own.some(o => o.id !== u.id && !o.hasMoved && !o.hasAttacked && !c.notes.done.includes(o.id) && attackTargets(state, o.id).includes(id))) score += 3;
+        if (level.coordinated && c.own.some(o => o.id !== u.id && !o.hasMoved && !o.hasAttacked && !c.notes.done.includes(o.id) && c.targetsOf(o.id).includes(id))) score += 3;
       } else {
         const dmg = damage(state, u, t);
         score = dmg * hitChance(u, t) + (dmg >= t.hp ? max : 0);
@@ -130,7 +131,7 @@ function candidates(c, u) {
   const partners = [...mergeTargets(state, u.id).map(id => ['merge', id]), ...promoteTargets(state, u.id).map(id => ['promote', id])];
   if (partners.length && (level.mergeChance >= 1 || roll(c) < level.mergeChance))
     for (const [type, withId] of partners) out.push({ score: 4, action: { type, unitId: u.id, withId } });
-  if (!u.hasAttacked && !u.attacksUsed) {
+  if (moves && !u.hasAttacked && !u.attacksUsed) {
     const pull = pullOf(c, u), here = tileScore(c, u, u.at, pull);
     for (const [k, path] of Object.entries(reachable(state, u.id))) {
       const score = tileScore(c, u, k, pull) - here;
@@ -191,14 +192,15 @@ export function nextAction(state, pid) {
   const open = c.own.filter(u => !notes.done.includes(u.id) && !u.building && !u.mergeLock)
     .sort((a, b) => unitNo(a.id) - unitNo(b.id));
   let pick = null;
-  for (const u of open) {
+  // coordinated: the best strike (attack, daze, ram, heal, merge) of all units first, then walk;
+  // moves are scored one unit at a time, so a turn stays O(units) in path searches
+  if (c.level.coordinated)
+    for (const u of open) for (const x of candidates(c, u, false)) if (!pick || x.score > pick.score) pick = x;
+  if (!pick) for (const u of open) {
     if (c.level.idleChance && roll(c) < c.level.idleChance) { done(u.id); continue; }
     const best = choose(c, u);
-    if (!best) { done(u.id); continue; }
-    if (!c.level.coordinated) { pick = best; break; }
-    // coordinated: strike first (weaken, daze), then walk
-    const rank = x => (x.action.type === 'move' ? 0 : FAR) + x.score;
-    if (!pick || rank(best) > rank(pick)) pick = best;
+    if (best) { pick = best; break; }
+    done(u.id);
   }
   if (pick) {
     if (pick.done || pick.action.type === 'merge' || pick.action.type === 'promote') done(pick.action.unitId);
