@@ -102,3 +102,12 @@ test('lifeguard: passenger gets 1 hp back when stepping off', () => {
   assert.equal(r.state.units[t.id].hp, 6);
   assert.ok(r.events.some(e => e.type === 'healed' && e.amount === 1));
 });
+
+test('follow from shallow water: only one tile, like any move out of it', () => {
+  const s = setup(['UGGGGGGG', 'GGGGGGGG', 'GGGGGGGG']);
+  const g = place(s, 'golfer', 0, '0,0'), e = place(s, 'karate', 1, '3,0');
+  const r = attackWith(s, g.id, e.id, true);
+  const paths = Object.values(r.state.follow?.options ?? {});
+  assert.ok(paths.length, 'some follow offered');
+  assert.ok(paths.every(p => p.length === 1), JSON.stringify(paths));
+});

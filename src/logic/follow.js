@@ -12,6 +12,7 @@ const height = (state, k) => TERRAIN[state.tiles[k].terrain].height;
 
 // Destination -> path over tiles the unit may use; stepOk(from, to) shapes the follow.
 function paths(state, unit, steps, stepOk) {
+  if (wades(state, unit, unit.at)) steps = 1;   // out of shallow water: one tile only (as doMove)
   const { own, enemy, zone } = occupancy(state, unit), out = {};
   let front = [[unit.at, []]];
   for (let i = 0; i < steps; i++) {
