@@ -24,6 +24,8 @@ const $ = id => document.getElementById(id);
 export function startGameView(initial, { renderer, canvas, show, onExit }) {
   let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', rams = {}, busy = false, merging = false, skippedQueue = [];
   // computer turns: shown from the view of the human who holds the device (null = spectate, no fog)
+  // UNKNOWN: started/resumed in a computer's turn with several humans – nobody's map may show
+  const UNKNOWN = -1;
   let watcher = null, spectating = false, running = true;
   const isAI = pid => !!state.players[pid].ai;
   const humans = () => state.players.map((p, i) => p.alive && !p.ai ? i : -1).filter(i => i >= 0);
@@ -34,7 +36,10 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   saveGame(state);
 
   const viewerNow = () => isAI(state.current) ? watcher : state.current;
-  const redraw = () => { Object.assign(view, { state, viewer: viewerNow() }); renderer.draw(view); if (!isAI(state.current)) updateNext(); };
+  const redraw = () => {
+    if (viewerNow() === UNKNOWN) { view.state = null; renderer.draw({ ...view, state: null }); return; }
+    Object.assign(view, { state, viewer: viewerNow() }); renderer.draw(view); if (!isAI(state.current)) updateNext();
+  };
 
   // "Next unit": cycles through own units that have not acted yet; when none is left the
   // button gives way to a "all moved" note.
@@ -333,7 +338,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     $('handoff-round').textContent = state.round;
     $('handoff-note').textContent = eliminatedNote; eliminatedNote = '';
     clearTimeout(toast.timer); $('toast').classList.remove('show');
-    view.viewer = state.current; view.state = null;  // never draw the map behind the hand-over
+    view.state = null; view.viewer = state.current;  // never draw the map behind the hand-over
     renderer.draw({ ...view, state: null });
     show('handoff');
   }
@@ -383,17 +388,20 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const out = r.events.filter(e => e.type === 'eliminated').map(e => `${state.players[e.player].name} ist ausgeschieden`);
       if (out.length) eliminatedNote = [eliminatedNote, ...out].filter(Boolean).join('\n');
       if (state.winner !== null) return victory();
+      // next is a human: straight to the hand-over, never draw their view for the old holder
+      if (!isAI(state.current)) { busy = false; $('hud-end').disabled = false; return passTurn(); }
       if (isAI(state.current)) { const n = state.players[state.current]; $('hud-dot').style.background = n.color; $('hud-name').textContent = `🤖 ${n.name} spielt …`; $('hud-round').textContent = state.round; }
       redraw();
       return setTimeout(computerStep, 0);
     }
+    if (watcher === UNKNOWN) return state.winner !== null ? victory() : setTimeout(computerStep, 0);
     const seen = watcher === null ? null : [visibleTiles(before, watcher), visibleTiles(state, watcher)];
     const visible = !seen || spots(before, r.action).some(k => seen[0].has(k)) || spots(state, r.action).some(k => seen[1].has(k));
     if (!visible) return state.winner !== null ? victory() : setTimeout(computerStep, 0);
     describe(r.events);
     const a = buildAnim(before, state, r.action, r.events, { size: HEX_SIZE, reduced: REDUCED });
     Object.assign(view, { state, viewer: watcher });
-    const next = () => { if (state.winner !== null) victory(); else { redraw(); setTimeout(computerStep, 0); } };
+    const next = () => { if (!running) return; if (state.winner !== null) victory(); else { redraw(); setTimeout(computerStep, 0); } };
     if (a?.duration) renderer.play(a).then(next); else next();
   }
 
@@ -462,7 +470,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   // start / continue: a computer's turn runs right away (watched by the first human, if any);
   // a single human never needs the hand-over screen
   const people = humans();
-  if (isAI(state.current)) { watcher = people[0] ?? null; computerTurn(); }
+  if (isAI(state.current)) { watcher = people.length > 1 ? UNKNOWN : people[0] ?? null; computerTurn(); }
   else if (people.length === 1) beginTurn();
   else handoff();
 }
