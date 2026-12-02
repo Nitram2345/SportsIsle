@@ -2,7 +2,7 @@
 import { loadMap, saveMap, validateMap, uniqueMapId } from './logic/map.js';
 import { createGame, suggestStarts } from './logic/game.js';
 import { parseKey, hexToPixel } from './logic/hex.js';
-import { PLAYER_COLORS, RULES } from './config.js';
+import { PLAYER_COLORS, RULES, AI_LEVELS } from './config.js';
 import { createRenderer } from './render/renderer.js';
 import { preloadSvgs } from './render/sprites.js';
 import { startGameView } from './ui/game-view.js';
@@ -68,15 +68,17 @@ async function pickMap() {
 
 function playerRows() {
   const n = Number($('new-count').value), box = $('new-players');
-  const old = [...box.querySelectorAll('.player-row')].map(r => ({ name: r.querySelector('input').value, color: r.querySelector('select').value }));
+  const old = [...box.querySelectorAll('.player-row')].map(r => ({ name: r.querySelector('input').value, color: r.querySelector('.color').value, ai: r.querySelector('.ai').value }));
   box.innerHTML = '';
   for (let i = 0; i < n; i++) {
     const row = document.createElement('div'); row.className = 'player-row';
     const color = old[i]?.color ?? PLAYER_COLORS[i];
     row.innerHTML = `<span class="swatch" style="background:${color}"></span><input type="text" maxlength="16">`
-      + `<select aria-label="Farbe">${PLAYER_COLORS.map((c, j) => `<option value="${c}" ${c === color ? 'selected' : ''} style="background:${c}">${j + 1}</option>`).join('')}</select>`;
+      + `<select class="color" aria-label="Farbe">${PLAYER_COLORS.map((c, j) => `<option value="${c}" ${c === color ? 'selected' : ''} style="background:${c}">${j + 1}</option>`).join('')}</select>`
+      + `<select class="ai" aria-label="Spieler"><option value="">Mensch</option>${Object.entries(AI_LEVELS).map(([id, l]) => `<option value="${id}">${l.name}</option>`).join('')}</select>`;
     row.querySelector('input').value = old[i]?.name ?? `Spieler ${i + 1}`;
-    row.querySelector('select').onchange = e => { row.querySelector('.swatch').style.background = e.target.value; };
+    row.querySelector('.ai').value = old[i]?.ai ?? '';
+    row.querySelector('.color').onchange = e => { row.querySelector('.swatch').style.background = e.target.value; };
     box.append(row);
   }
   ng.seed = Date.now() | 0;
@@ -100,7 +102,7 @@ function preview() {
     ctx.fillStyle = t.building ? '#eee' : COL[t.terrain] ?? '#6f9440';
     ctx.beginPath(); ctx.arc(p.x, p.y, size * 0.95, 0, 6.3); ctx.fill();
   }
-  const rows = [...$('new-players').querySelectorAll('select')];
+  const rows = [...$('new-players').querySelectorAll('.color')];
   ng.slots.forEach((slot, i) => {
     const [x, y] = parseKey(m.starts[slot].at), p = hexToPixel(x, y, size);
     ctx.fillStyle = rows[i]?.value ?? PLAYER_COLORS[i]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
@@ -115,7 +117,7 @@ $('new-reroll').onclick = () => reroll(true);
 $('new-players').addEventListener('change', preview);
 $('new-start').onclick = () => {
   if (!ng.map) return;
-  const players = [...$('new-players').querySelectorAll('.player-row')].map((r, i) => ({ name: r.querySelector('input').value.trim() || `Spieler ${i + 1}`, color: r.querySelector('select').value }));
+  const players = [...$('new-players').querySelectorAll('.player-row')].map((r, i) => ({ name: r.querySelector('input').value.trim() || `Spieler ${i + 1}`, color: r.querySelector('.color').value, ai: r.querySelector('.ai').value || null }));
   if (new Set(players.map(p => p.color)).size !== players.length) { alert('Jeder Spieler braucht eine eigene Farbe.'); return; }
   try { play(createGame(ng.map, players, { seed: ng.seed, startSlots: ng.slots })); }
   catch (err) { $('new-map-info').textContent = err.message; }

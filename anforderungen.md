@@ -5,7 +5,7 @@ Lebendes Dokument: beschreibt den **aktuellen** Stand des Spiels. Bei jeder Änd
 - Ursprüngliches Design (MVP): `docs/superpowers/specs/2026-10-28-sports-battle-isle-mvp-design.md`
 - Spielwerte: Quelle der Wahrheit ist `src/config.js`. Die Tabellen hier sind ein Abbild davon.
 
-Stand: 2026-11-02 (Kanu landet an Sportstätten)
+Stand: 2026-12-02 (Computer-Gegner)
 
 ---
 
@@ -20,11 +20,34 @@ Rundenbasiertes Strategiespiel auf Hex-Karte im Geiste von **Battle Isle 2**, mi
 
 ## 2. Partie
 
-1. Map und Spielerzahl wählen (2 bis Anzahl Startpunkte, max. 16). Name und Farbe je Spieler, keine doppelten Farben.
+1. Map und Spielerzahl wählen (2 bis Anzahl Startpunkte, max. 16). Name, Farbe und **Mensch oder Computer** (mit Stufe) je Spieler, keine doppelten Farben.
 2. Startpunkte werden möglichst weit auseinander vorgeschlagen, neu würfeln möglich. Einheiten unbenutzter Startpunkte entfallen, ihre Sportstätten werden neutral.
-3. Spieler ziehen reihum. Vor jedem Zug verdeckt ein **Übergabe-Bildschirm** die Karte vollständig („Gerät an … geben“). Ausscheiden wird dort angezeigt.
+3. Spieler ziehen reihum. Vor dem Zug eines **Menschen** verdeckt ein **Übergabe-Bildschirm** die Karte vollständig („Gerät an … geben“), aber nur wenn das Gerät wirklich den Besitzer wechselt: spielt nur ein Mensch mit, sieht er ihn nie. Ausscheiden wird dort angezeigt (ohne Übergabe als kurze Meldung).
 4. **Verloren** hat, wer weder Einheiten noch Sportstätten besitzt. **Gewonnen** hat der letzte Übrige.
-5. Der Spielstand wird nach jeder Aktion im Browser gespeichert (ein Spielstand).
+5. Der Spielstand wird nach jeder Aktion im Browser gespeichert (ein Spielstand). Wird ein Spiel während eines Computerzugs fortgesetzt, spielt der Computer sofort weiter.
+
+### 2.1 Computer-Gegner
+
+Jeder Platz kann ein Computer sein (regelbasiert, keine KI, kein Netz), beliebig gemischt – auch nur Computer. Vier Stufen, alle fair; stärkere spielen nur besser. Werte in `AI_LEVELS` (`src/config.js`), Logik in `src/logic/ai.js`.
+
+| Stufe | Verhalten |
+|---|---|
+| **Einfacher Amateur** | wählt oft (50 %) eine zufällige erlaubte Aktion, lässt manchmal Einheiten stehen, nutzt kein Nachlaufen, legt nur zufällig zusammen (wenn zwei passende Einheiten schon nebeneinander stehen), baut zufällig. |
+| **Club Spieler** | meist der beste Angriff (erwarteter Schaden = Schaden × Trefferchance, Ausschalten zuerst), erobert nahe Sportstätten, achtet kaum auf Gefahr, baut die schnellste Einheit. |
+| **Nationaler Held** | meidet zusätzlich Felder, auf denen er unterlegen ist und die Einheit fallen könnte, schickt Verletzte zum Physio, legt gezielt zusammen, konzentriert Angriffe auf angeschlagene Ziele, baut nach Wert (Angriff, HP, Reichweite; Boote/Schwimmer am Wasser, ein Physio wenn keiner da). |
+| **Internationale Spitze** | wie Nationaler Held, plus abgestimmte Reihenfolge (erst alle Angriffe/Pfiffe, dann Züge; Pfiff bevorzugt auf Ziele, die andere noch angreifen können). |
+
+| Stufe | Kennt Gelände | Merkt sich gesehene Gegner |
+|---|---|---|
+| Einfacher Amateur | nur erkundete Felder | nein |
+| Club Spieler | nur erkundete Felder | ja |
+| Nationaler Held | nur erkundete Felder | ja |
+| Internationale Spitze | ganze Karte | ja |
+
+- **Kein Schummeln:** sonst sieht der Computer nur seinen Nebel, baut normal schnell, hat keine Bonuswerte und ändert den Spielstand nur über dieselben Aktionen wie ein Mensch. Erinnerte Gegner zählen für Gefahr und Planung, angegriffen werden sie erst, wenn sie wieder sichtbar sind; sieht er ihr Feld leer, vergisst er sie.
+- **Erkunden:** Wege plant er über erkundete Felder; Unerkundetes ist Ziel, nicht Weg. Ziele: Sportstätten, die ihm nicht gehören, und (für Kämpfer) bekannte Gegner; sonst unerkundetes Land.
+- Sein Würfel für Zufallsentscheidungen ist ein eigener (gespeichert in seinen Notizen), die Angriffswürfel des Spiels bleiben unberührt: dieselben Aktionen ergeben dasselbe Spiel.
+- Nicht genutzt: Einsteigen/Aussteigen beim Rettungsschwimmer, Wegebau.
 
 ## 3. Karte
 
@@ -148,7 +171,7 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 - **💥 Kugelstoßer:** greift nur das Nachbarfeld an; die Kugel trifft zusätzlich den Gegner auf dem Feld direkt dahinter (gerade Linie vom Kugelstoßer aus) mit halber Angriffskraft (Geländeverteidigung zählt, kann ausschalten). Eigene Einheiten dahinter werden nicht getroffen. Langsam (Bewegung 2), viele HP. Hat die 4 Stufen.
 - **🎯 Trefferchance:** Tennis 65 % (daneben: automatisch 2. Aufschlag mit 45 %), Fußball 90 %, Golf nach Entfernung 1/2/3 Felder: 95/90/65 %. Alle anderen treffen immer. Daneben = kein Schaden, der Angriff ist trotzdem verbraucht. Gewürfelt wird mit dem Spiel-Zufall (Seed, wiederholbar). Die Chance steht beim Zielen unter dem rot markierten Ziel.
 - **⛳ Golfer aus nächster Nähe:** trifft er vom Nachbarfeld aus, macht er 25 % mehr Schaden (gerundet).
-- **👣 Nachlaufen/Zurückweichen nach dem Angriff (freiwillig, kostenlos):** gelb markierte Felder; antippen führt den Schritt aus, jede andere Aktion lässt die Chance verfallen. Das Feld muss frei, begehbar und erkundet sein; Kontrollzonen, seichtes Wasser und Entdeckungsstopp gelten wie beim normalen Ziehen. Richtungen nach dem echten Winkel Schütze → Ziel (nicht nach Gitterachsen).
+- **👣 Nachlaufen/Zurückweichen nach dem Angriff (freiwillig, kostenlos):** gelb markierte Felder; antippen führt den Schritt aus, jede andere Aktion lässt die Chance verfallen. Das Feld muss frei, begehbar und erkundet sein; Kontrollzonen, seichtes Wasser (aus dem seichten Wasser nur 1 Feld) und Entdeckungsstopp gelten wie beim normalen Ziehen. Richtungen nach dem echten Winkel Schütze → Ziel (nicht nach Gitterachsen).
   - Tennis (nur nach Treffer): 1 Feld ans Netz (Richtung Ziel) oder das Feld rund 60° rechts davon, oder stehen bleiben.
   - Fußball (nur nach Treffer): so viele Felder wie die Schussweite (1 oder 2); jeder Schritt näher ans Ziel oder auf ein Feld direkt neben dem Ziel.
   - Golf: nach Treffer entlang der geraden Linie zum Ziel (höchstens ein halbes Feld daneben), höchstens so weit wie der Schlag; nach Fehlschlag sucht er den Ball in einem breiteren Korridor (1,5 Felder).
@@ -204,6 +227,9 @@ Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Son
 - **Info-Feld** unten: Werte, Fähigkeiten, Zustände (Buffs, angeschlagen, Wegebau), Produktion bei Sportstätten, Aktionsknöpfe (Weg anlegen / abbrechen).
 - Kurze Meldungen bei Ereignissen (Treffer, Gegenschlag, erobert, entdeckt, Weg fertig …).
 - Menü: Weiterspielen, Hauptmenü (Spiel bleibt gespeichert), Spiel aufgeben.
+- **Neues Spiel:** je Spieler eine Auswahl „Mensch / Einfacher Amateur / Club Spieler / Nationaler Held / Internationale Spitze“.
+- **Computerzüge** laufen ohne Übergabe. Die Karte zeigt die Sicht des Menschen, der zuletzt gespielt hat (er hält das Gerät noch); Aktionen, die er sehen kann, werden animiert, der Rest geschieht verdeckt. Oben steht „🤖 <Name> spielt …“, Eingaben sind gesperrt. Danach Übergabe an den nächsten Menschen (oder direkt weiter, wenn es derselbe ist).
+- **Kein Mensch mehr im Spiel** (letzter ausgeschieden oder nur Computer): Hinweis mit „Weiter zuschauen“ (ohne Nebel, die Computer spielen bis zum Sieg) oder „Hauptmenü“.
 
 ## 10. Darstellung
 
@@ -230,3 +256,4 @@ Kurz und schnell, Eingaben sind während einer Animation gesperrt. Die Spiellogi
 - Online-Multiplayer über Server (Aktionen sind bereits als `apply(state, action)` gekapselt).
 - Weitere Einheiten (Ideen: Trainer, Radfahrer, Schiedsrichter).
 - Startpunkte beim neuen Spiel von Hand wählen; eigene Maps löschen.
+- Computer-Gegner: Rettungsschwimmer als Fähre nutzen, Wege bauen.

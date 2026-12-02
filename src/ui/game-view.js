@@ -5,7 +5,8 @@ import { attackTargets, healTargets, hitChance } from '../logic/combat.js';
 import { ramTargets } from '../logic/ram.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
-import { visibleUnits, knownOwner, effective, maxHp, bonus } from '../logic/vision.js';
+import { visibleUnits, visibleTiles, knownOwner, effective, maxHp, bonus } from '../logic/vision.js';
+import { nextAction } from '../logic/ai.js';
 import { parseKey, hexToPixel, pixelToHex } from '../logic/hex.js';
 import { UNITS, BUILDINGS, SPECIALS, TERRAIN, RANKS } from '../config.js';
 import { HEX_SIZE } from '../render/renderer.js';
@@ -22,13 +23,18 @@ const $ = id => document.getElementById(id);
 
 export function startGameView(initial, { renderer, canvas, show, onExit }) {
   let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', rams = {}, busy = false, merging = false, skippedQueue = [];
+  // computer turns: shown from the view of the human who holds the device (null = spectate, no fog)
+  let watcher = null, spectating = false, running = true;
+  const isAI = pid => !!state.players[pid].ai;
+  const humans = () => state.players.map((p, i) => p.alive && !p.ai ? i : -1).filter(i => i >= 0);
   const camera = createCamera();
   const view = { camera, state, viewer: null, selected: null, reach: [], targets: [] };
 
   renderer.setMap(state.tiles, state.width, state.height);
   saveGame(state);
 
-  const redraw = () => { Object.assign(view, { state, viewer: state.current }); renderer.draw(view); updateNext(); };
+  const viewerNow = () => isAI(state.current) ? watcher : state.current;
+  const redraw = () => { Object.assign(view, { state, viewer: viewerNow() }); renderer.draw(view); if (!isAI(state.current)) updateNext(); };
 
   // "Next unit": cycles through own units that have not acted yet; when none is left the
   // button gives way to a "all moved" note.
@@ -332,8 +338,80 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     show('handoff');
   }
 
+  // ---------- computer turns ----------
+  function passTurn() {
+    if (state.winner !== null) return;
+    if (isAI(state.current)) return computerTurn();
+    if (state.current === watcher) beginTurn(); else handoff();
+  }
+
+  function computerTurn() {
+    show('game');
+    busy = true; sel = null; pending = null;
+    Object.assign(view, { selected: null, reach: [], targets: [], heals: [], boards: [], unloads: [], follows: [], chances: {}, path: null });
+    const p = state.players[state.current];
+    $('hud-dot').style.background = p.color;
+    $('hud-name').textContent = `🤖 ${p.name} spielt …`;
+    $('hud-round').textContent = state.round;
+    $('hud-next').hidden = true; $('hud-done').hidden = true; $('hud-end').disabled = true;
+    $('hud-info').innerHTML = '';
+    redraw();
+    setTimeout(computerStep, 0);
+  }
+
+  // where an action happens, before and after (for "can the watcher see it?")
+  const spots = (s, a) => [a.at, a.to, s.units[a.unitId]?.at, s.units[a.targetId]?.at, a.path?.at(-1)].filter(Boolean);
+
+  function computerStep() {
+    if (!running || state.winner !== null) return;
+    if (!isAI(state.current)) { busy = false; $('hud-end').disabled = false; return passTurn(); }
+    if (!spectating && !humans().length) return noHumansLeft();
+    const pid = state.current, before = state;
+    let r;
+    try {
+      const { action, notes } = nextAction(state, pid);
+      const noted = apply(state, { type: 'notes', pid, notes }).state;
+      r = { action, ...apply(noted, action) };
+    } catch (err) {
+      console.error(err);   // never get stuck: a broken computer move just ends its turn
+      r = { action: { type: 'endTurn' }, ...apply(state, { type: 'endTurn' }) };
+    }
+    state = r.state;
+    if (r.events.some(e => e.type === 'roadBuilt')) renderer.setMap(state.tiles, state.width, state.height);
+    saveGame(state);
+    if (r.action.type === 'endTurn') {
+      const out = r.events.filter(e => e.type === 'eliminated').map(e => `${state.players[e.player].name} ist ausgeschieden`);
+      if (out.length) eliminatedNote = [eliminatedNote, ...out].filter(Boolean).join('\n');
+      if (state.winner !== null) return victory();
+      if (isAI(state.current)) { const n = state.players[state.current]; $('hud-dot').style.background = n.color; $('hud-name').textContent = `🤖 ${n.name} spielt …`; $('hud-round').textContent = state.round; }
+      redraw();
+      return setTimeout(computerStep, 0);
+    }
+    const seen = watcher === null ? null : [visibleTiles(before, watcher), visibleTiles(state, watcher)];
+    const visible = !seen || spots(before, r.action).some(k => seen[0].has(k)) || spots(state, r.action).some(k => seen[1].has(k));
+    if (!visible) return state.winner !== null ? victory() : setTimeout(computerStep, 0);
+    describe(r.events);
+    const a = buildAnim(before, state, r.action, r.events, { size: HEX_SIZE, reduced: REDUCED });
+    Object.assign(view, { state, viewer: watcher });
+    const next = () => { if (state.winner !== null) victory(); else { redraw(); setTimeout(computerStep, 0); } };
+    if (a?.duration) renderer.play(a).then(next); else next();
+  }
+
+  function noHumansLeft() {
+    const d = $('menu-dialog'), body = $('menu-body');
+    body.innerHTML = '<p>Kein Mensch mehr im Spiel</p>';
+    const btn = (label, fn, alt) => { const b = document.createElement('button'); b.className = 'btn' + (alt ? ' alt' : ''); b.textContent = label; b.onclick = () => { d.close(); fn(); }; body.append(b); };
+    btn('Weiter zuschauen', () => { spectating = true; watcher = null; redraw(); setTimeout(computerStep, 0); });
+    btn('Hauptmenü', leave, true);
+    d.showModal();
+  }
+
+  function leave() { running = false; detach?.(); onExit(); }
+
   function beginTurn() {
     show('game');
+    watcher = state.current; busy = false; $('hud-end').disabled = false;
+    if (eliminatedNote) { toast(eliminatedNote); eliminatedNote = ''; }
     skippedQueue = [];   // skips only last for the current turn
     const p = state.players[state.current];
     $('hud-dot').style.background = p.color;
@@ -344,6 +422,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   }
 
   function victory() {
+    running = false;
     clearGame();
     detach?.();
     $('victory-name').textContent = state.players[state.winner].name;
@@ -355,16 +434,16 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   $('hud-next').onclick = () => { if (!busy) nextUnit(); };
   $('hud-end').onclick = () => {
     if (busy) return;
-    const ev = act({ type: 'endTurn' });
-    if (ev && state.winner === null) handoff();
+    const pid = state.current, ev = act({ type: 'endTurn' });
+    if (ev && state.winner === null) { watcher = pid; passTurn(); }
   };
   $('hud-menu').onclick = () => {
     const d = $('menu-dialog'), body = $('menu-body');
     body.innerHTML = '';
     const btn = (label, fn, alt) => { const b = document.createElement('button'); b.className = 'btn' + (alt ? ' alt' : ''); b.textContent = label; b.onclick = () => { d.close(); fn(); }; body.append(b); };
     btn('Weiterspielen', () => {});
-    btn('Zum Hauptmenü (Spiel bleibt gespeichert)', () => { detach?.(); onExit(); }, true);
-    btn('Spiel aufgeben und löschen', () => { if (confirm('Spiel wirklich löschen?')) { clearGame(); detach?.(); onExit(); } }, true);
+    btn('Zum Hauptmenü (Spiel bleibt gespeichert)', leave, true);
+    btn('Spiel aufgeben und löschen', () => { if (confirm('Spiel wirklich löschen?')) { clearGame(); leave(); } }, true);
     d.showModal();
   };
 
@@ -380,5 +459,10 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     screenOf: k => { const [c, r] = parseKey(k), p = hexToPixel(c, r, HEX_SIZE); return [(p.x - camera.x) * camera.zoom, (p.y - camera.y) * camera.zoom + canvas.getBoundingClientRect().top]; },
   };
 
-  handoff();
+  // start / continue: a computer's turn runs right away (watched by the first human, if any);
+  // a single human never needs the hand-over screen
+  const people = humans();
+  if (isAI(state.current)) { watcher = people[0] ?? null; computerTurn(); }
+  else if (people.length === 1) beginTurn();
+  else handoff();
 }

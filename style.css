@@ -19,9 +19,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3a5c; fon
 .menu .big { font-size: 28px; font-weight: 700; margin: 0 0 12px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 #new-players { display: grid; gap: 6px; width: min(360px, 100%); }
-.player-row { display: flex; gap: 6px; align-items: center; }
+.player-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .player-row input[type=text] { flex: 1; min-width: 0; }
 .player-row select { width: 64px; }
+.player-row > * { box-sizing: border-box; }
+.player-row select.ai { width: 104px; padding-inline: 6px; }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; flex: none; }
 #new-preview { width: min(360px, 100%); height: auto; border-radius: 10px; background: #0d1520; }
 
