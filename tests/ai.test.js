@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AI_LEVELS, PLAYER_COLORS } from '../src/config.js';
 import { apply, createGame } from '../src/logic/game.js';
-import { observe, knownTile, knownEnemies } from '../src/logic/ai.js';
-import { gameFrom, mapFrom, place } from './helpers.js';
+import { observe, knownTile, knownEnemies, nextAction } from '../src/logic/ai.js';
+import { distance } from '../src/logic/hex.js';
+import { readFileSync } from 'node:fs';
+import { loadMap as parseMap } from '../src/logic/map.js';
+import { gameFrom, mapFrom, place, exploreAll } from './helpers.js';
 
 const duo = () => { const s = gameFrom(row()); place(s, 'jogger', 0, '0,0'); place(s, 'jogger', 1, '11,0'); return s; };
 
@@ -99,4 +102,122 @@ test('knownEnemies lists visible and remembered enemies', () => {
   s.units[e.id].at = '10,0'; s.units[w.id].at = '5,0';
   const notes = observe(s, 0);
   assert.deepEqual(knownEnemies(s, 0, notes).map(x => [x.id, x.at, x.visible]), [[e.id, '2,0', false]]);
+});
+
+// --- nextAction ---
+// one computer step: store the notes, then apply the action
+function step(s) {
+  const pid = s.current, { action, notes } = nextAction(s, pid);
+  const t = apply(s, { type: 'notes', pid, notes }).state;
+  return { s: apply(t, action).state, action };
+}
+const field = (w, h) => Array.from({ length: h }, () => 'G'.repeat(w));
+const ai = (s, level, rng) => { s.players[0].ai = level; if (rng !== undefined) s.players[0].notes = { rng, turn: 0, done: [], seen: {} }; return s; };
+
+test('club attacks the target it can knock out', () => {
+  let hits = 0;
+  for (let rng = 1; rng <= 10; rng++) {
+    const s = ai(gameFrom(field(10, 1)), 'club', rng);
+    place(s, 'golfer', 0, '0,0');
+    place(s, 'tennis', 1, '1,0');
+    const weak = place(s, 'jogger', 1, '2,0');
+    s.units[weak.id].hp = 1;
+    const { action } = nextAction(s, 0);
+    if (action.type === 'attack' && action.targetId === weak.id) hits++;
+  }
+  assert.ok(hits >= 8, `knock-out chosen ${hits}/10`);
+});
+
+test('national prefers a safe tile over a threatened one', () => {
+  const s = ai(gameFrom(field(30, 7), { buildings: { '29,3': 'park' } }), 'national');
+  exploreAll(s, 0);
+  const p = place(s, 'physio', 0, '0,3');
+  place(s, 'golfer', 0, '9,6');                       // watcher: sees the hockey players
+  const hockeys = ['9,3', '9,2', '10,3'].map(k => place(s, 'hockey', 1, k).at);
+  const threatened = k => hockeys.some(h => distance(h, k) <= 5);
+  assert.ok(threatened('4,3'), 'straight tile toward the goal is threatened');
+  const { action } = nextAction(s, 0);
+  assert.equal(action.type, 'move');
+  assert.equal(action.unitId, p.id);
+  const dest = action.path.at(-1);
+  assert.ok(!threatened(dest), `chose ${dest}`);
+  assert.ok(distance(dest, '29,3') < distance('0,3', '29,3'), 'still moved toward the goal');
+});
+
+test('captures a free facility in reach', () => {
+  const s = ai(gameFrom(field(10, 3), { buildings: { '2,1': 'park' } }), 'club', 3);
+  exploreAll(s, 0);
+  const j = place(s, 'jogger', 0, '0,1');
+  place(s, 'jogger', 1, '9,2');
+  s.units[j.id].at = '0,1';
+  const { action } = nextAction(s, 0);
+  assert.equal(action.type, 'move');
+  assert.equal(action.path.at(-1), '2,1');
+});
+
+test('scouts when nothing is known', () => {
+  const s = ai(gameFrom(field(20, 3)), 'club', 4);
+  const j = place(s, 'jogger', 0, '0,1');
+  place(s, 'jogger', 1, '19,1');
+  const unknown = Object.keys(s.tiles).filter(k => !s.explored[0][k]);
+  const near = at => Math.min(...unknown.map(k => distance(at, k)));
+  const { action } = nextAction(s, 0);
+  assert.equal(action.type, 'move');
+  assert.ok(near(action.path.at(-1)) < near(j.at));
+});
+
+test('amateur sometimes merges an adjacent partner', () => {
+  const types = new Set();
+  for (let rng = 1; rng <= 20; rng++) {
+    const s = ai(gameFrom(field(10, 3)), 'amateur', rng);
+    exploreAll(s, 0);
+    place(s, 'tennis', 0, '0,1');
+    place(s, 'tennis', 0, '1,1');
+    place(s, 'jogger', 1, '9,2');
+    types.add(nextAction(s, 0).action.type === 'promote' ? 'promote' : 'other');
+  }
+  assert.deepEqual([...types].sort(), ['other', 'promote']);
+});
+
+test('uses the follow offer only from club up', () => {
+  const offered = (level, rng) => {
+    const s = ai(gameFrom(field(10, 1)), level, rng);
+    exploreAll(s, 0);
+    const g = place(s, 'golfer', 0, '0,0');
+    const e = place(s, 'karate', 1, '3,0');
+    place(s, 'jogger', 1, '9,0');
+    let t = apply(s, { type: 'attack', unitId: g.id, targetId: e.id }).state;
+    assert.equal(t.follow?.unitId, g.id, 'golfer gets a follow offer');
+    return nextAction(t, 0).action.type;
+  };
+  assert.equal(offered('club', 1), 'follow');
+  for (let rng = 1; rng <= 10; rng++) assert.notEqual(offered('amateur', rng), 'follow');
+});
+
+test('stuck units: turn always ends', () => {
+  let s = ai(gameFrom(['GGGGGGGG', 'GGGGGGGG', 'GGGGGGGG']), 'club', 7);
+  exploreAll(s, 0);
+  const t = place(s, 'tennis', 0, '0,0'); s.units[t.id].dazedNow = true; s.units[t.id].movesLeft = 0;
+  const j = place(s, 'jogger', 0, '7,0'); s.units[j.id].building = { at: '7,0', left: 2 };
+  const so = place(s, 'soccer', 0, '3,1');
+  for (const k of ['2,1', '4,1', '2,0', '3,0', '2,2', '3,2']) place(s, 'physio', 0, k);
+  s.units[so.id].movesLeft = 4;
+  place(s, 'jogger', 1, '7,2');
+  for (let i = 0; i < 20; i++) {
+    const r = step(s);
+    if (r.action.type === 'endTurn') return;
+    s = r.s;
+  }
+  assert.fail('no endTurn within 20 steps');
+});
+
+const loadMap = id => parseMap(JSON.parse(readFileSync(`maps/${id}.json`, 'utf8')));
+const mapGame = (id, levels, seed = 1) => {
+  const m = loadMap(id), n = levels.length;
+  return createGame(m, levels.map((ai, i) => ({ name: `P${i}`, color: PLAYER_COLORS[i], ai })), { seed, startSlots: [...Array(n).keys()] });
+};
+
+test('every action is legal', () => {
+  let s = mapGame('duell', ['club', 'club']);
+  for (let i = 0; s.round <= 10 && s.winner === null; i++) { assert.ok(i < 5000, 'too many steps'); s = step(s).s; }
 });
