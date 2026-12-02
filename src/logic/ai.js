@@ -129,7 +129,8 @@ const roll = c => random(c.notes);
 function candidates(c, u, moves = true) {
   const { state, level } = c, out = [];
   const fresh = !u.hasMoved && !u.hasAttacked;
-  if (fresh || (u.attacksUsed && !u.hasAttacked)) {
+  // a loaded carrier ferries; attacking would end its move for the turn
+  if ((fresh || (u.attacksUsed && !u.hasAttacked)) && !(carries(u) && cargoOf(u).length)) {
     for (const id of c.targetsOf(u.id)) {
       const t = state.units[id], max = maxHp(t);
       let score;

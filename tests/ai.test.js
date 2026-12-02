@@ -371,3 +371,14 @@ test('every bundled map: all levels play rounds', () => {
     while (s.round <= 8 && s.winner === null) s = playTurn(s, s.current);
   }
 });
+
+test('loaded carrier ferries instead of whistling', () => {
+  let s = islands('national');
+  const t = place(s, 'tennis', 0, '2,1'), c = place(s, 'lifeguard', 0, '3,1');
+  place(s, 'swimmer', 1, '5,1');                       // enemy in whistle range
+  place(s, 'jogger', 1, '12,1');
+  s = apply(s, { type: 'board', unitId: t.id, carrierId: c.id }).state;
+  const { action } = nextAction(s, 0);
+  assert.equal(action.unitId, c.id);
+  assert.equal(action.type, 'move');
+});
