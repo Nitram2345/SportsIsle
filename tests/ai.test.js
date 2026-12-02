@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AI_LEVELS, PLAYER_COLORS } from '../src/config.js';
 import { apply, createGame } from '../src/logic/game.js';
-import { observe, knownTile, knownEnemies, nextAction } from '../src/logic/ai.js';
+import { observe, knownTile, knownEnemies, nextAction, playTurn } from '../src/logic/ai.js';
+import { BUILDINGS, RULES } from '../src/config.js';
 import { distance } from '../src/logic/hex.js';
 import { readFileSync } from 'node:fs';
 import { loadMap as parseMap } from '../src/logic/map.js';
@@ -220,4 +221,61 @@ const mapGame = (id, levels, seed = 1) => {
 test('every action is legal', () => {
   let s = mapGame('duell', ['club', 'club']);
   for (let i = 0; s.round <= 10 && s.winner === null; i++) { assert.ok(i < 5000, 'too many steps'); s = step(s).s; }
+});
+
+// --- production and full turns ---
+const ownFacility = (s, at, pid = 0) => { s.facilities[at].owner = pid; return s.facilities[at]; };
+
+test('production at the unit cap does not throw', () => {
+  const s = ai(gameFrom(field(12, 6), { buildings: { '0,0': 'tennis' } }), 'national');
+  exploreAll(s, 0);
+  ownFacility(s, '0,0');
+  for (let i = 0; i < RULES.unitCap; i++) place(s, 'physio', 0, `${i % 10 + 1},${Math.floor(i / 10)}`);
+  place(s, 'jogger', 1, '11,5');
+  for (const u of Object.values(s.units)) if (u.owner === 0) { u.hasMoved = true; u.movesLeft = 0; u.hasAttacked = true; }
+  const { action } = nextAction(s, 0);
+  assert.notEqual(action.type, 'produce');
+});
+
+test('facility gets something to build', () => {
+  for (const level of ['club', 'national']) {
+    const s = ai(gameFrom(field(8, 3), { buildings: { '0,0': 'golf' } }), level, 1);
+    exploreAll(s, 0);
+    ownFacility(s, '0,0');
+    place(s, 'jogger', 1, '7,2');
+    const { action } = nextAction(s, 0);
+    assert.equal(action.type, 'produce', level);
+    assert.ok(BUILDINGS.golf.produces.includes(action.unitType), level);
+  }
+});
+
+test('each level finishes rounds without errors', () => {
+  for (const level of Object.keys(AI_LEVELS)) {
+    let s = mapGame('duell', [level, level]);
+    while (s.round <= 40 && s.winner === null) s = playTurn(s, s.current);
+  }
+});
+
+test('deterministic', () => {
+  const run = () => { let s = mapGame('duell', ['club', 'amateur'], 3); while (s.round <= 15 && s.winner === null) s = playTurn(s, s.current); return JSON.stringify(s); };
+  assert.equal(run(), run());
+});
+
+test('stronger levels beat the amateur', () => {
+  const score = (s, pid) => Object.values(s.facilities).filter(f => f.owner === pid).length * 3 + Object.values(s.units).filter(u => u.owner === pid).length;
+  let wins = 0;
+  for (let seed = 1; seed <= 5; seed++) {
+    let s = mapGame('duell', ['national', 'amateur'], seed);
+    while (s.round <= 60 && s.winner === null) s = playTurn(s, s.current);
+    if (s.winner === 0 || (s.winner === null && score(s, 0) > score(s, 1))) wins++;
+  }
+  assert.ok(wins >= 4, `national won ${wins}/5`);
+});
+
+test('pro turn on archipel stays fast', () => {
+  let s = mapGame('archipel', Array(16).fill('pro'));
+  const t0 = performance.now();
+  do s = playTurn(s, s.current); while (s.current !== 0 && s.winner === null);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 16 * 500, `${Math.round(ms)} ms`);
 });
