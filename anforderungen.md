@@ -45,7 +45,7 @@ Jeder Platz kann ein Computer sein (regelbasiert, keine KI, kein Netz), beliebig
 | Internationale Spitze | ganze Karte | ja |
 
 - **Kein Schummeln:** sonst sieht der Computer nur seinen Nebel, baut normal schnell, hat keine Bonuswerte und ändert den Spielstand nur über dieselben Aktionen wie ein Mensch. Erinnerte Gegner zählen für Gefahr und Planung, angegriffen werden sie erst, wenn sie wieder sichtbar sind; sieht er ihr Feld leer, vergisst er sie.
-- **Erkunden:** Wege plant er über erkundete Felder; Unerkundetes ist Ziel, nicht Weg. Ziele: Sportstätten, die ihm nicht gehören, und (für Kämpfer) bekannte Gegner; sonst unerkundetes Land.
+- **Erkunden:** Wege plant er über erkundete Felder; Unerkundetes ist Ziel, nicht Weg. Erkundet wird vor allem mit den **Späher-Einheiten** Jogger und 1er-Kanu (`scout` in `src/config.js`): sie suchen unerkundetes Land und Sportstätten und jagen keine Gegner. Alle anderen ziehen zu Sportstätten, die ihm nicht gehören, und (Kämpfer) zu bekannten Gegnern; ins Unerkundete nur, wenn in der Nähe nichts Bekanntes ist.
 - Sein Würfel für Zufallsentscheidungen ist ein eigener (gespeichert in seinen Notizen), die Angriffswürfel des Spiels bleiben unberührt: dieselben Aktionen ergeben dasselbe Spiel.
 - Nicht genutzt: Einsteigen/Aussteigen beim Rettungsschwimmer, Wegebau.
 

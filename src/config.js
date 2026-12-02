@@ -103,6 +103,7 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // unloadHeal – a passenger stepping off gets this many hp back.
 UNITS.jogger.multiMove = true;
 UNITS.jogger.roadBuild = true;
+UNITS.jogger.scout = true;   // computer players explore with these first
 UNITS.hockey.zoc = true;
 UNITS.soccer.zoc = true;
 UNITS.soccer.dazeOnHit = true;
@@ -129,7 +130,7 @@ BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];
 
 // Canoes: only the 1er is built; two equal canoes merge into the next size.
 // Each step: move +1, hp and attack x1.4 (from the 1er, rounded per level), defence unchanged.
-UNITS.canoe1.boat = true; UNITS.canoe1.ram = true;
+UNITS.canoe1.boat = true; UNITS.canoe1.ram = true; UNITS.canoe1.scout = true;
 for (const [from, to, n, step] of [['canoe1', 'canoe2', 2, 1], ['canoe2', 'canoe4', 4, 2], ['canoe4', 'canoe8', 8, 3]]) {
   const a = UNITS[from], base = UNITS.canoe1;
   UNITS[to] = { ...a, name: `${n}er-Kanu`, hp: Math.round(base.hp * 1.4 ** step), atk: Math.round(base.atk * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };

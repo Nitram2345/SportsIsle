@@ -57,11 +57,13 @@ function context(state, pid, notes) {
   const own = Object.values(state.units).filter(u => u.owner === pid);
   const fields = {}, hits = {};
   const targetsOf = id => hits[id] ??= attackTargets(state, id);   // fog check is costly: once per unit and call
-  const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) ? enemies.filter(fights).map(e => e.at) : [])]);
+  // scouts look for land and facilities, not for fights
+  const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? enemies.filter(fights).map(e => e.at) : [])]);
   return { state, pid, notes, level, tiles, enemies, targets, capturable, threat, field, own, targetsOf };
 }
 
-const SCOUT = 6;     // an unexplored tile counts as a goal this far away (known goals nearby win)
+const SCOUT = 6;     // an unexplored tile counts as a goal this far away for scouts (known goals nearby win)
+const EXPLORE = 20;  // ... and this far for all other units: they explore only with nothing known nearby
 const FAR = 1000;    // no goal reachable
 
 // Move cost from every known tile to the nearest goal for this unit type, over known passable
@@ -70,7 +72,8 @@ function goalField(state, pid, type, goals) {
   const unit = { type }, dist = {}, buckets = [];
   const push = (k, d) => { if (d < (dist[k] ?? Infinity)) { dist[k] = d; (buckets[d] ??= []).push(k); } };
   for (const k of goals) push(k, 0);
-  for (const k of Object.keys(state.tiles)) if (!knownTile(state, pid, k)) push(k, SCOUT);
+  const far = UNITS[type].scout ? SCOUT : EXPLORE;
+  for (const k of Object.keys(state.tiles)) if (!knownTile(state, pid, k)) push(k, far);
   for (let d = 0; d < buckets.length; d++) for (const k of buckets[d] ?? []) {
     if (dist[k] !== d) continue;
     const enter = d === 0 || !knownTile(state, pid, k) ? 1 : moveCost(state.tiles[k], unit);

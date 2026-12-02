@@ -298,3 +298,17 @@ test('late-game pro turn stays fast (many units)', () => {
   assert.ok(worst < 100, `worst step ${Math.round(worst)} ms`);
   assert.ok(total < 1500, `turn ${Math.round(total)} ms`);
 });
+
+// --- scouting and ferry ---
+test('scout explores while a fighter heads for a known enemy', () => {
+  const s = ai(gameFrom(field(24, 5)), 'club', 2);
+  for (const k of Object.keys(s.tiles)) if (+k.split(',')[0] <= 13) s.explored[0][k] = true;
+  const t = place(s, 'tennis', 0, '6,2'), j = place(s, 'jogger', 0, '6,1');
+  const e = place(s, 'jogger', 1, '1,4');
+  s.players[0].notes = { rng: 2, turn: 0, done: [], seen: { [e.id]: { type: 'jogger', owner: 1, at: '1,4', hp: 6, rank: 0 } } };
+  const dests = {};
+  let x = s;
+  for (let i = 0; i < 2; i++) { const r = step(x); if (r.action.type === 'move') dests[r.action.unitId] = r.action.path.at(-1); x = r.s; }
+  assert.ok(distance(dests[t.id], '1,4') < distance('6,2', '1,4'), 'tennis toward the enemy');
+  assert.ok(distance(dests[j.id], '14,1') < distance('6,1', '14,1'), `jogger toward unexplored land, went ${dests[j.id]}`);
+});
