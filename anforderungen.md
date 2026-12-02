@@ -47,7 +47,8 @@ Jeder Platz kann ein Computer sein (regelbasiert, keine KI, kein Netz), beliebig
 - **Kein Schummeln:** sonst sieht der Computer nur seinen Nebel, baut normal schnell, hat keine Bonuswerte und ändert den Spielstand nur über dieselben Aktionen wie ein Mensch. Erinnerte Gegner zählen für Gefahr und Planung, angegriffen werden sie erst, wenn sie wieder sichtbar sind; sieht er ihr Feld leer, vergisst er sie.
 - **Erkunden:** Wege plant er über erkundete Felder; Unerkundetes ist Ziel, nicht Weg. Erkundet wird vor allem mit den **Späher-Einheiten** Jogger und 1er-Kanu (`scout` in `src/config.js`): sie suchen unerkundetes Land und Sportstätten und jagen keine Gegner. Alle anderen ziehen zu Sportstätten, die ihm nicht gehören, und (Kämpfer) zu bekannten Gegnern; ins Unerkundete nur, wenn in der Nähe nichts Bekanntes ist.
 - Sein Würfel für Zufallsentscheidungen ist ein eigener (gespeichert in seinen Notizen), die Angriffswürfel des Spiels bleiben unberührt: dieselben Aktionen ergeben dasselbe Spiel.
-- Nicht genutzt: Einsteigen/Aussteigen beim Rettungsschwimmer, Wegebau.
+- **Übersetzen:** Kann eine Landeinheit kein Ziel über bekanntes Land erreichen (auch kein unerkundetes Land), wartet sie auf eine Fähre: sie läuft zum nächsten eigenen Rettungsschwimmer mit freiem Platz und steigt ein. Ein leerer Rettungsschwimmer schwimmt zu wartenden Einheiten; ein beladener schwimmt dorthin, wo der Passagier sein Ziel erreicht, und lässt ihn im nächsten Zug aussteigen. Als Abkürzung (wenn es auch zu Land ginge) setzt er nicht über. Ab Club gezielt, der Amateur nur zufällig. Fehlt ein Rettungsschwimmer, während Einheiten warten, bauen Nationaler Held und Internationale Spitze bevorzugt einen.
+- Nicht genutzt: Wegebau.
 
 ## 3. Karte
 
@@ -256,4 +257,4 @@ Kurz und schnell, Eingaben sind während einer Animation gesperrt. Die Spiellogi
 - Online-Multiplayer über Server (Aktionen sind bereits als `apply(state, action)` gekapselt).
 - Weitere Einheiten (Ideen: Trainer, Radfahrer, Schiedsrichter).
 - Startpunkte beim neuen Spiel von Hand wählen; eigene Maps löschen.
-- Computer-Gegner: Rettungsschwimmer als Fähre nutzen, Wege bauen.
+- Computer-Gegner: Wege bauen; Übersetzen auch als Abkürzung.

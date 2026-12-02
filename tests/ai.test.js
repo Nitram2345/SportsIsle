@@ -312,3 +312,62 @@ test('scout explores while a fighter heads for a known enemy', () => {
   assert.ok(distance(dests[t.id], '1,4') < distance('6,2', '1,4'), 'tennis toward the enemy');
   assert.ok(distance(dests[j.id], '14,1') < distance('6,1', '14,1'), `jogger toward unexplored land, went ${dests[j.id]}`);
 });
+
+// two islands: 0..2 and 10..12 on row 1, park on the far one, sea between (shallow at the shores)
+const islands = level => {
+  const s = ai(gameFrom(['WWWWWWWWWWWWW', 'GGGUWWWWWUGGG', 'WWWWWWWWWWWWW'], { buildings: { '11,1': 'park' } }), level, 5);
+  exploreAll(s, 0);
+  return s;
+};
+const toTurnOf = (s, pid) => { let t = s; do t = apply(t, { type: 'endTurn' }).state; while (t.current !== pid); return t; };
+
+test('stranded unit boards an adjacent carrier', () => {
+  const s = islands('club');
+  place(s, 'tennis', 0, '2,1');
+  const c = place(s, 'lifeguard', 0, '3,1');
+  place(s, 'jogger', 1, '12,1');
+  const { action } = nextAction(s, 0);
+  assert.deepEqual([action.type, action.carrierId], ['board', c.id]);
+});
+
+test('loaded carrier waits a turn before unloading', () => {
+  let s = islands('club');
+  const t = place(s, 'tennis', 0, '2,1'), c = place(s, 'lifeguard', 0, '3,1');
+  place(s, 'jogger', 1, '12,1');
+  s = apply(s, { type: 'board', unitId: t.id, carrierId: c.id }).state;
+  for (let i = 0; i < 20; i++) {
+    const r = step(s);
+    assert.notEqual(r.action.type, 'unload');
+    if (r.action.type === 'endTurn') break;
+    s = r.s;
+  }
+  s.units[c.id].at = '9,1';
+  s = toTurnOf(s, 0);
+  const { action } = nextAction(s, 0);
+  assert.equal(action.type, 'unload');
+  assert.equal(action.unitId, c.id);
+  assert.equal(action.to, '10,1');
+});
+
+test('stuck unit without carrier just stays', () => {
+  let s = islands('club');
+  place(s, 'tennis', 0, '2,1');
+  place(s, 'swimmer', 0, '1,1');
+  place(s, 'jogger', 1, '12,1');
+  for (let i = 0; i < 10; i++) {
+    const r = step(s);
+    assert.notEqual(r.action.type, 'board');
+    if (r.action.type === 'endTurn') return;
+    s = r.s;
+  }
+  assert.fail('no endTurn within 10 steps');
+});
+
+test('every bundled map: all levels play rounds', () => {
+  const levels = Object.keys(AI_LEVELS);
+  for (const e of JSON.parse(readFileSync('maps/index.json', 'utf8'))) {
+    const id = e.file.replace('.json', ''), n = Math.min(4, loadMap(id).starts.length);
+    let s = mapGame(id, Array.from({ length: n }, (_, i) => levels[i % 4]));
+    while (s.round <= 8 && s.winner === null) s = playTurn(s, s.current);
+  }
+});

@@ -8,6 +8,7 @@ import { apply, productionOptions, idleFacilities } from './game.js';
 import { reachable, moveCost } from './movement.js';
 import { attackTargets, damage, hitChance, healTargets } from './combat.js';
 import { ramTargets } from './ram.js';
+import { boardTargets, unloadTargets, cargoOf, seats } from './transport.js';
 import { mergeTargets, promoteTargets } from './merge.js';
 
 const levelOf = (state, pid) => AI_LEVELS[state.players[pid].ai] ?? AI_LEVELS.amateur;
@@ -68,12 +69,12 @@ const FAR = 1000;    // no goal reachable
 
 // Move cost from every known tile to the nearest goal for this unit type, over known passable
 // terrain (units ignored); unexplored tiles are goals too (scouting), never routes.
-function goalField(state, pid, type, goals) {
+function goalField(state, pid, type, goals, explore = true) {
   const unit = { type }, dist = {}, buckets = [];
   const push = (k, d) => { if (d < (dist[k] ?? Infinity)) { dist[k] = d; (buckets[d] ??= []).push(k); } };
   for (const k of goals) push(k, 0);
   const far = UNITS[type].scout ? SCOUT : EXPLORE;
-  for (const k of Object.keys(state.tiles)) if (!knownTile(state, pid, k)) push(k, far);
+  if (explore) for (const k of Object.keys(state.tiles)) if (!knownTile(state, pid, k)) push(k, far);
   for (let d = 0; d < buckets.length; d++) for (const k of buckets[d] ?? []) {
     if (dist[k] !== d) continue;
     const enter = d === 0 || !knownTile(state, pid, k) ? 1 : moveCost(state.tiles[k], unit);
@@ -87,10 +88,32 @@ const nearest = (from, list) => list.reduce((best, k) => best === null || distan
 
 // How far k is from where the unit wants to go: a physio when hurt (careful levels),
 // else enemies / facilities, else unexplored land.
+// ---------- ferry ----------
+// A land unit with no goal it can reach over known land waits for a carrier.
+const carries = u => !!UNITS[u.type].carry;
+const waiting = (c, u) => !carries(u) && !UNITS[u.type].swim && !UNITS[u.type].boat && c.field(u.type)[u.at] === undefined;
+const waitingUnits = c => c.waitingMemo ??= c.own.filter(u => waiting(c, u));
+// the passenger that may step off now (not the one that just boarded)
+const passenger = u => cargoOf(u).find(x => !x.justBoarded) ?? cargoOf(u)[0];
+// carrier with a passenger: toward any tile from which the passenger reaches a goal
+function ferryField(c, carrier, type) {
+  c.ferryMemo ??= {};
+  return c.ferryMemo[carrier.type + '>' + type] ??= goalField(c.state, c.pid, carrier.type, Object.keys(c.field(type)), false);
+}
+
 function pullOf(c, u) {
   if (c.level.danger > 0 && u.hp < maxHp(u) / 2) {
     const medic = nearest(u.at, c.own.filter(o => o.id !== u.id && UNITS[o.type].heal).map(o => o.at));
     if (medic) return k => distance(k, medic);
+  }
+  if (carries(u) && cargoOf(u).length) { const f = ferryField(c, u, passenger(u).type); return k => f[k] ?? FAR; }
+  if (carries(u) && waitingUnits(c).length) {
+    const w = nearest(u.at, waitingUnits(c).map(o => o.at));
+    return k => distance(k, w);
+  }
+  if (waiting(c, u)) {
+    const ferry = nearest(u.at, c.own.filter(o => carries(o) && cargoOf(o).length < seats(o)).map(o => o.at));
+    return k => ferry ? distance(k, ferry) : FAR;
   }
   const f = c.field(u.type);
   return k => f[k] ?? FAR;
@@ -130,6 +153,13 @@ function candidates(c, u, moves = true) {
   for (const id of healTargets(state, u.id)) {
     const t = state.units[id];
     out.push({ score: maxHp(t) - t.hp + (t.dazed || t.dazedNow ? 3 : 0), action: { type: 'heal', unitId: u.id, targetId: id } });
+  }
+  if (!u.hasMoved && !u.hasAttacked && waiting(c, u))
+    for (const carrierId of boardTargets(state, u.id)) out.push({ score: 8, action: { type: 'board', unitId: u.id, carrierId }, done: true });
+  if (carries(u) && cargoOf(u).length) {
+    const p = passenger(u), f = c.field(p.type);
+    for (const to of unloadTargets(state, u.id))
+      if (f[to] !== undefined) out.push({ score: Math.max(1, 20 - f[to]), action: { type: 'unload', unitId: u.id, to } });
   }
   const partners = [...mergeTargets(state, u.id).map(id => ['merge', id]), ...promoteTargets(state, u.id).map(id => ['promote', id])];
   if (partners.length && (level.mergeChance >= 1 || roll(c) < level.mergeChance))
@@ -180,9 +210,10 @@ function production(c, at) {
   const near = hexesInRange(at, 4, state.width, state.height).filter(k => knownTile(state, pid, k));
   const wet = near.filter(k => TERRAIN[state.tiles[k].terrain].flags.includes('water')).length >= 0.3 * near.length && c.enemies.length + c.targets.length > 0;
   const medic = c.own.some(u => UNITS[u.type].heal);
+  const ferryWanted = !c.own.some(carries) && waitingUnits(c).length > 0;
   const value = o => {
     const u = UNITS[o.unitType];
-    return u.atk * (u.hit?.[0] ?? 1) + u.hp / 2 + u.range * 2 + (wet && (u.boat || u.swim) ? 4 : 0) + (u.heal && !medic ? 3 : 0) - o.time;
+    return u.atk * (u.hit?.[0] ?? 1) + u.hp / 2 + u.range * 2 + (wet && (u.boat || u.swim) ? 4 : 0) + (u.heal && !medic ? 3 : 0) + (u.carry && ferryWanted ? 5 : 0) - o.time;
   };
   return options.filter(o => o.rank === 0 || o.time <= 2 * base(o.unitType)).reduce((a, b) => value(b) > value(a) ? b : a);
 }
