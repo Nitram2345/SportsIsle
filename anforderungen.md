@@ -106,7 +106,7 @@ Betreten (auch Durchlaufen) gibt einen Bonus für **3 eigene Züge**; der Zug de
 |---|---|
 | ⚡ Sprint | Bewegung +2 |
 | 💪 Kraftraum | Stärke +2 |
-| 😌 Schutzschild | Gelassenheit +1 |
+| 😌 Ruhepol | Gelassenheit +1 |
 
 ### 3.4 Nebel der Sicht (zweistufig)
 1. **Nie erkundet:** gleiche Farbe wie der Bereich außerhalb der Karte – der Spieler erkennt nicht einmal die Kartengröße.
@@ -126,7 +126,7 @@ Sicht kommt von eigenen Einheiten und eigenen Sportstätten; Gelände blockiert 
 ## 5. Anspielen und Schreck
 
 - **Schreck:** `max(1, Stärke − (Gelassenheit + Geländebonus des Ziels))`.
-- **Schlagbahn:** gezählt werden nur Felder **zwischen** Anspielende und Ziel; liegt die Linie auf einer Kante, blockiert sie nur, wenn beide Felder blockieren. Einheiten blockieren nie.
+- **Schlagbahn:** gezählt werden nur Felder **zwischen** anspielender Einheit und Ziel; liegt die Linie auf einer Kante, blockiert sie nur, wenn beide Felder blockieren. Einheiten blockieren nie.
 - **Straßenbonus:** steht das Ziel auf einer Straße, reicht der Schlag 1 Feld weiter (bei Einheiten mit Straßenbonus).
 - Ziele müssen für den eigenen Spieler sichtbar sein (eine andere eigene Einheit darf das Ziel „sehen“).
 
@@ -134,7 +134,7 @@ Sicht kommt von eigenen Einheiten und eigenen Sportstätten; Gelände blockiert 
 
 Alle Einheiten gibt es in männlicher, weiblicher und diverser Darstellung mit zufälligem **Skin** (Variante, Hautton, Frisur), der für die Lebensdauer der Einheit gleich bleibt und keinen Einfluss auf das Spiel hat. Die Spielerfarbe zeigt sich an der Kleidung.
 
-| Einheit | Herstellung | Motivation | Angr. | Vert. | Bew. | Sicht | Bauzeit | Reichw. | Blockiert durch | Besonderheit |
+| Einheit | Herstellung | Motivation | Stärke | Gel. | Bew. | Sicht | Bauzeit | Reichw. | Blockiert durch | Besonderheit |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Golfer | Golfplatz | 8 | 4 | 1 | 3 | 3 | 3 | 3 | Berg | schlägt über Hügel |
 | Tennisspieler | Tennisanlage | 10 | 5 | 2 | 3 | 2 | 2 | 2 | Berg, Hügel, Gebäude | |
@@ -165,7 +165,7 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 | 4 | Profi | 🏆 + Goldschein | × 1,4³ |
 
 - Werte werden vom Grundwert aus gerechnet und gerundet (Tennis: Motivation 10/14/20/27, Stärke 5/7/10/14). Bewegung, Gelassenheit, Reichweite und Sicht bleiben gleich.
-- **Aufsteigen:** zwei eigene Einheiten gleicher Sportart und gleicher Stufe nebeneinander, die in diesem Zug noch nichts getan haben, werden per Knopf „Zusammenlegen“ zu einer Einheit der nächsten Stufe (auf dem Feld des Partners, Schreck anteilig erhalten). Sie ist in diesem und im nächsten eigenen Zug unbeweglich („Trainingslager“). Bei mehreren Partnern wird der Partner angetippt (grün markiert).
+- **Aufsteigen:** zwei eigene Einheiten gleicher Sportart und gleicher Stufe nebeneinander, die in diesem Zug noch nichts getan haben, werden per Knopf „Zusammenlegen“ zu einer Einheit der nächsten Stufe (auf dem Feld des Partners, verlorene Motivation bleibt anteilig erhalten). Sie ist in diesem und im nächsten eigenen Zug unbeweglich („Trainingslager“). Bei mehreren Partnern wird der Partner angetippt (grün markiert).
 - Im Info-Feld steht die Kurzform (Freizeit · Club · National · Profi), der volle Name als Tooltip.
 - **Höhere Stufen direkt herstellen:** Sobald ein Spieler eine Stufe einer Sportart zum ersten Mal von Hand zusammengelegt hat, kann er diese Stufe (und alle darunter) in allen eigenen Sportstätten dieser Sportart direkt herstellen – auch National und Profi, auch bei Helfern. Gilt pro Spieler und pro Sportart. Bauzeit: Club × 2, National × 4, Profi × 8; die Verzögerung ab 30 Einheiten kommt einfach obendrauf. Die Einheit hat volle Motivation und ist sofort einsatzbereit (kein Trainingslager). Wird eine Sportstätte übernommen, startet die Produktion beim neuen Besitzer neu; höhere Stufen nur, wenn er sie selbst freigeschaltet hat.
 - **Helfer** (Jogger, Physiotherapeut, Rettungsschwimmer) haben dieselben 4 Stufen. Ihre Motivation steigt × 1,4 je Stufe, ihre Stärke nicht; dafür bekommen sie eigene Boni (addieren sich):
@@ -193,7 +193,7 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 - **💥 Kugelstoßer:** spielt nur das Nachbarfeld an; die Kugel trifft zusätzlich den Gegner auf dem Feld direkt dahinter (gerade Linie vom Kugelstoßer aus) mit halber Stärke (Geländebonus zählt, kann zum Aufgeben bringen). Eigene Einheiten dahinter werden nicht getroffen. Langsam (Bewegung 2), viel Motivation. Hat die 4 Stufen.
 - **🎯 Trefferchance:** Tennis 65 % (daneben: automatisch 2. Aufschlag mit 45 %), Fußball 90 %, Golf nach Entfernung 1/2/3 Felder: 95/90/65 %. Alle anderen treffen immer. Daneben = kein Schreck, das Anspielen ist trotzdem verbraucht. Gewürfelt wird mit dem Spiel-Zufall (Seed, wiederholbar). Die Chance steht beim Zielen unter dem rot markierten Ziel.
 - **⛳ Golfer aus nächster Nähe:** trifft er vom Nachbarfeld aus, macht er 25 % mehr Schreck (gerundet).
-- **👣 Nachlaufen/Zurückweichen nach dem Anspielen (freiwillig, kostenlos):** gelb markierte Felder; antippen führt den Schritt aus, jede andere Aktion lässt die Chance verfallen. Das Feld muss frei, begehbar und erkundet sein; Manndeckungen, seichtes Wasser (aus dem seichten Wasser nur 1 Feld) und Entdeckungsstopp gelten wie beim normalen Ziehen. Richtungen nach dem echten Winkel Schütze → Ziel (nicht nach Gitterachsen).
+- **👣 Nachlaufen/Zurückweichen nach dem Anspielen (freiwillig, kostenlos):** gelb markierte Felder; antippen führt den Schritt aus, jede andere Aktion lässt die Chance verfallen. Das Feld muss frei, begehbar und erkundet sein; Manndeckungen, seichtes Wasser (aus dem seichten Wasser nur 1 Feld) und Entdeckungsstopp gelten wie beim normalen Ziehen. Richtungen nach dem echten Winkel Spieler → Ziel (nicht nach Gitterachsen).
   - Tennis (nur nach Treffer): 1 Feld ans Netz (Richtung Ziel) oder das Feld rund 60° rechts davon, oder stehen bleiben.
   - Fußball (nur nach Treffer): so viele Felder wie die Schussweite (1 oder 2); jeder Schritt näher ans Ziel oder auf ein Feld direkt neben dem Ziel.
   - Golf: nach Treffer entlang der geraden Linie zum Ziel (höchstens ein halbes Feld daneben), höchstens so weit wie der Schlag; nach Fehlschlag sucht er den Ball in einem breiteren Korridor (1,5 Felder).
@@ -202,7 +202,7 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 - **🛶 Kanu:** fährt nur auf Wasser (tief, seicht, Fluss: je 1 Punkt; seichtes Wasser bremst es nicht), kann nicht an Land – Ausnahme: es darf auf eine übernehmbare Sportstätte direkt am Wasser fahren (1 Punkt) und übernimmt sie damit; dort endet seine Fahrt, im nächsten Zug fährt es zurück aufs Wasser. Auch beim Tackling nimmt es den Platz auf einer solchen Sportstätte ein. Im Bootshaus entsteht immer ein 1er-Kanu.
 - **🛶 Kanu – Zusammenlegen:** zwei eigene Kanus gleicher Größe nebeneinander, die in diesem Zug noch nichts getan haben, werden per Knopf „Zusammenlegen“ zum nächstgrößeren (1er → 2er → 4er → 8er). Jede Stufe: Bewegung +1, Motivation und Stärke × 1,4 (gerundet, vom 1er gerechnet), Gelassenheit gleich. Das neue Kanu steht auf dem Feld des Partners, verlorene Motivation bleibt anteilig erhalten. Es ist in diesem und im nächsten eigenen Zug unbeweglich. Nach dem ersten von Hand zusammengelegten 2er/4er/8er-Kanu kann das Bootshaus diese Größe direkt bauen (Bauzeit × 2/× 4/× 8, sofort einsatzbereit). Gibt es mehrere Partner, wird nach dem Knopf der Partner angetippt (grün markiert). Die Größe sieht man an der Zahl der Paddler.
 - **🏉 Kanu – Tackling:** wie beim Rugbyspieler (mind. 2 Felder Anlauf, Ziel wird 1 Feld weggedrückt). Ziele im tiefen oder seichten Wasser und an Land direkt am Wasser. Bei Zielen an Land bleibt das Kanu im Wasser stehen.
-- **➕ Physiotherapeut – Behandeln:** statt anzugreifen heilt er **eine** eigene Einheit auf einem Nachbarfeld um 3 Motivation (bis zum Maximum) und hebt „angeschlagen“ auf. Nicht nach dem Ziehen. Patienten sind grün markiert.
+- **➕ Physiotherapeut – Behandeln:** statt anzuspielen behandelt er **eine** eigene Einheit auf einem Nachbarfeld um 3 Motivation (bis zum Maximum) und hebt „angeschlagen“ auf. Nicht nach dem Ziehen. Patienten sind grün markiert.
 
 ## 7. Sportstätten und Produktion
 
@@ -257,7 +257,7 @@ Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Son
 
 - Bedienoberfläche flach und freundlich (große Knöpfe), Gelände im Stil von Battle Isle 2.
 - Figuren und Sportstätten sind SVG-Dateien (`units/`, `facilities/`) mit Platzhalterfarben für Spielerfarbe (`#FF00FF`) und Hautton (`#00FFFF`). Figuren ragen über den Feldrand, Sportstätten haben innen einen Rand in Besitzerfarbe.
-- Lebensbalken und Zustandssymbole an den Figuren.
+- Motivationsbalken und Zustandssymbole an den Figuren.
 
 ### 10.1 Animationen
 Kurz und schnell, Eingaben sind während einer Animation gesperrt. Die Spiellogik bleibt unverändert: die Animation spielt nur das Ergebnis einer Aktion ab (gleiche Ereignisse funktionieren später auch online). Mit der Systemeinstellung „Bewegung reduzieren“ entfallen sie.

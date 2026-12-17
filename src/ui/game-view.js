@@ -163,7 +163,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (rank) title.title = rank.name;
       line.textContent = `🔋 ${u.hp}/${maxHp(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
-      if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner auf Nachbarfeldern müssen anhalten';
+      if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';
       if (cfg.ram) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
       if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schreck` : '');

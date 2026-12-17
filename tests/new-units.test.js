@@ -93,7 +93,7 @@ test('entering a zone stops the move and drops leftover points (non-jogger)', ()
 test('path through a zone tile is rejected', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'soccer', 1, '3,1');
-  assert.throws(() => move(s, j.id, ['1,0', '2,0', '3,0', '4,0', '5,0']), /Zone/);
+  assert.throws(() => move(s, j.id, ['1,0', '2,0', '3,0', '4,0', '5,0']), /Manndeckung/);
 });
 test('unit starting its turn in a zone may leave freely', () => {
   const s = gameFrom(two()); exploreAll(s, 0);

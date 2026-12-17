@@ -82,7 +82,7 @@ export function doMove(state, unit, path, events) {
   if (unit.hasAttacked || unit.attacksUsed) throw new Error('Diese Einheit hat schon geschlagen.');
   if (!Array.isArray(path) || !path.length) throw new Error('Kein Weg angegeben.');
   const { own, enemy, zone } = occupancy(state, unit);
-  if (unit.retreatTo && path[0] !== unit.retreatTo) throw new Error('In der Zone kann der Jogger nur genau zurück, woher er kam.');
+  if (unit.retreatTo && path[0] !== unit.retreatTo) throw new Error('In der Manndeckung kann der Jogger nur genau zurück, woher er kam.');
   if (unit.building) throw new Error('Der Jogger baut gerade einen Weg.');
   const fromShallow = wades(state, unit, unit.at);
   if (fromShallow && path.length !== 1) throw new Error('Aus dem seichten Wasser geht es nur 1 Feld weit.');
@@ -91,7 +91,7 @@ export function doMove(state, unit, path, events) {
     if (!state.tiles[k] || !neighbors(at, state.width, state.height).includes(k)) throw new Error('Ungültiger Weg.');
     if (!state.explored[unit.owner][k]) throw new Error('Dieses Feld ist noch unerkundet.');
     if (enemy.has(k)) throw new Error('Dort steht eine gegnerische Einheit.');
-    if (zone.has(k) && i < path.length - 1) throw new Error('Durch die Zone eines Gegners kommt man nicht hindurch.');
+    if (zone.has(k) && i < path.length - 1) throw new Error('Durch eine Manndeckung kommt man nicht hindurch.');
     if (wades(state, unit, k) && i < path.length - 1) throw new Error('Im seichten Wasser endet die Bewegung.');
     if (landing(state, unit, k) && i < path.length - 1) throw new Error('Am Ufer endet die Fahrt des Kanus.');
     if (!isFinite(stepCost(state, unit, k))) throw new Error('Dieses Feld ist nicht begehbar.');

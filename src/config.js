@@ -141,7 +141,7 @@ for (const t of ['canoe1', 'canoe2', 'canoe4', 'canoe8']) UNITS[t].paddlers = Nu
 export const SPECIALS = {
   sprint: { name: 'Sprint', stat: 'move', amount: 2, turns: 3, icon: '⚡' },
   power:  { name: 'Kraftraum', stat: 'atk', amount: 2, turns: 3, icon: '💪' },
-  shield: { name: 'Schutzschild', stat: 'def', amount: 1, turns: 3, icon: '🛡️' },
+  shield: { name: 'Ruhepol', stat: 'def', amount: 1, turns: 3, icon: '😌' },
 };
 
 export const SKINS = {
