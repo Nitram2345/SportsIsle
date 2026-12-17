@@ -14,7 +14,7 @@ test('service worker caches every app file', () => {
 });
 test('manifest is installable', () => {
   const m = JSON.parse(readFileSync('manifest.json', 'utf8'));
-  assert.equal(m.name, 'Sports Battle Isle'); assert.equal(m.short_name, 'SportsIsle');
+  assert.equal(m.name, 'Sports Isle'); assert.equal(m.short_name, 'SportsIsle');
   assert.equal(m.display, 'fullscreen'); assert.equal(m.start_url, './');
   assert.ok(m.icons.some(i => i.src === 'icons/icon.svg'));
   assert.ok(readFileSync('index.html', 'utf8').includes('rel="manifest"'));

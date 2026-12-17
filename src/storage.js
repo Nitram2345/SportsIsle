@@ -1,5 +1,5 @@
 // localStorage wrapper. Every access may throw (private mode, quota) -> game runs without saving.
-const SAVE = 'sbi.save', MAPS = 'sbi.maps';
+const SAVE = 'si.save', MAPS = 'si.maps';
 
 const read = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };

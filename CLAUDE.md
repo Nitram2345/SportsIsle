@@ -1,10 +1,11 @@
-# Claude Code Project Guidelines - Sports Battle Isle
+# Claude Code Project Guidelines - Sports Isle
 
 ## Project Overview
-A data-driven, turn-based strategy game (TBS) for mobile (PWA) on a hex grid, combining sports facilities (production) with tactical combat (sports units). Hot-seat for 2-16 players; a map editor and shareable map files are core features.
+A data-driven, turn-based strategy game (TBS) for mobile (PWA) on a hex grid, combining sports facilities (production) with tactical sports duels (units give each other frights; a unit with no motivation left gives up the sport). Hot-seat for 2-16 players; a map editor and shareable map files are core features.
 
 **Design spec (binding):** `docs/superpowers/specs/2026-10-28-sports-battle-isle-mvp-design.md`
 **Implementation plan:** `docs/superpowers/plans/2026-10-28-sports-battle-isle-mvp.md`
+**Language (binding for UI and, from step 2, code):** glossary in `docs/superpowers/specs/2026-12-17-friendly-language-design.md` – sports words, no war words.
 **Current requirements (living doc, German):** `anforderungen.md` – update it in the same commit whenever rules, units, terrain, maps or controls change.
 
 ## Tech Stack

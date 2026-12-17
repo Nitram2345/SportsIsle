@@ -1,5 +1,5 @@
 // Offline cache. ponytail: SHELL is maintained by hand; tests/pwa.test.js fails when it drifts. Bump CACHE on every release.
-const CACHE = 'sbi-v28';
+const CACHE = 'si-v1';
 const SHELL = [
   './',
   'index.html',

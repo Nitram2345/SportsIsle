@@ -1,4 +1,4 @@
-# Sports Battle Isle
+# Sports Isle
 
 Rundenbasiertes Strategiespiel auf Hex-Karte im Geiste von Battle Isle 2 – mit Sportlern statt Panzern.
 Läuft als PWA im Browser und auf dem Handy, offline spielbar. Hot-Seat für 2 bis 16 Spieler an einem Gerät.
