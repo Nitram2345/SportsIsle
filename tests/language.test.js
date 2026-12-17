@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const WAR_WORDS = ['Angriff', 'angreif', 'Feind', 'erober', 'ausgeschaltet', 'Gegenschlag', 'Kampf', 'Kontrollzone',
-  'Zone des Gegners', 'getötet', 'ertrunken', 'Battle', 'Verteidigung', '❤', 'Ramm', 'gerammt', 'Schaden'];
+  'Zone des Gegners', 'getötet', 'ertrunken', 'Battle', 'Verteidigung', '❤', '⚔', 'Ramm', 'gerammt', 'Schaden'];
 const hits = text => [...WAR_WORDS.filter(w => text.toLowerCase().includes(w.toLowerCase())), ...(/\btot\b/i.test(text) ? ['tot'] : [])];
 
 const jsFiles = dir => readdirSync(dir, { withFileTypes: true })
@@ -13,7 +13,7 @@ const jsFiles = dir => readdirSync(dir, { withFileTypes: true })
 // string literals only: code identifiers (attack, hp, ram …) are renamed in step 2
 const literals = text => text.match(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g) ?? [];
 
-test('no war words in what players see', { todo: 'step 1, task 2' }, () => {
+test('no war words in what players see', () => {
   const found = [];
   for (const f of ['index.html', 'manifest.json']) for (const w of hits(readFileSync(f, 'utf8'))) found.push(`${f}: ${w}`);
   for (const f of jsFiles('src')) for (const s of literals(readFileSync(f, 'utf8'))) for (const w of hits(s)) found.push(`${f}: ${w} in ${s.slice(0, 80)}`);

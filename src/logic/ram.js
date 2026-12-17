@@ -28,10 +28,10 @@ export function ramTargets(state, unitId) {
 
 export function doRam(state, unit, path, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
-  if (!UNITS[unit.type].ram) throw new Error('Diese Einheit kann nicht rammen.');
-  if (unit.hasMoved || unit.hasAttacked) throw new Error('Rammen geht nur als ganzer Zug, ohne vorher zu ziehen.');
-  if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht angreifen.');
-  if (!Array.isArray(path) || path.length < 2) throw new Error('Zum Rammen braucht es mindestens 2 Felder Anlauf.');
+  if (!UNITS[unit.type].ram) throw new Error('Diese Einheit kann kein Tackling.');
+  if (unit.hasMoved || unit.hasAttacked) throw new Error('Tackling geht nur als ganzer Zug, ohne vorher zu ziehen.');
+  if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht anspielen.');
+  if (!Array.isArray(path) || path.length < 2) throw new Error('Zum Tackling braucht es mindestens 2 Felder Anlauf.');
   const targetAt = path[path.length - 1];
   const target = visibleUnits(state, unit.owner).find(u => u.at === targetAt && u.owner !== unit.owner);
   if (!target) throw new Error('Am Ende des Weges steht kein sichtbarer Gegner.');

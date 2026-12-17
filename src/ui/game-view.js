@@ -71,27 +71,27 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
   function describe(events) {
     const name = p => state.players[p].name, out = [];
     for (const e of events) {
-      if (e.type === 'discovered') out.push('Feind entdeckt!');
-      if (e.type === 'captured') out.push(`${BUILDINGS[state.tiles[e.at].building].name} erobert`);
-      if (e.type === 'damage') out.push(`Treffer: -${e.amount} ❤`);
+      if (e.type === 'discovered') out.push('Gegner entdeckt!');
+      if (e.type === 'captured') out.push(`${BUILDINGS[state.tiles[e.at].building].name} übernommen`);
+      if (e.type === 'damage') out.push(`Schreck! −${e.amount} 🔋`);
       if (e.type === 'secondServe') out.push('🎾 Fehler – 2. Aufschlag');
       if (e.type === 'miss') out.push('Daneben!');
-      if (e.type === 'counter') out.push('🥋 Gegenschlag!');
-      if (e.type === 'ram') out.push('🏉 Gerammt!');
-      if (e.type === 'healed') out.push(`➕ Behandelt: +${e.amount} ❤`);
+      if (e.type === 'counter') out.push('🥋 Konter!');
+      if (e.type === 'ram') out.push('🏉 Tackling!');
+      if (e.type === 'healed') out.push(`➕ Behandelt: +${e.amount} 🔋`);
       if (e.type === 'whistle') out.push('📣 Pfiff! Gegner angeschlagen');
       if (e.type === 'boarded') out.push('🛟 Eingestiegen');
       if (e.type === 'merged') out.push(`🛶 ${UNITS[e.newType].name}!`);
       if (e.type === 'unlocked') out.push(`🔓 ${UNITS[e.unitType].name}${e.rank ? ' · ' + RANKS[e.rank].short : ''} jetzt direkt herstellbar`);
       if (e.type === 'promoted') out.push(`⬆️ Aufgestiegen: ${RANKS[e.rank].name}` + (e.gift && e.rank === 2 ? ` – gibt jetzt ${SPECIALS[e.gift].icon} ${SPECIALS[e.gift].name} mit` : ''));
       if (e.type === 'unloaded') out.push('🛟 Ausgestiegen');
-      if (e.type === 'drowned') out.push('Eine Einheit ist ertrunken');
+      if (e.type === 'drowned') out.push('Eine Einheit geht baden und gibt auf');
       if (e.type === 'rescued') out.push('Eine Einheit konnte sich retten');
       if (e.type === 'roadBuilt' && state.units[e.unitId]?.owner === state.current) out.push('🛤️ Weg fertig');
       if (e.type === 'pushed') out.push('Gegner zurückgedrängt');
       if (e.type === 'blocked') out.push('Gegner konnte nicht ausweichen');
-      if (e.type === 'zone') out.push('Zone des Gegners – Halt!');
-      if (e.type === 'killed') out.push('Einheit ausgeschaltet');
+      if (e.type === 'zone') out.push('Manndeckung – Halt!');
+      if (e.type === 'killed') out.push('🏠 Eine Einheit gibt den Sport auf');
       if (e.type === 'eliminated') out.push(`${name(e.player)} ist ausgeschieden`);
       if (e.type === 'buff') out.push(`${SPECIALS[e.special].icon} ${SPECIALS[e.special].name}!`);
       if (e.type === 'produced' && state.units[e.unitId]?.owner === state.current) out.push(`${UNITS[state.units[e.unitId].type].name} ist bereit`);
@@ -161,33 +161,33 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const rank = cfg.ranked ? RANKS[u.rank ?? 0] : null;
       title.textContent = cfg.name + (rank ? ` · ${rank.badge ? rank.badge + ' ' : ''}${rank.short}` : '') + (mine ? '' : ` (${state.players[u.owner].name})`);
       if (rank) title.title = rank.name;
-      line.textContent = `❤ ${u.hp}/${maxHp(u)} · ⚔ ${effective(u, 'atk')} · 🛡 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
+      line.textContent = `🔋 ${u.hp}/${maxHp(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
-      if (cfg.zoc) line.textContent += ' · 🧱 blockiert Nachbarfelder';
-      if (cfg.counter) line.textContent += ' · 🥋 schlägt zurück';
-      if (cfg.ram) line.textContent += ' · 🏉 rammt (mind. 2 Felder Anlauf)';
-      if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schaden` : '');
+      if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner auf Nachbarfeldern müssen anhalten';
+      if (cfg.counter) line.textContent += ' · 🥋 kontert';
+      if (cfg.ram) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
+      if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schreck` : '');
       if (mine && state.follow?.unitId === u.id) line.textContent += ' · gelbes Feld antippen zum Nachlaufen (freiwillig)';
       if (cfg.splash) line.textContent += ' · 💥 Kugel trifft auch den Gegner dahinter (halbe Kraft)';
-      if (cfg.climb) line.textContent += ' · 🧗 klettert; auf dem Berg +2 Sicht; bergab +1 Angriff/Reichweite';
+      if (cfg.climb) line.textContent += ' · 🧗 klettert; auf dem Berg +2 Sicht; bergab +1 Stärke/Reichweite';
       if (cfg.swim) line.textContent += ' · 🏊 schwimmt; an Land langsam';
-      if (cfg.attacks > 1) line.textContent += ` · 🏓 ${cfg.attacks} Angriffe pro Zug` + (mine && u.attacksUsed && !u.hasAttacked ? ` (noch ${cfg.attacks - u.attacksUsed})` : '');
+      if (cfg.attacks > 1) line.textContent += ` · 🏓 ${cfg.attacks}× anspielen pro Zug` + (mine && u.attacksUsed && !u.hasAttacked ? ` (noch ${cfg.attacks - u.attacksUsed})` : '');
       if (cfg.heal) {
         const per = 1 + bonus(u, 'treats'), done = (u.treated ?? []).length;
-        line.textContent += ` · ➕ behandelt Nachbarn (+${cfg.heal + bonus(u, 'heal')} ❤` + (per > 1 ? `, ${per} pro Zug` : '') + ')';
+        line.textContent += ` · ➕ behandelt Nachbarn (+${cfg.heal + bonus(u, 'heal')} 🔋` + (per > 1 ? `, ${per} pro Zug` : '') + ')';
         if (u.gift && bonus(u, 'gift')) line.textContent += ` · gibt ${SPECIALS[u.gift].icon} ${SPECIALS[u.gift].name} mit`;
         if (mine && done && done < per && !u.hasAttacked) line.textContent += ` · noch ${per - done} Behandlung`;
       }
-      if (cfg.whistle) line.textContent += ' · 📣 Trillerpfeife: kein Schaden, Ziel angeschlagen' + (bonus(u, 'hurtAdjacent') ? ' (direkt daneben: 1 Schaden)' : '');
+      if (cfg.whistle) line.textContent += ' · 📣 Trillerpfeife: kein Schreck, Ziel angeschlagen' + (bonus(u, 'hurtAdjacent') ? ' (direkt daneben: 1 Schreck)' : '');
       if (cfg.carry) {
         const load = cargoOf(u), free = seats(u) - load.length;
         line.textContent += load.length ? ` · 🛟 trägt ${load.map(c => UNITS[c.type].name).join(' + ')}` + (load.some(c => !c.justBoarded) ? ' – grünes Feld antippen zum Aussteigen' : ' (Aussteigen nächsten Zug)') : '';
         line.textContent += free > 0 ? ` · 🛟 ${free} ${free === 1 ? 'Platz' : 'Plätze'} frei` : '';
       }
       if (mine && boardTargets(state, u.id).length) line.textContent += ' · grünen Rettungsschwimmer antippen zum Einsteigen';
-      if (u.dazedNow || u.dazed) line.textContent += u.dazedNow ? ' · 🤕 angeschlagen: kein Angriff, halbe Bewegung' : ' · 🤕 nächste Runde angeschlagen';
+      if (u.dazedNow || u.dazed) line.textContent += u.dazedNow ? ' · 🤕 angeschlagen: kein Anspielen, halbe Bewegung' : ' · 🤕 nächste Runde angeschlagen';
       if (u.retreatTo && mine) line.textContent += ' · nur zurück möglich';
-      if (mine && pending) { const b = document.createElement('b'); b.textContent = rams && Object.values(rams).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Rammen' : 'Nochmal tippen zum Bewegen'; div.append(b); }
+      if (mine && pending) { const b = document.createElement('b'); b.textContent = rams && Object.values(rams).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Tackling' : 'Nochmal tippen zum Bewegen'; div.append(b); }
       // merge (canoes) / promote (ranked units): button arms the mode, then tap a green partner
       if ((cfg.mergeInto || cfg.ranked) && mine) {
         const kind = cfg.mergeInto ? 'merge' : 'promote';
@@ -225,7 +225,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     const f = state.facilities[sel.id], b = BUILDINGS[f.type], mine = f.owner === state.current;
     const owner = knownOwner(state, state.current, sel.id);
     title.textContent = b.name;
-    if (!mine) line.textContent = owner === null ? 'Neutral – mit einer Einheit erobern' : `Gehört ${state.players[owner].name}`;
+    if (!mine) line.textContent = owner === null ? 'Neutral – mit einer Einheit übernehmen' : `Gehört ${state.players[owner].name}`;
     else if (!b.produces.length) line.textContent = 'Stellt im Moment nichts her';
     else {
       line.textContent = f.producing ? `Baut ${UNITS[f.producing].name}${f.rank ? ' · ' + RANKS[f.rank].short : ''}: ${f.progress}/${f.needed}` : f.paused ? 'Pausiert – Einheit wählen, um weiterzumachen' : 'Keine Produktion';
@@ -288,7 +288,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       // ram: first tap shows the run-up, second tap charges
       if (pending !== k) {
         pending = k; view.path = rams[seenUnit.id]; view.pathColor = '#ff3b30';
-        info(); redraw(); toast('Nochmal tippen zum Rammen');
+        info(); redraw(); toast('Nochmal tippen zum Tackling');
         return;
       }
       $('toast').classList.remove('show');

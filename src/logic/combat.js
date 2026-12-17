@@ -49,7 +49,7 @@ export function attackTargets(state, unitId) {
 
 export function doAttack(state, unit, targetId, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
-  if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht angreifen.');
+  if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht anspielen.');
   if (unit.hasMoved) throw new Error('Wer sich bewegt hat, kann nicht mehr schlagen.');
   if (unit.hasAttacked) throw new Error('Diese Einheit hat schon geschlagen.');
   if (!attackTargets(state, unit.id).includes(targetId)) throw new Error('Ziel nicht erreichbar.');

@@ -84,7 +84,7 @@ test('ending on an enemy facility after the push captures it', () => {
 test('ram not possible after moving, for other units, or without a visible target', () => {
   const s = setup(row()); const r = place(s, 'rugby', 0, '0,0'); place(s, 'tennis', 1, '3,0');
   const g = place(s, 'golfer', 0, '0,0'.replace('0,0', '9,0'));
-  assert.throws(() => ram(s, g.id, ['8,0', '7,0']), /rammen/);
+  assert.throws(() => ram(s, g.id, ['8,0', '7,0']), /kein Tackling/);
   assert.throws(() => ram(s, r.id, ['1,0', '2,0']), /Gegner/);
   const moved = apply(s, { type: 'move', unitId: r.id, path: ['1,0'] }).state;
   assert.throws(() => ram(moved, r.id, ['2,0', '3,0']), /Zug/);
