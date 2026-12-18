@@ -61,12 +61,12 @@ export function createRenderer(canvas) {
     ctx.setTransform(z, 0, 0, z, -cam.x * z, -cam.y * z);
     ctx.drawImage(terrain, 0, 0);
 
-    // buildings (inner ring in owner colour for capturable ones)
+    // buildings (inner ring in owner colour for takeable ones)
     const facMarks = [];
     for (const [k, t] of Object.entries(tiles)) {
       if (!t.building || (fog && !explored[k])) continue;
       const { x, y } = px(k), b = BUILDINGS[t.building];
-      if (b.capturable) {
+      if (b.takeable) {
         let owner = null;
         if (fog) owner = state.lastSeen[viewer][k] ?? null;
         else if (state) owner = state.facilities[k]?.owner ?? null;

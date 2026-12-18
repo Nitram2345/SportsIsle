@@ -32,7 +32,7 @@ for (const v of Object.values(TERRAIN)) v.roadTurns = v.flags.includes('water') 
 
 export const ROAD_MOVE = 1;
 
-const b = (name, blocks, capturable, produces, sight) => ({ name, blocks, capturable, produces, sight });
+const b = (name, blocks, takeable, produces, sight) => ({ name, blocks, takeable, produces, sight });
 
 export const BUILDINGS = {
   house:       b('Gebäude', true, false, [], 0),

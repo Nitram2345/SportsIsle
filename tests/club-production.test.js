@@ -55,7 +55,7 @@ test('helpers unlock too', () => {
   s = act(s, { type: 'promote', unitId: a.id, withId: b.id });
   assert.equal(canProduceRank(s, 0, 'jogger', 1), true);
 });
-test('capturing a facility does not carry over a rank the new owner has not unlocked', () => {
+test('taking over a facility does not carry over a rank the new owner has not unlocked', () => {
   let s = setup(['GGGGGGGG'], { buildings: { '2,0': 'tennis' } }); place(s, 'golfer', 1, '7,0');
   Object.assign(s.facilities['2,0'], { owner: 1, producing: 'tennis', rank: 1, progress: 1, needed: 4 });
   const j = place(s, 'jogger', 0, '0,0');

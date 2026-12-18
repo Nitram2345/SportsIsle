@@ -10,13 +10,13 @@ const setup = (buildings = { '2,0': 'tennis', '4,0': 'golf' }) => {
   const s = gameFrom(['WWGGGG', 'WWWGGG'], { buildings }); exploreAll(s, 0); exploreAll(s, 1); return s;
 };
 
-test('canoe lands on a facility right at the water and captures it; the trip ends there', () => {
+test('canoe lands on a facility right at the water and takes it over; the trip ends there', () => {
   let s = setup(); const c = place(s, 'canoe1', 0, '0,0'); place(s, 'swimmer', 1, '5,1');
   assert.deepEqual(reachable(s, c.id)['2,0'], ['1,0', '2,0']);
   const r = apply(s, { type: 'move', unitId: c.id, path: ['1,0', '2,0'] }); s = r.state;
   assert.equal(s.units[c.id].at, '2,0'); assert.equal(s.units[c.id].movesLeft, 0);
   assert.equal(s.facilities['2,0'].owner, 0);
-  assert.ok(r.events.some(e => e.type === 'captured' && e.at === '2,0'));
+  assert.ok(r.events.some(e => e.type === 'takenOver' && e.at === '2,0'));
 });
 test('no landing on plain shore, inland facilities or houses', () => {
   const s = setup({ '2,0': 'house', '4,0': 'golf' }); const c = place(s, 'canoe1', 0, '0,0'); place(s, 'swimmer', 1, '5,1');
@@ -39,7 +39,7 @@ test('next turn the canoe sails back from the facility onto the water', () => {
   const r = reachable(s, c.id);
   assert.ok(r['1,0'] && r['2,1']); assert.equal(r['3,0'], undefined);   // back to water, not inland
 });
-test('a canoe tackling a unit off a shore facility takes the tile and captures it', () => {
+test('a canoe tackling a unit off a shore facility takes the tile and takes it over', () => {
   let s = setup(); s.facilities['2,0'].owner = 1;
   const c = place(s, 'canoe1', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
   assert.ok(tackleTargets(s, c.id)[t.id]);

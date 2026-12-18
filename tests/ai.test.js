@@ -145,7 +145,7 @@ test('national prefers a safe tile over a threatened one', () => {
   assert.ok(distance(dest, '29,3') < distance('0,3', '29,3'), 'still moved toward the goal');
 });
 
-test('captures a free facility in reach', () => {
+test('takes over a free facility in reach', () => {
   const s = ai(gameFrom(field(10, 3), { buildings: { '2,1': 'park' } }), 'club', 3);
   exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,1');

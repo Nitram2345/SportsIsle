@@ -72,7 +72,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     const name = p => state.players[p].name, out = [];
     for (const e of events) {
       if (e.type === 'discovered') out.push('Gegner entdeckt!');
-      if (e.type === 'captured') out.push(`${BUILDINGS[state.tiles[e.at].building].name} übernommen`);
+      if (e.type === 'takenOver') out.push(`${BUILDINGS[state.tiles[e.at].building].name} übernommen`);
       if (e.type === 'fright') out.push(`Schreck! −${e.amount} 🔋`);
       if (e.type === 'secondServe') out.push('🎾 Fehler – 2. Aufschlag');
       if (e.type === 'miss') out.push('Daneben!');

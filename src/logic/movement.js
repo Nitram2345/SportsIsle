@@ -33,7 +33,7 @@ export function occupancy(state, unit) {
 // make exactly one step (any terrain they could enter), then they are done.
 export const wades = (state, unit, k) => !UNITS[unit.type].swim && !UNITS[unit.type].boat && TERRAIN[state.tiles[k].terrain].flags.includes('shallow');
 
-// Boats may land on a capturable facility right next to water (and capture it); the trip ends there.
+// Boats may land on a takeable facility right next to water (and take it over); the trip ends there.
 export const landing = (state, unit, k) => !!UNITS[unit.type].boat && !!state.tiles[k]
   && !TERRAIN[state.tiles[k].terrain].flags.includes('water') && !!state.facilities[k]
   && neighbors(k, state.width, state.height).some(n => TERRAIN[state.tiles[n].terrain].flags.includes('water'));

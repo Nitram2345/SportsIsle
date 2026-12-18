@@ -46,7 +46,7 @@ function context(state, pid, notes) {
   const rivals = knownRivals(state, pid, notes, tiles);
   const owner = k => tiles.has(k) ? state.facilities[k].owner : state.lastSeen[pid][k] ?? null;
   const targets = Object.keys(state.facilities).filter(k => knownTile(state, pid, k) && owner(k) !== pid);
-  const capturable = new Set(targets);
+  const takeable = new Set(targets);
   const threatMemo = {};
   // power values of known rivals that could reach and hit k next turn
   const actors = k => threatMemo[k] ??= rivals.filter(e => fights(e)
@@ -60,7 +60,7 @@ function context(state, pid, notes) {
   const targetsOf = id => hits[id] ??= playTargets(state, id);   // fog check is costly: once per unit and call
   // scouts look for land and facilities, not for fights
   const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? rivals.filter(fights).map(e => e.at) : [])]);
-  return { state, pid, notes, level, tiles, rivals, targets, capturable, threat, field, own, targetsOf };
+  return { state, pid, notes, level, tiles, rivals, targets, takeable, threat, field, own, targetsOf };
 }
 
 const SCOUT = 6;     // an unexplored tile counts as a goal this far away for scouts (known goals nearby win)
@@ -120,7 +120,7 @@ function pullOf(c, u) {
 }
 
 function tileScore(c, u, k, pull) {
-  return (c.capturable.has(k) ? 10 : 0) - c.level.danger * RISK * c.threat(u, k) - pull(k);
+  return (c.takeable.has(k) ? 10 : 0) - c.level.danger * RISK * c.threat(u, k) - pull(k);
 }
 
 const roll = c => random(c.notes);

@@ -190,7 +190,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
   function assignFacility(k) {
     const i = assignFor; assignFor = null;
     const b = BUILDINGS[map.tiles[k].building];
-    if (!b?.capturable) { toast('Das ist keine Sportstätte'); return startPanel(i); }
+    if (!b?.takeable) { toast('Das ist keine Sportstätte'); return startPanel(i); }
     for (const s of map.starts) s.facilities = s.facilities.filter(f => f !== k);
     map.starts[i].facilities.push(k);
     changed(false); startPanel(i);

@@ -40,7 +40,7 @@ test('idleFacilities: own facilities that can produce but have no production', a
   assert.deepEqual(idleFacilities(s), ['3,0']);
 });
 
-test('paused facilities are not idle; choosing a unit or capture ends the pause', async () => {
+test('paused facilities are not idle; choosing a unit or a takeover ends the pause', async () => {
   const { idleFacilities } = await import('../src/logic/game.js');
   let s = gameFrom(['GGGGGGGG'], { buildings: { '1,0': 'tennis', '3,0': 'golf' } });
   s.facilities['1,0'].owner = 0; s.facilities['3,0'].owner = 0; place(s, 'jogger', 1, '7,0');

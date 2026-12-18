@@ -40,22 +40,22 @@ test('buff lasts exactly 3 own turns after pickup turn', () => {
   assert.deepEqual(moves, [8, 8, 8, 6]);
   assert.deepEqual(s.units[j.id].buffs, []);
 });
-test('capture when move ends on facility', () => {
+test('take over when move ends on facility', () => {
   const s = gameFrom(['GGGGGGGGG'], { buildings: { '2,0': 'tennis' } }); const j = place(s, 'jogger', 0, '0,0'); place(s, 'jogger', 1, '8,0');
   const { state, events } = apply(s, { type: 'move', unitId: j.id, path: ['1,0', '2,0'] });
   assert.equal(state.facilities['2,0'].owner, 0);
-  assert.ok(events.some(e => e.type === 'captured' && e.at === '2,0' && e.player === 0));
+  assert.ok(events.some(e => e.type === 'takenOver' && e.at === '2,0' && e.player === 0));
 });
-test('passing over facility does not capture', () => {
+test('passing over facility does not take over', () => {
   const s = gameFrom(['GGGGGGGGG'], { buildings: { '2,0': 'park' } }); const j = place(s, 'jogger', 0, '0,0'); place(s, 'jogger', 1, '8,0');
   assert.equal(apply(s, { type: 'move', unitId: j.id, path: ['1,0', '2,0', '3,0'] }).state.facilities['2,0'].owner, null);
 });
-test('capture at endTurn when unit started on facility', () => {
+test('take over at endTurn when unit started on facility', () => {
   const s = gameFrom(['GGGGGGGGG'], { buildings: { '2,0': 'golf' } }); place(s, 'jogger', 0, '2,0'); place(s, 'jogger', 1, '8,0');
   s.facilities['2,0'].owner = 1;
   assert.equal(end(s).facilities['2,0'].owner, 0);
 });
-test('capture cancels production', () => {
+test('a takeover cancels production', () => {
   const s = gameFrom(['GGGGGGGGG'], { buildings: { '2,0': 'tennis' } }); const j = place(s, 'jogger', 0, '0,0'); place(s, 'jogger', 1, '8,0');
   Object.assign(s.facilities['2,0'], { owner: 1, producing: 'tennis', progress: 1, needed: 2 });
   const f = apply(s, { type: 'move', unitId: j.id, path: ['1,0', '2,0'] }).state.facilities['2,0'];

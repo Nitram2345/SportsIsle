@@ -27,7 +27,7 @@ export function spawnUnit(state, type, owner, at) {
 export function createGame(map, players, { seed, startSlots }) {
   // only what would corrupt the state; full playability check is validateMap (UI)
   for (const slot of startSlots) for (const k of map.starts[slot].facilities)
-    if (!BUILDINGS[map.tiles[k]?.building]?.capturable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
+    if (!BUILDINGS[map.tiles[k]?.building]?.takeable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
   const { width, height } = map.meta;
   const state = {
     version: 2, rng: seed | 0, mapId: map.meta.id, width, height,
@@ -38,7 +38,7 @@ export function createGame(map, players, { seed, startSlots }) {
     explored: players.map(() => ({})), lastSeen: players.map(() => ({})),
   };
   for (const [k, t] of Object.entries(state.tiles))
-    if (BUILDINGS[t.building]?.capturable) state.facilities[k] = { type: t.building, owner: null, producing: null, progress: 0, needed: 0 };
+    if (BUILDINGS[t.building]?.takeable) state.facilities[k] = { type: t.building, owner: null, producing: null, progress: 0, needed: 0 };
   startSlots.forEach((slot, pid) => {
     const s = map.starts[slot];
     for (const k of s.facilities) state.facilities[k].owner = pid;
@@ -176,11 +176,11 @@ function tickProduction(state, at, f, events) {
   f.needed = productionTime(state, f.owner, f.producing, f.rank ?? 0) ?? 0;
 }
 
-function capture(state, at, pid, events) {
+function takeOver(state, at, pid, events) {
   const f = state.facilities[at];
   if (!f || f.owner === pid) return;
   Object.assign(f, { owner: pid, producing: null, progress: 0, needed: 0, rank: 0, paused: false });
-  events.push({ type: 'captured', at, player: pid });
+  events.push({ type: 'takenOver', at, player: pid });
   updateMemory(state, pid);
 }
 
@@ -205,7 +205,7 @@ function doPause(state, at) {
 function endTurn(state, events) {
   const pid = state.current;
   for (const u of Object.values(state.units)) if (u.owner === pid) {
-    capture(state, u.at, pid, events);
+    takeOver(state, u.at, pid, events);
     u.dazedNow = false;  // the dazed turn is over; a hit taken this turn stays pending in u.dazed
     for (const b of u.buffs) if (b.fresh) b.fresh = false; else b.turns--;
     u.buffs = u.buffs.filter(b => b.turns > 0);
@@ -232,7 +232,7 @@ export function apply(state, action) {
     case 'move': {
       const u = getUnit(s, action.unitId);
       doMove(s, u, action.path, events);
-      capture(s, u.at, u.owner, events);
+      takeOver(s, u.at, u.owner, events);
       break;
     }
     case 'produce': doProduce(s, action.at, action.unitType, action.rank ?? 0); break;
@@ -248,7 +248,7 @@ export function apply(state, action) {
     case 'follow': {
       const u = getUnit(s, action.unitId);
       doFollow(s, u, action.to, follow, events);
-      capture(s, u.at, u.owner, events);
+      takeOver(s, u.at, u.owner, events);
       break;
     }
     case 'play': doPlay(s, getUnit(s, action.unitId), action.targetId, events); break;
@@ -261,13 +261,13 @@ export function apply(state, action) {
     case 'unload': {
       const c = getUnit(s, action.unitId);
       doUnload(s, c, action.to, events);
-      capture(s, action.to, c.owner, events);
+      takeOver(s, action.to, c.owner, events);
       break;
     }
     case 'tackle': {
       const u = getUnit(s, action.unitId);
       doTackle(s, u, action.path, events);
-      if (s.units[u.id]) capture(s, u.at, u.owner, events);
+      if (s.units[u.id]) takeOver(s, u.at, u.owner, events);
       break;
     }
     default: throw new Error(`Unbekannte Aktion: ${action?.type}`);

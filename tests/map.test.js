@@ -34,7 +34,7 @@ test('validateMap: start without units and facilities', () => {
 test('validateMap: building on mountain/sea/moor/river', () => {
   for (const ch of 'MWBR') assert.ok(validateMap(mapFrom(['G' + ch + 'G'], { buildings: { '1,0': 'park' } })).length, ch);
 });
-test('validateMap: start facility must be a capturable building', () => {
+test('validateMap: start facility must be a takeable building', () => {
   assert.ok(validateMap(mapFrom(['GGG'], { buildings: { '1,0': 'house' },
     starts: [{ at: '0,0', units: [], facilities: ['1,0'] }, { at: '2,0', units: ['jogger'], facilities: [] }] })).length);
 });
