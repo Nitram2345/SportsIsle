@@ -6,7 +6,7 @@ import { random } from './rng.js';
 import { distance, hexesInRange, neighbors } from './hex.js';
 import { apply, productionOptions, idleFacilities } from './game.js';
 import { reachable, moveCost } from './movement.js';
-import { playTargets, fright, hitChance, healTargets } from './combat.js';
+import { playTargets, fright, hitChance, healTargets } from './play.js';
 import { tackleTargets } from './tackle.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from './transport.js';
 import { mergeTargets, promoteTargets } from './merge.js';

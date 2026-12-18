@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playRange, pathBlocked, fright, playTargets } from '../src/logic/combat.js';
+import { playRange, pathBlocked, fright, playTargets } from '../src/logic/play.js';
 import { apply } from '../src/logic/game.js';
 import { gameFrom, place } from './helpers.js';
 
@@ -70,12 +70,12 @@ test('cannot play after moving / twice / hidden target / own unit', () => {
   const s2 = playOn(s, e.id).state; assert.throws(() => playOn(s2, e.id));
   const s4 = structuredClone(s); s4.units[g.id].hasMoved = true; assert.throws(() => playOn(s4, e.id));
 });
-test('kill removes unit; last player standing wins', () => {
+test('retiring removes the unit; last player standing wins', () => {
   const s = gameFrom(['GGG']); const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.motivation = 2;
   const { state, events } = apply(s, { type: 'play', unitId: h.id, targetId: j.id });
   assert.equal(state.units[j.id], undefined);
   assert.equal(state.players[1].alive, false); assert.equal(state.winner, 0);
-  assert.deepEqual(events.map(e => e.type), ['fright', 'killed', 'eliminated', 'won']);
+  assert.deepEqual(events.map(e => e.type), ['fright', 'retired', 'eliminated', 'won']);
 });
 test('player with facility but no units stays alive', () => {
   const s = gameFrom(['GGG'], { buildings: { '2,0': 'park' } }); s.facilities['2,0'].owner = 1;

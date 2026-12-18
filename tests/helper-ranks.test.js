@@ -4,7 +4,7 @@ import { UNITS, SPECIALS } from '../src/config.js';
 import { apply, roadTurns } from '../src/logic/game.js';
 import { effective, maxMotivation } from '../src/logic/vision.js';
 import { promoteTargets } from '../src/logic/merge.js';
-import { healTargets } from '../src/logic/combat.js';
+import { healTargets } from '../src/logic/play.js';
 import { boardTargets, cargoOf } from '../src/logic/transport.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 

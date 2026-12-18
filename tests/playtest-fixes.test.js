@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS } from '../src/config.js';
 import { apply, idleUnits } from '../src/logic/game.js';
-import { playTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 test('jogger takes 2 turns to produce', () => assert.equal(UNITS.jogger.build, 2));

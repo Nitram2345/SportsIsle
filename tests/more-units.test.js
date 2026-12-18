@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { reachable, moveCost } from '../src/logic/movement.js';
-import { healTargets } from '../src/logic/combat.js';
+import { healTargets } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); return s; };

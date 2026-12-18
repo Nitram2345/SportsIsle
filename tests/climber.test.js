@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS, TERRAIN } from '../src/config.js';
 import { reachable, moveCost } from '../src/logic/movement.js';
-import { playTargets, fright, playRange } from '../src/logic/combat.js';
+import { playTargets, fright, playRange } from '../src/logic/play.js';
 import { visibleTiles } from '../src/logic/vision.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 

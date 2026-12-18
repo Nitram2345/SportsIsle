@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
-import { hitChance } from '../src/logic/combat.js';
+import { hitChance } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); exploreAll(s, 1); return s; };

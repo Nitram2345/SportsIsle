@@ -51,13 +51,13 @@ export function doUnload(state, carrier, to, events, cargoId) {
   if (motivation > u.motivation) events.push({ type: 'healed', unitId: u.id, amount: motivation - u.motivation });
 }
 
-// Carrier knocked out: in deep water the passengers drown; in shallow water or on land
+// Carrier knocked out: in deep water the passengers get soaked and give up; in shallow water or on land
 // they survive on its tile (a second passenger takes a free neighbour tile, else drowns).
 export function dropCargo(state, carrier, events) {
   for (const u of cargoOf(carrier)) {
     const survivable = isFinite(moveCost(state.tiles[carrier.at], u));
     const spot = survivable && [carrier.at, ...neighbors(carrier.at, state.width, state.height)].find(k => canStand(state, k, u));
     if (spot) { state.units[u.id] = { ...u, at: spot, justBoarded: false }; events.push({ type: 'rescued', unitId: u.id, at: spot }); }
-    else events.push({ type: 'drowned', unitId: u.id });
+    else events.push({ type: 'soaked', unitId: u.id });
   }
 }

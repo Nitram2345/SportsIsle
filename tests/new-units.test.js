@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { playTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const row = (n = 14) => ['G'.repeat(n)];
@@ -61,18 +61,18 @@ test('karate does not counter a ranged actor', () => {
   s = playAt(s, g.id, k.id).state;
   assert.equal(s.units[g.id].motivation, UNITS.golfer.motivation);
 });
-test('karate killed by the play does not counter', () => {
+test('karate retiring after the play does not counter', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0'); k.motivation = 1;
   place(s, 'jogger', 1, '13,0');
   s = playAt(s, h.id, k.id).state;
   assert.equal(s.units[h.id].motivation, UNITS.hockey.motivation);
 });
-test('counter can kill the actor', () => {
+test('counter can make the actor retire', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); h.motivation = 1; place(s, 'jogger', 0, '13,0');
   const k = place(s, 'karate', 1, '1,0');
   const r = playAt(s, h.id, k.id);
   assert.equal(r.state.units[h.id], undefined);
-  assert.ok(r.events.some(e => e.type === 'killed' && e.unitId === h.id));
+  assert.ok(r.events.some(e => e.type === 'retired' && e.unitId === h.id));
 });
 
 // ---------- marking (hockey, soccer) ----------

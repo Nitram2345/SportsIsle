@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
-import { playTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/play.js';
 import { buildAnim } from '../src/render/anim.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
@@ -50,7 +50,7 @@ test('splash also hits hidden rivals and uses terrain calm; can knock out', () =
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'jogger', 1, '2,0'); b.motivation = 1;
   const r = playAt(s, k, a);
   assert.equal(r.state.units[b.id], undefined);
-  assert.ok(r.events.some(e => e.type === 'killed' && e.unitId === b.id));
+  assert.ok(r.events.some(e => e.type === 'retired' && e.unitId === b.id));
 });
 test('animation: one throw, two fright numbers', () => {
   const s = setup(['GGGGGG']); const k = place(s, 'shotput', 0, '0,0');

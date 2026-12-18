@@ -1,7 +1,7 @@
 // Hot-seat game screen: hand-over, map interaction, HUD, production, victory.
 import { apply, idleUnits, idleFacilities, roadTurns, productionOptions } from '../logic/game.js';
 import { reachable } from '../logic/movement.js';
-import { playTargets, healTargets, hitChance } from '../logic/combat.js';
+import { playTargets, healTargets, hitChance } from '../logic/play.js';
 import { tackleTargets } from '../logic/tackle.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
@@ -85,13 +85,13 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (e.type === 'unlocked') out.push(`🔓 ${UNITS[e.unitType].name}${e.rank ? ' · ' + RANKS[e.rank].short : ''} jetzt direkt herstellbar`);
       if (e.type === 'promoted') out.push(`⬆️ Aufgestiegen: ${RANKS[e.rank].name}` + (e.gift && e.rank === 2 ? ` – gibt jetzt ${SPECIALS[e.gift].icon} ${SPECIALS[e.gift].name} mit` : ''));
       if (e.type === 'unloaded') out.push('🛟 Ausgestiegen');
-      if (e.type === 'drowned') out.push('Eine Einheit geht baden und gibt auf');
+      if (e.type === 'soaked') out.push('Eine Einheit geht baden und gibt auf');
       if (e.type === 'rescued') out.push('Eine Einheit konnte sich retten');
       if (e.type === 'roadBuilt' && state.units[e.unitId]?.owner === state.current) out.push('🛤️ Weg fertig');
       if (e.type === 'pushed') out.push('Gegner zurückgedrängt');
       if (e.type === 'blocked') out.push('Gegner konnte nicht ausweichen');
       if (e.type === 'marking') out.push('Manndeckung – Halt!');
-      if (e.type === 'killed') out.push('🏠 Eine Einheit gibt den Sport auf');
+      if (e.type === 'retired') out.push('🏠 Eine Einheit gibt den Sport auf');
       if (e.type === 'eliminated') out.push(`${name(e.player)} ist ausgeschieden`);
       if (e.type === 'buff') out.push(`${SPECIALS[e.special].icon} ${SPECIALS[e.special].name}!`);
       if (e.type === 'produced' && state.units[e.unitId]?.owner === state.current) out.push(`${UNITS[state.units[e.unitId].type].name} ist bereit`);

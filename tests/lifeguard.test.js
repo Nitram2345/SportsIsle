@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply, idleUnits, productionTime } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { playTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/play.js';
 import { boardTargets, unloadTargets } from '../src/logic/transport.js';
 import { visibleUnits } from '../src/logic/vision.js';
 import { canPlace } from '../src/logic/map.js';
@@ -105,7 +105,7 @@ test('carrier knocked out in deep water: cargo drowns; in shallow water: cargo s
   const h = place(n, 'hockey', 1, '3,0'); n.current = 1;
   let r = apply(n, { type: 'play', unitId: h.id, targetId: l.id });
   assert.equal(r.state.units[l.id], undefined); assert.equal(r.state.units[t.id], undefined);
-  assert.ok(r.events.some(e => e.type === 'drowned' && e.unitId === t.id));
+  assert.ok(r.events.some(e => e.type === 'soaked' && e.unitId === t.id));
 
   const s2 = setup(['GUGGGGGG']); const t2 = place(s2, 'tennis', 0, '0,0'); const l2 = place(s2, 'lifeguard', 0, '1,0'); place(s2, 'golfer', 1, '7,0');
   let m = act(s2, { type: 'board', unitId: t2.id, carrierId: l2.id });

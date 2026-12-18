@@ -4,7 +4,7 @@ import { distance, neighbors } from './hex.js';
 import { random } from './rng.js';
 import { effective, updateMemory, bonus, maxMotivation } from './vision.js';
 import { doMove, moveCost } from './movement.js';
-import { doPlay, doHeal } from './combat.js';
+import { doPlay, doHeal } from './play.js';
 import { doTackle } from './tackle.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';

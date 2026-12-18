@@ -4,7 +4,7 @@ import { UNITS, RANKS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { effective, maxMotivation } from '../src/logic/vision.js';
 import { promoteTargets } from '../src/logic/merge.js';
-import { fright } from '../src/logic/combat.js';
+import { fright } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); exploreAll(s, 1); return s; };

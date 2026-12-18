@@ -3,7 +3,7 @@ import { UNITS, SPECIALS } from '../config.js';
 import { neighbors, extend } from './hex.js';
 import { reachable, landing } from './movement.js';
 import { visibleUnits, updateMemory } from './vision.js';
-import { hit, counterStrike } from './combat.js';
+import { hit, counterStrike } from './play.js';
 import { isPassable } from './game.js';
 
 // Target id -> full path (run-up + target tile). Run-up = at least 1 tile before the

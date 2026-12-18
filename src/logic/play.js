@@ -1,4 +1,4 @@
-// Combat: range, line of fire, fright.
+// Play: range, line of fire, fright.
 import { UNITS, TERRAIN, BUILDINGS, SPECIALS } from '../config.js';
 import { distance, lineBetween, extend } from './hex.js';
 import { visibleUnits, effective, maxMotivation, bonus } from './vision.js';
@@ -154,6 +154,6 @@ function rollHit(state, unit, target, events) {
 function frighten(state, target, amount, events) {
   target.motivation -= amount;
   events.push({ type: 'fright', targetId: target.id, amount });
-  if (target.motivation <= 0) { delete state.units[target.id]; events.push({ type: 'killed', unitId: target.id }); dropCargo(state, target, events); return; }
+  if (target.motivation <= 0) { delete state.units[target.id]; events.push({ type: 'retired', unitId: target.id }); dropCargo(state, target, events); return; }
   if (UNITS[target.type].dazeOnHit) target.dazed = true;
 }

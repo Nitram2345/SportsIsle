@@ -70,7 +70,7 @@ test('tackled karateka strikes back; tackled soccer player is dazed', () => {
   res = tackle(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(res.state.units[f.id].dazed, true);
 });
-test('killed target: rugby takes the tile', () => {
+test('retired target: rugby takes the tile', () => {
   const s = setup(row()); const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'jogger', 1, '3,0'); t.motivation = 1;
   place(s, 'jogger', 1, '9,0');
   const { state } = tackle(s, r.id, ['1,0', '2,0', '3,0']);
