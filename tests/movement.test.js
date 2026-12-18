@@ -47,20 +47,20 @@ test('own unit passable, not a destination', () => {
   const r = reachable(s, j.id);
   assert.equal(r['2,0'], undefined); assert.deepEqual(r['3,0'], path(1, 3));
 });
-test('visible enemy blocks', () => {
+test('visible rival blocks', () => {
   const s = gameFrom(row()); const j = place(s, 'jogger', 0, '0,0'); place(s, 'tennis', 1, '3,0');
   const r = reachable(s, j.id);
   assert.ok(r['2,0']); assert.equal(r['3,0'], undefined); assert.equal(r['4,0'], undefined);
 });
 // Review Focus 2
-test('hidden enemy tile still shows as reachable', () => {
-  // Jogger sight 4, movesLeft 8 (as with sprint buff); enemy at distance 6 = hidden
+test('hidden rival tile still shows as reachable', () => {
+  // Jogger sight 4, movesLeft 8 (as with sprint buff); rival at distance 6 = hidden
   const s = gameFrom(row()); const j = place(s, 'jogger', 0, '0,0'); j.movesLeft = 8; exploreAll(s, 0);
   place(s, 'tennis', 1, '6,0');
   assert.ok(reachable(s, j.id)['6,0']);
   assert.ok(reachable(s, j.id)['8,0']);
 });
-test('move stops when enemy discovered, keeps remaining points', () => {
+test('move stops when rival discovered, keeps remaining points', () => {
   const s = gameFrom(row()); const j = place(s, 'jogger', 0, '0,0'); const e = place(s, 'tennis', 1, '9,0'); exploreAll(s, 0);
   const { state, events } = move(s, j.id, path(1, 6));
   const u = state.units[j.id];
@@ -68,7 +68,7 @@ test('move stops when enemy discovered, keeps remaining points', () => {
   assert.deepEqual(events.find(ev => ev.type === 'discovered'), { type: 'discovered', unitId: j.id, seen: [e.id] });
   assert.ok(state.explored[0]['9,0']);
 });
-test('enemy already visible does not stop the move', () => {
+test('rival already visible does not stop the move', () => {
   const s = gameFrom(['GGGGGGGG', 'GGGGGGGG']); const j = place(s, 'jogger', 0, '0,0'); place(s, 'tennis', 1, '3,1'); exploreAll(s, 0);
   const { state } = move(s, j.id, path(1, 5));
   assert.equal(state.units[j.id].at, '5,0');
@@ -104,7 +104,7 @@ test('invalid paths throw', () => {
   const s = gameFrom(row()); const j = place(s, 'jogger', 0, '0,0'); place(s, 'tennis', 0, '2,0'); const e = place(s, 'golfer', 1, '4,0');
   assert.throws(() => move(s, j.id, ['2,0']));                 // ends on own unit
   assert.throws(() => move(s, j.id, ['3,0']));                 // not adjacent
-  assert.throws(() => move(s, j.id, ['1,0', '2,0', '3,0', '4,0'])); // visible enemy
+  assert.throws(() => move(s, j.id, ['1,0', '2,0', '3,0', '4,0'])); // visible rival
   assert.throws(() => move(s, e.id, ['5,0']));                 // not current player
   assert.throws(() => move(s, j.id, []));                       // empty
 });

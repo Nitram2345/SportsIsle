@@ -20,7 +20,7 @@ test('plays only adjacent tiles', () => {
   const near = place(s, 'tennis', 1, '1,0'), far = place(s, 'tennis', 1, '2,0');
   assert.deepEqual(playTargets(s, k.id), [near.id]); assert.ok(far);
 });
-test('hits the target and the enemy right behind it with half the power', () => {
+test('hits the target and the rival right behind it with half the power', () => {
   const s = setup(['GGGGGG']); const k = place(s, 'shotput', 0, '0,0');
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'golfer', 1, '2,0');
   const r = playAt(s, k, a);
@@ -45,7 +45,7 @@ test('no friendly fire behind; empty tile or map edge behind is fine', () => {
   const s2 = setup(['GG']); const k2 = place(s2, 'shotput', 0, '0,0'); const e2 = place(s2, 'tennis', 1, '1,0');
   assert.ok(playAt(s2, k2, e2).state.units[e2.id].motivation < UNITS.tennis.motivation);
 });
-test('splash also hits hidden enemies and uses terrain calm; can knock out', () => {
+test('splash also hits hidden rivals and uses terrain calm; can knock out', () => {
   const s = setup(['GGF']); const k = place(s, 'shotput', 0, '0,0');
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'jogger', 1, '2,0'); b.motivation = 1;
   const r = playAt(s, k, a);

@@ -76,7 +76,7 @@ test('killed target: rugby takes the tile', () => {
   const { state } = tackle(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(state.units[t.id], undefined); assert.equal(state.units[r.id].at, '3,0');
 });
-test('ending on an enemy facility after the push captures it', () => {
+test('ending on a rival facility after the push captures it', () => {
   const s = setup(row(), { buildings: { '3,0': 'tennis' } }); s.facilities['3,0'].owner = 1;
   const r = place(s, 'rugby', 0, '0,0'); place(s, 'tennis', 1, '3,0');
   assert.equal(tackle(s, r.id, ['1,0', '2,0', '3,0']).state.facilities['3,0'].owner, 0);

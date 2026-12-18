@@ -76,7 +76,7 @@ test('counter can kill the actor', () => {
 });
 
 // ---------- marking (hockey, soccer) ----------
-// Map: 2 rows. Enemy hockey on 3,1 controls 2,1 3,0 4,0 4,1 — a wall nobody can walk around.
+// Map: 2 rows. Rival hockey on 3,1 controls 2,1 3,0 4,0 4,1 — a wall nobody can walk around.
 test('marked tile is reachable, nothing behind it', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 1, '3,1');
@@ -100,7 +100,7 @@ test('unit starting its turn in a marking may leave freely', () => {
   const g = place(s, 'tennis', 0, '3,0'); place(s, 'hockey', 1, '3,1');
   assert.ok(reachable(s, g.id)['1,0']);
 });
-test('own marking units do not block; hidden enemy blockers do not block', () => {
+test('own marking units do not block; hidden rival blockers do not block', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 0, '3,1');
   assert.ok(reachable(s, j.id)['5,0']);

@@ -85,7 +85,7 @@ test('physio cures a dazed soccer player', () => {
   s = act(s, { type: 'heal', unitId: ph.id, targetId: f.id });
   assert.equal(s.units[f.id].dazedNow, false); assert.equal(s.units[f.id].dazed, false);
 });
-test('physio cannot heal enemies, non-adjacent units, or after moving', () => {
+test('physio cannot heal rivals, non-adjacent units, or after moving', () => {
   const s = setup(['GGGGGGGG', 'GGGGGGGG']); const ph = place(s, 'physio', 0, '1,0');
   const e = place(s, 'tennis', 1, '2,0'); e.motivation = 3;
   const far = place(s, 'tennis', 0, '5,0'); far.motivation = 3;

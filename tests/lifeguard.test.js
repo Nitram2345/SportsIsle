@@ -64,7 +64,7 @@ test('lifeguard carries the cargo across deep water in the same turn', () => {
   n = act(n, { type: 'move', unitId: l.id, path: ['2,0', '3,0'] });
   assert.equal(n.units[l.id].at, '3,0'); assert.equal(n.units[l.id].cargo[0].id, t.id);
 });
-test('no boarding: full carrier, not adjacent, enemy carrier, lifeguard onto lifeguard, after moving', () => {
+test('no boarding: full carrier, not adjacent, rival carrier, lifeguard onto lifeguard, after moving', () => {
   const { s, t, l } = ferry();
   const full = act(s, { type: 'board', unitId: t.id, carrierId: l.id });
   const g = place(full, 'golfer', 0, '0,0');

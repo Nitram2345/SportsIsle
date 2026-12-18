@@ -94,7 +94,7 @@ test('lifeguard: National carries two units', () => {
   assert.deepEqual(cargoOf(s.units[l.id]).map(u => u.id), [a.id, b.id]);
   assert.deepEqual(boardTargets(s, c.id), []);
 });
-test('lifeguard: Profi whistle also hurts (1 fright) an adjacent enemy, not a farther one', () => {
+test('lifeguard: Profi whistle also hurts (1 fright) an adjacent rival, not a farther one', () => {
   const s = setup(['GGGGGG']); const l = place(s, 'lifeguard', 0, '0,0'); l.rank = 3;
   const near = place(s, 'tennis', 1, '1,0'), far = place(s, 'tennis', 1, '3,0');
   let r = apply(s, { type: 'play', unitId: l.id, targetId: near.id });

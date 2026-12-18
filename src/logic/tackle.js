@@ -1,4 +1,4 @@
-// Tackle (rugby): charge along a path into a visible enemy, push it one tile on, take its place.
+// Tackle (rugby): charge along a path into a visible rival, push it one tile on, take its place.
 import { UNITS, SPECIALS } from '../config.js';
 import { neighbors, extend } from './hex.js';
 import { reachable, landing } from './movement.js';
@@ -13,8 +13,8 @@ export function tackleTargets(state, unitId) {
   const unit = state.units[unitId], out = {};
   if (!UNITS[unit.type].tackle || unit.hasMoved || unit.hasPlayed || unit.dazedNow) return out;
   const reach = reachable(state, unitId);
-  const enemies = visibleUnits(state, unit.owner).filter(u => u.owner !== unit.owner);
-  for (const e of enemies) {
+  const rivals = visibleUnits(state, unit.owner).filter(u => u.owner !== unit.owner);
+  for (const e of rivals) {
     let best = null;
     for (const n of neighbors(e.at, state.width, state.height)) {
       const run = reach[n];

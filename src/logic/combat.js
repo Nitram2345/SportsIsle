@@ -71,7 +71,7 @@ export function doPlay(state, unit, targetId, events) {
   const landed = rollHit(state, unit, target, events);
   if (landed) hit(state, unit, target, events, closeBonus(unit, target));
   if (landed) counterStrike(state, unit, target, events);
-  // shot put: the enemy right behind the target (straight line) takes a share of the power
+  // shot put: the rival right behind the target (straight line) takes a share of the power
   if (landed && behind && state.units[unit.id]) {
     const back = Object.values(state.units).find(u => u.at === behind && u.owner !== unit.owner);
     if (back) {

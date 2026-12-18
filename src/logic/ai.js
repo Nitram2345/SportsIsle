@@ -13,7 +13,7 @@ import { mergeTargets, promoteTargets } from './merge.js';
 
 const levelOf = (state, pid) => AI_LEVELS[state.players[pid].ai] ?? AI_LEVELS.amateur;
 
-// Fresh notes for the player's current turn: own dice, units handled this turn, enemies seen.
+// Fresh notes for the player's current turn: own dice, units handled this turn, rivals seen.
 export function observe(state, pid, tiles = visibleTiles(state, pid)) {
   const old = state.players[pid].notes ?? {};
   const turn = state.round * 100 + pid;
@@ -28,8 +28,8 @@ export function observe(state, pid, tiles = visibleTiles(state, pid)) {
 
 export const knownTile = (state, pid, k) => levelOf(state, pid).mapKnown || !!state.explored[pid][k];
 
-// Visible enemies (live unit data) plus remembered ones (last seen data).
-export function knownEnemies(state, pid, notes, tiles = visibleTiles(state, pid)) {
+// Visible rivals (live unit data) plus remembered ones (last seen data).
+export function knownRivals(state, pid, notes, tiles = visibleTiles(state, pid)) {
   return Object.entries(notes.seen).map(([id, e]) => {
     const visible = tiles.has(e.at) && state.units[id]?.at === e.at;
     return { id, ...(visible ? state.units[id] : { buffs: [], ...e }), visible };
@@ -43,13 +43,13 @@ const unitNo = id => Number(id.slice(1));
 // Everything one call needs about the board, computed once.
 function context(state, pid, notes) {
   const level = levelOf(state, pid), tiles = visibleTiles(state, pid);
-  const enemies = knownEnemies(state, pid, notes, tiles);
+  const rivals = knownRivals(state, pid, notes, tiles);
   const owner = k => tiles.has(k) ? state.facilities[k].owner : state.lastSeen[pid][k] ?? null;
   const targets = Object.keys(state.facilities).filter(k => knownTile(state, pid, k) && owner(k) !== pid);
   const capturable = new Set(targets);
   const threatMemo = {};
-  // power values of known enemies that could reach and hit k next turn
-  const actors = k => threatMemo[k] ??= enemies.filter(e => fights(e)
+  // power values of known rivals that could reach and hit k next turn
+  const actors = k => threatMemo[k] ??= rivals.filter(e => fights(e)
     && distance(e.at, k) <= UNITS[e.type].move + UNITS[e.type].range).map(e => effective(e, 'power'));
   // share of u's motivation those actors could take on k (0..1)
   // only where we are outnumbered: own fighters around k that could strike back
@@ -59,8 +59,8 @@ function context(state, pid, notes) {
   const fields = {}, hits = {};
   const targetsOf = id => hits[id] ??= playTargets(state, id);   // fog check is costly: once per unit and call
   // scouts look for land and facilities, not for fights
-  const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? enemies.filter(fights).map(e => e.at) : [])]);
-  return { state, pid, notes, level, tiles, enemies, targets, capturable, threat, field, own, targetsOf };
+  const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? rivals.filter(fights).map(e => e.at) : [])]);
+  return { state, pid, notes, level, tiles, rivals, targets, capturable, threat, field, own, targetsOf };
 }
 
 const SCOUT = 6;     // an unexplored tile counts as a goal this far away for scouts (known goals nearby win)
@@ -87,7 +87,7 @@ function goalField(state, pid, type, goals, explore = true) {
 const nearest = (from, list) => list.reduce((best, k) => best === null || distance(from, k) < distance(from, best) ? k : best, null);
 
 // How far k is from where the unit wants to go: a physio when hurt (careful levels),
-// else enemies / facilities, else unexplored land.
+// else rivals / facilities, else unexplored land.
 // ---------- ferry ----------
 // A land unit with no goal it can reach over known land waits for a carrier.
 const carries = u => !!UNITS[u.type].carry;
@@ -209,7 +209,7 @@ function production(c, at) {
   if (level.production === 'cheap') return options.filter(o => o.rank === 0).reduce((a, b) => b.time < a.time ? b : a, options[0]);
   // counter: strongest value for the time, boats/swimmers by the water, a medic if none
   const near = hexesInRange(at, 4, state.width, state.height).filter(k => knownTile(state, pid, k));
-  const wet = near.filter(k => TERRAIN[state.tiles[k].terrain].flags.includes('water')).length >= 0.3 * near.length && c.enemies.length + c.targets.length > 0;
+  const wet = near.filter(k => TERRAIN[state.tiles[k].terrain].flags.includes('water')).length >= 0.3 * near.length && c.rivals.length + c.targets.length > 0;
   const medic = c.own.some(u => UNITS[u.type].heal);
   const ferryWanted = !c.own.some(carries) && waitingUnits(c).length > 0;
   const value = o => {

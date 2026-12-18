@@ -74,7 +74,7 @@ test('merge chain 2+2 -> 4, 4+4 -> 8; 8 cannot merge', () => {
   const e8 = place(s, 'canoe8', 0, '3,0'), f8 = place(s, 'canoe8', 0, '4,0');
   assert.deepEqual(mergeTargets(s, e8.id), []); assert.ok(f8);
 });
-test('no merge: different sizes, not adjacent, after acting, enemy, other units', () => {
+test('no merge: different sizes, not adjacent, after acting, rival, other units', () => {
   const s = setup(['WWWWWWWW']); place(s, 'swimmer', 1, '7,0');
   const a = place(s, 'canoe1', 0, '0,0'), b2 = place(s, 'canoe2', 0, '1,0'), far = place(s, 'canoe1', 0, '3,0');
   assert.deepEqual(mergeTargets(s, a.id), []);

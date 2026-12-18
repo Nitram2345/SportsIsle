@@ -75,7 +75,7 @@ export const UNITS = {
 for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // Special abilities:
 // multiMove  – leftover move points can be used for further moves in the same turn.
-// marking        – enemies entering a neighbouring tile must stop there (man-marking).
+// marking        – rivals entering a neighbouring tile must stop there (man-marking).
 // ignoresMarking – walks through markings.
 // dazeOnHit  – after taking a fright: next own turn half movement and no play.
 // counter    – strikes back once when played from an adjacent tile and survives.
@@ -90,7 +90,7 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // whistle    – its play does no fright; the target is dazed next turn (no play, half move).
 // carry      – transports this many own units (board from a neighbour tile, unload next turn).
 // boat       – moves only on water (all water tiles cost 1).
-// splash     – also hits the enemy on the tile right behind the target with this share of its power.
+// splash     – also hits the rival on the tile right behind the target with this share of its power.
 // mergeInto  – two equal canoes side by side merge into this type (button, locked one turn).
 // hit        – chance to hit by distance [1 tile, 2 tiles, ...] (last value for farther; none = always hits).
 // secondServe – a miss gets one more try with this chance (tennis).
@@ -182,7 +182,7 @@ export const RANK_BONUS = {
 };
 
 // Computer players. randomness: share of decisions taken at random; idleChance: a unit just stays;
-// mergeChance: merge/promote an adjacent partner; memory: remembers enemies seen earlier;
+// mergeChance: merge/promote an adjacent partner; memory: remembers rivals seen earlier;
 // mapKnown: knows all terrain; follow: uses follow-up steps; danger: weight of threat on a tile;
 // focus: bonus for hitting hurt targets; coordinated: picks the best action over all units;
 // production: 'random' | 'cheap' | 'counter'.

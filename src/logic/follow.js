@@ -13,14 +13,14 @@ const height = (state, k) => TERRAIN[state.tiles[k].terrain].height;
 // Destination -> path over tiles the unit may use; stepOk(from, to) shapes the follow.
 function paths(state, unit, steps, stepOk) {
   if (wades(state, unit, unit.at)) steps = 1;   // out of shallow water: one tile only (as doMove)
-  const { own, enemy, marked } = occupancy(state, unit), out = {};
+  const { own, rival, marked } = occupancy(state, unit), out = {};
   let front = [[unit.at, []]];
   for (let i = 0; i < steps; i++) {
     const next = [];
     for (const [at, path] of front) {
       if (path.length && (marked.has(at) || wades(state, unit, at))) continue;   // these end the walk
       for (const n of neighbors(at, state.width, state.height)) {
-        if (n === unit.at || path.includes(n) || enemy.has(n) || !state.explored[unit.owner][n]) continue;
+        if (n === unit.at || path.includes(n) || rival.has(n) || !state.explored[unit.owner][n]) continue;
         if (!isFinite(moveCost(state.tiles[n], unit)) || !stepOk(at, n)) continue;
         if (!own.has(n) && !out[n]) out[n] = [...path, n];
         next.push([n, [...path, n]]);
