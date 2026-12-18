@@ -43,7 +43,7 @@ test('storage uses si keys', () => {
 const CODE_WORDS = new Set(('attack attacks attacked attacker attackers attacking hp atk def damage wound ram rams zoc zone '
   + 'enemy enemies kill killed drowned capture captured capturable combat').split(' '));
 // words still waiting for their rename task; each task removes its words first
-const DONE = ['attack', 'attacks', 'attacked', 'attacker', 'attackers', 'attacking', 'hp', 'atk', 'def'];
+const DONE = ['attack', 'attacks', 'attacked', 'attacker', 'attackers', 'attacking', 'hp', 'atk', 'def', 'damage', 'wound'];
 const PENDING = new Set([...CODE_WORDS].filter(w => !DONE.includes(w)));
 const ALLOWED = new Set(['setPointerCapture', 'releasePointerCapture']);
 const parts = token => token.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[\s_]+/).map(p => p.toLowerCase());

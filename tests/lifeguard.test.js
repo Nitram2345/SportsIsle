@@ -29,14 +29,14 @@ test('lifeguard crosses deep water like the swimmer', () => {
 });
 
 // ---------- whistle ----------
-test('whistle: range 2, no damage, target dazed next turn (half move, no play)', () => {
+test('whistle: range 2, no fright, target dazed next turn (half move, no play)', () => {
   let s = setup(['GGGGGGGG']); const l = place(s, 'lifeguard', 0, '0,0');
   const t = place(s, 'tennis', 1, '2,0'); const far = place(s, 'tennis', 1, '3,0');
   assert.deepEqual(playTargets(s, l.id), [t.id]); assert.ok(far);
   const r = apply(s, { type: 'play', unitId: l.id, targetId: t.id }); s = r.state;
   assert.equal(s.units[t.id].motivation, UNITS.tennis.motivation);
   assert.ok(r.events.some(e => e.type === 'whistle' && e.targetId === t.id));
-  assert.ok(!r.events.some(e => e.type === 'damage'));
+  assert.ok(!r.events.some(e => e.type === 'fright'));
   s = end(s);
   assert.equal(s.units[t.id].movesLeft, Math.floor(UNITS.tennis.move / 2));
   assert.deepEqual(playTargets(s, t.id), []);

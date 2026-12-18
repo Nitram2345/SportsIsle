@@ -52,7 +52,7 @@ test('splash also hits hidden enemies and uses terrain calm; can knock out', () 
   assert.equal(r.state.units[b.id], undefined);
   assert.ok(r.events.some(e => e.type === 'killed' && e.unitId === b.id));
 });
-test('animation: one throw, two damage numbers', () => {
+test('animation: one throw, two fright numbers', () => {
   const s = setup(['GGGGGG']); const k = place(s, 'shotput', 0, '0,0');
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'golfer', 1, '2,0');
   const r = playAt(s, k, a);

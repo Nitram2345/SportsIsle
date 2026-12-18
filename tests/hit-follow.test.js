@@ -11,7 +11,7 @@ const field = () => ['G'.repeat(8), 'G'.repeat(8), 'G'.repeat(8), 'G'.repeat(8),
 function playWith(s, unitId, targetId, wantHit) {
   for (let seed = 1; ; seed++) {
     const r = apply({ ...s, rng: seed }, { type: 'play', unitId, targetId });
-    if (r.events.some(e => e.type === 'damage') === wantHit) return r;
+    if (r.events.some(e => e.type === 'fright') === wantHit) return r;
   }
 }
 const options = s => Object.keys(s.follow?.options ?? {}).sort();
@@ -26,7 +26,7 @@ test('hit chances come from config, by distance', () => {
   assert.equal(hitChance({ type: 'karate', at: '0,0' }, { at: '1,0' }), 1);
 });
 
-test('miss: no damage, play used up; tennis gets a second serve first', () => {
+test('miss: no fright, play used up; tennis gets a second serve first', () => {
   const s = setup(field());
   const t = place(s, 'tennis', 0, '1,2'), e = place(s, 'karate', 1, '3,2');
   const r = playWith(s, t.id, e.id, false);
@@ -37,10 +37,10 @@ test('miss: no damage, play used up; tennis gets a second serve first', () => {
   assert.deepEqual(options(r.state), []);                 // no follow after a miss
 });
 
-test('golfer next to the target: +25% damage', () => {
+test('golfer next to the target: +25% fright', () => {
   const s = setup(field());
   const g = place(s, 'golfer', 0, '1,2'), e = place(s, 'tennis', 1, '2,2');
-  const amount = playWith(s, g.id, e.id, true).events.find(x => x.type === 'damage').amount;
+  const amount = playWith(s, g.id, e.id, true).events.find(x => x.type === 'fright').amount;
   assert.equal(amount, Math.round((UNITS.golfer.power - UNITS.tennis.calm) * 1.25));
 });
 

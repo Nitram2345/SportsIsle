@@ -35,10 +35,10 @@ test('move cut short by discovery only animates the tiles actually walked', () =
 });
 
 // ---------- plays ----------
-test('ranged play: projectile in flight, then red damage number and flash on the target', () => {
+test('ranged play: projectile in flight, then red fright number and flash on the target', () => {
   const s = setup(['GGGGG']); const g = place(s, 'golfer', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0'); place(s, 'jogger', 0, '1,0'); s.rng = 7;   // seed that hits
   const { anim, events } = run(s, { type: 'play', unitId: g.id, targetId: t.id });
-  const amount = events.find(e => e.type === 'damage').amount;
+  const amount = events.find(e => e.type === 'fright').amount;
   const shots = [...Array(20)].map((_, i) => anim.frame(i * anim.duration / 20).shots.length);
   assert.ok(shots.some(n => n === 1)); assert.equal(anim.frame(anim.duration).shots.length, 0);
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);
@@ -101,7 +101,7 @@ test('board: unit walks onto the carrier (drawn as ghost), unload: steps off', (
   const u = run(n, { type: 'unload', unitId: l.id, to: '2,0' });
   close(u.anim.frame(u.anim.duration).pos[t.id], px('2,0'), 'stepped off');
 });
-test('whistle shows a yellow whistle mark on the target, no damage number', () => {
+test('whistle shows a yellow whistle mark on the target, no fright number', () => {
   const s = setup(['GGGGGG']); const l = place(s, 'lifeguard', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
   const { anim } = run(s, { type: 'play', unitId: l.id, targetId: t.id });
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);

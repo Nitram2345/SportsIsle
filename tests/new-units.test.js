@@ -21,7 +21,7 @@ test('config: new units and their facilities', () => {
   assert.deepEqual(BUILDINGS.dojo.produces, ['karate']);
 });
 
-// ---------- soccer: dazed after taking damage ----------
+// ---------- soccer: dazed after taking a fright ----------
 test('hit soccer player is dazed: next own turn half move (floor), no play, then normal', () => {
   let s = gameFrom(row()); exploreAll(s, 0); exploreAll(s, 1);
   const g = place(s, 'climber', 0, '1,0'); const f = place(s, 'soccer', 1, '3,0'); place(s, 'jogger', 0, '2,0');
@@ -36,7 +36,7 @@ test('hit soccer player is dazed: next own turn half move (floor), no play, then
   assert.equal(s.units[f.id].movesLeft, UNITS.soccer.move);
   assert.ok(!s.units[f.id].dazed);
 });
-test('other units are not dazed by damage', () => {
+test('other units are not dazed by a fright', () => {
   let s = gameFrom(row()); const g = place(s, 'golfer', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
   s = playAt(s, g.id, t.id).state;
   assert.ok(!s.units[t.id].dazed);
@@ -52,7 +52,7 @@ test('karate counters an adjacent actor once, without using its own play', () =>
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0');
   const r = playAt(s, h.id, k.id); s = r.state;
   assert.ok(s.units[h.id].motivation < UNITS.hockey.motivation);
-  assert.deepEqual(r.events.map(e => e.type), ['damage', 'counter', 'damage']);
+  assert.deepEqual(r.events.map(e => e.type), ['fright', 'counter', 'fright']);
   s = end(s);
   assert.equal(s.units[k.id].hasPlayed, false);
 });

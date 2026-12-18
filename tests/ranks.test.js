@@ -4,7 +4,7 @@ import { UNITS, RANKS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { effective, maxMotivation } from '../src/logic/vision.js';
 import { promoteTargets } from '../src/logic/merge.js';
-import { damage } from '../src/logic/combat.js';
+import { fright } from '../src/logic/combat.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); exploreAll(s, 1); return s; };
@@ -73,7 +73,7 @@ test('no promote: different type, not adjacent, after acting, canoes', () => {
 });
 test('a profi hits much harder', () => {
   const s = setup(['GGGG']); const t = place(s, 'tennis', 0, '0,0'); const k = place(s, 'karate', 1, '2,0');
-  assert.equal(damage(s, t, k), 1); t.rank = 3; assert.equal(damage(s, t, k), 10);
+  assert.equal(fright(s, t, k), 1); t.rank = 3; assert.equal(fright(s, t, k), 10);
 });
 test('physio heals up to the ranked max motivation', () => {
   let s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); place(s, 'golfer', 1, '5,0');

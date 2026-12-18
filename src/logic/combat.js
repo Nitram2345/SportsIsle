@@ -1,4 +1,4 @@
-// Combat: range, line of fire, damage.
+// Combat: range, line of fire, fright.
 import { UNITS, TERRAIN, BUILDINGS, SPECIALS } from '../config.js';
 import { distance, lineBetween, extend } from './hex.js';
 import { visibleUnits, effective, maxMotivation, bonus } from './vision.js';
@@ -34,7 +34,7 @@ export function pathBlocked(state, unit, targetAt) {
   return lineBetween(unit.at, targetAt).some(step => step.every(k => tileBlocks(state, blockedBy, k)));
 }
 
-export const damage = (state, actor, target) =>
+export const fright = (state, actor, target) =>
   Math.max(1, effective(actor, 'power') + (downhill(state, actor, target.at) ? 1 : 0) - (effective(target, 'calm') + TERRAIN[state.tiles[target.at].terrain].calm));
 
 export function playTargets(state, unitId) {
@@ -59,12 +59,12 @@ export function doPlay(state, unit, targetId, events) {
   unit.movesLeft = 0;
   if (unit.playsUsed >= (UNITS[unit.type].plays ?? 1)) unit.hasPlayed = true;
   if (UNITS[unit.type].whistle) {
-    // whistle: no damage, target is dazed for its next turn; a Profi lifeguard's whistle
-    // also hurts an adjacent target (1 damage – it hurts the ears)
+    // whistle: no fright, target is dazed for its next turn; a Profi lifeguard's whistle
+    // also hurts an adjacent target (1 fright – it hurts the ears)
     target.dazed = true;
     events.push({ type: 'whistle', unitId: unit.id, targetId });
     const hurt = bonus(unit, 'hurtAdjacent');
-    if (hurt && distance(unit.at, target.at) === 1) wound(state, target, hurt, events);
+    if (hurt && distance(unit.at, target.at) === 1) frighten(state, target, hurt, events);
     return;
   }
   const behind = UNITS[unit.type].splash ? extend(unit.at, target.at) : null, targetAt = target.at;
@@ -78,7 +78,7 @@ export function doPlay(state, unit, targetId, events) {
       const power = Math.floor(effective(unit, 'power') * UNITS[unit.type].splash);
       const amount = Math.max(1, power - (effective(back, 'calm') + TERRAIN[state.tiles[back.at].terrain].calm));
       events.push({ type: 'splash', unitId: unit.id, targetId: back.id });
-      wound(state, back, amount, events);
+      frighten(state, back, amount, events);
     }
   }
   // optional free step afterwards (expires with the next action)
@@ -128,7 +128,7 @@ export function counterStrike(state, actor, target, events) {
 }
 
 export function hit(state, actor, target, events, extra = 0) {
-  wound(state, target, Math.round(damage(state, actor, target) * (1 + extra)), events);
+  frighten(state, target, Math.round(fright(state, actor, target) * (1 + extra)), events);
 }
 
 // Chance to hit at this distance (UNITS.hit by distance, last value for farther).
@@ -150,10 +150,10 @@ function rollHit(state, unit, target, events) {
   return false;
 }
 
-// Apply damage: event, knock-out (drops cargo), soccer daze.
-function wound(state, target, amount, events) {
+// Apply fright: event, knock-out (drops cargo), soccer daze.
+function frighten(state, target, amount, events) {
   target.motivation -= amount;
-  events.push({ type: 'damage', targetId: target.id, amount });
+  events.push({ type: 'fright', targetId: target.id, amount });
   if (target.motivation <= 0) { delete state.units[target.id]; events.push({ type: 'killed', unitId: target.id }); dropCargo(state, target, events); return; }
   if (UNITS[target.type].dazeOnHit) target.dazed = true;
 }

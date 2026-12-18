@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playRange, pathBlocked, damage, playTargets } from '../src/logic/combat.js';
+import { playRange, pathBlocked, fright, playTargets } from '../src/logic/combat.js';
 import { apply } from '../src/logic/game.js';
 import { gameFrom, place } from './helpers.js';
 
@@ -45,22 +45,22 @@ test('edge line blocked only if both hexes block', () => {
   assert.ok(canHit(['GH', 'GG'], 'tennis', '1,1'));
   assert.ok(!canHit(['GH', 'HG'], 'tennis', '1,1'));
 });
-test('damage uses terrain calm and min 1', () => {
+test('fright uses terrain calm and min 1', () => {
   const s = gameFrom(['GFh']);
   const h = place(s, 'hockey', 0, '0,0'), t = place(s, 'tennis', 1, '1,0'), g = place(s, 'golfer', 0, '1,0'), h2 = place(s, 'hockey', 1, '2,0');
-  assert.equal(damage(s, h, t), 4);
-  assert.equal(damage(s, g, h2), 1);
+  assert.equal(fright(s, h, t), 4);
+  assert.equal(fright(s, g, h2), 1);
 });
 test('physio cannot play', () => {
   const s = gameFrom(['GG']); const j = place(s, 'physio', 0, '0,0'); place(s, 'tennis', 1, '1,0');
   assert.deepEqual(playTargets(s, j.id), []);
 });
-test('play applies damage and uses the unit', () => {
+test('play applies fright and uses the unit', () => {
   const s = gameFrom(['GGG']); const t = place(s, 'tennis', 0, '0,0'); const e = place(s, 'tennis', 1, '2,0');
   const { state, events } = apply(s, { type: 'play', unitId: t.id, targetId: e.id });
   assert.equal(state.units[e.id].motivation, 7);
   assert.equal(state.units[t.id].hasPlayed, true); assert.equal(state.units[t.id].movesLeft, 0);
-  assert.deepEqual(events[0], { type: 'damage', targetId: e.id, amount: 3 });
+  assert.deepEqual(events[0], { type: 'fright', targetId: e.id, amount: 3 });
 });
 test('cannot play after moving / twice / hidden target / own unit', () => {
   const s = gameFrom(['GGGGGGGG']); const g = place(s, 'golfer', 0, '0,0'); const e = place(s, 'tennis', 1, '2,0');
@@ -75,7 +75,7 @@ test('kill removes unit; last player standing wins', () => {
   const { state, events } = apply(s, { type: 'play', unitId: h.id, targetId: j.id });
   assert.equal(state.units[j.id], undefined);
   assert.equal(state.players[1].alive, false); assert.equal(state.winner, 0);
-  assert.deepEqual(events.map(e => e.type), ['damage', 'killed', 'eliminated', 'won']);
+  assert.deepEqual(events.map(e => e.type), ['fright', 'killed', 'eliminated', 'won']);
 });
 test('player with facility but no units stays alive', () => {
   const s = gameFrom(['GGG'], { buildings: { '2,0': 'park' } }); s.facilities['2,0'].owner = 1;

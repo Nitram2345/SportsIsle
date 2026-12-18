@@ -32,7 +32,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       seq(STEP_MS, (u, out) => { const p = lerp(a, b, u); out.pos[id] = { x: p.x, y: p.y - Math.sin(Math.PI * u) * BOB }; });
     }
   };
-  // floating number + flash (+ shake for damage), half overlapping the next step
+  // floating number + flash (+ shake for fright), half overlapping the next step
   const pop = (id, tile, text, color) => {
     const p = P(tile);
     par(HIT_MS, (u, out) => {
@@ -58,7 +58,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       break;
     }
     case 'play': {
-      // first damage = the play itself; a damage after 'counter' = the counter strike
+      // first fright = the play itself; a fright after 'counter' = the counter strike
       let striker = action.unitId, victimFallback = action.targetId, splash = false;
       for (const e of events) {
         if (e.type === 'counter') { striker = e.unitId; victimFallback = e.targetId; }
@@ -66,7 +66,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
         if (e.type === 'secondServe') { strike(striker, before.units[striker].at, before.units[action.targetId].at); pop(striker, before.units[striker].at, '2. Aufschlag', '#ffcc00'); }
         if (e.type === 'miss') { strike(striker, before.units[striker].at, before.units[e.targetId].at); pop(e.targetId, before.units[e.targetId].at, 'daneben', '#ffffff'); }
         if (e.type === 'whistle') pop(e.targetId, before.units[e.targetId].at, '📣', '#ffcc00');
-        if (e.type === 'damage') {
+        if (e.type === 'fright') {
           if (!splash) strike(striker, before.units[striker].at, before.units[e.targetId]?.at ?? at(victimFallback));
           pop(e.targetId, before.units[e.targetId].at, `−${e.amount}`, RED);
           splash = false;
@@ -110,8 +110,8 @@ export function buildAnim(before, after, action, events, { size, reduced = false
         seq(LUNGE_MS, (u, out) => { out.pos[id] = lerp(from, to, Math.sin(Math.PI * u) * 0.4); });
       }
       for (const e of events) {
-        if (e.type === 'damage' && e.targetId === targetId) pop(targetId, pushed ? pushed.to : targetAt, `−${e.amount}`, RED);
-        if (e.type === 'damage' && e.targetId === id) { strike(targetId, at(targetId), at(id)); pop(id, at(id), `−${e.amount}`, RED); }
+        if (e.type === 'fright' && e.targetId === targetId) pop(targetId, pushed ? pushed.to : targetAt, `−${e.amount}`, RED);
+        if (e.type === 'fright' && e.targetId === id) { strike(targetId, at(targetId), at(id)); pop(id, at(id), `−${e.amount}`, RED); }
       }
       break;
     }

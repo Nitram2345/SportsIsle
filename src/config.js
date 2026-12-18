@@ -77,7 +77,7 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // multiMove  – leftover move points can be used for further moves in the same turn.
 // zoc        – enemies entering a neighbouring tile must stop there (zone of control).
 // ignoresZoc – walks through zones of control.
-// dazeOnHit  – after taking damage: next own turn half movement and no play.
+// dazeOnHit  – after taking a fright: next own turn half movement and no play.
 // counter    – strikes back once when played from an adjacent tile and survives.
 // ram        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
 //              and takes its place; if it cannot give way, stops in front of it.
@@ -87,14 +87,14 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // plays      – number of plays per turn (default 1).
 // heal       – instead of playing: heals one adjacent own unit by this much, cures dazed.
 // roadBuild  – lays a road on its own tile (TERRAIN.roadTurns turns, locked meanwhile).
-// whistle    – its play does no damage; the target is dazed next turn (no play, half move).
+// whistle    – its play does no fright; the target is dazed next turn (no play, half move).
 // carry      – transports this many own units (board from a neighbour tile, unload next turn).
 // boat       – moves only on water (all water tiles cost 1).
 // splash     – also hits the enemy on the tile right behind the target with this share of its power.
 // mergeInto  – two equal canoes side by side merge into this type (button, locked one turn).
 // hit        – chance to hit by distance [1 tile, 2 tiles, ...] (last value for farther; none = always hits).
 // secondServe – a miss gets one more try with this chance (tennis).
-// closeBonus – extra damage share for a hit from the neighbouring tile (golf).
+// closeBonus – extra fright share for a hit from the neighbouring tile (golf).
 // follow     – optional free step after the play (tap a marked tile):
 //              net  – after a hit: 1 tile toward the target or ~60° to its right,
 //              ball – after a hit: as many tiles as the shot, each closer to the target or onto its neighbours,

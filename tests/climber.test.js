@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS, TERRAIN } from '../src/config.js';
 import { reachable, moveCost } from '../src/logic/movement.js';
-import { playTargets, damage, playRange } from '../src/logic/combat.js';
+import { playTargets, fright, playRange } from '../src/logic/combat.js';
 import { visibleTiles } from '../src/logic/vision.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
@@ -48,14 +48,14 @@ test('on a mountain the climber sees 2 further', () => {
 test('downhill: +1 range and +1 power (mountain > hill/dunes > rest)', () => {
   const s = setup(['MGGGGG', 'GGGGGG']); const c = place(s, 'climber', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
   assert.equal(playRange(s, c, '3,0'), UNITS.climber.range + 1);
-  assert.equal(damage(s, c, t), Math.max(1, UNITS.climber.power + 1 - UNITS.tennis.calm));
+  assert.equal(fright(s, c, t), Math.max(1, UNITS.climber.power + 1 - UNITS.tennis.calm));
   assert.ok(canHit(['MGGGGG', 'GGGGGG'], '0,0', '3,0'));
   assert.ok(!canHit(['GGGGGG', 'GGGGGG'], '0,0', '3,0'));        // flat: range 2 only
   assert.ok(canHit(['DGGGGG', 'GGGGGG'], '0,0', '3,0'));         // dunes over flat
   assert.ok(canHit(['hGGGGG', 'GGGGGG'], '0,0', '3,0'));         // hilly forest counts as hill
   assert.ok(!canHit(['HGGHGG', 'GGGGGG'], '0,0', '3,0'));        // hill to hill: no bonus
   const s2 = setup(['GGG', 'GGG']); const c2 = place(s2, 'climber', 0, '0,0'); const t2 = place(s2, 'tennis', 1, '2,0');
-  assert.equal(damage(s2, c2, t2), Math.max(1, UNITS.climber.power - UNITS.tennis.calm));
+  assert.equal(fright(s2, c2, t2), Math.max(1, UNITS.climber.power - UNITS.tennis.calm));
 });
 
 test('throws are blocked by mountains, unless the climber stands on a mountain', () => {

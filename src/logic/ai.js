@@ -6,7 +6,7 @@ import { random } from './rng.js';
 import { distance, hexesInRange, neighbors } from './hex.js';
 import { apply, productionOptions, idleFacilities } from './game.js';
 import { reachable, moveCost } from './movement.js';
-import { playTargets, damage, hitChance, healTargets } from './combat.js';
+import { playTargets, fright, hitChance, healTargets } from './combat.js';
 import { ramTargets } from './ram.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from './transport.js';
 import { mergeTargets, promoteTargets } from './merge.js';
@@ -138,7 +138,7 @@ function candidates(c, u, moves = true) {
         score = effective(t, 'power');
         if (level.coordinated && c.own.some(o => o.id !== u.id && !o.hasMoved && !o.hasPlayed && !c.notes.done.includes(o.id) && c.targetsOf(o.id).includes(id))) score += 3;
       } else {
-        const dmg = damage(state, u, t);
+        const dmg = fright(state, u, t);
         score = dmg * hitChance(u, t) + (dmg >= t.motivation ? max : 0);
       }
       score += level.focus * (1 - t.motivation / max) * 5;
@@ -147,7 +147,7 @@ function candidates(c, u, moves = true) {
   }
   if (fresh) {
     for (const [id, path] of Object.entries(ramTargets(state, u.id))) {
-      const t = state.units[id], dmg = damage(state, u, t), max = maxMotivation(t);
+      const t = state.units[id], dmg = fright(state, u, t), max = maxMotivation(t);
       out.push({ score: dmg + (dmg >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'ram', unitId: u.id, path } });
     }
   }
