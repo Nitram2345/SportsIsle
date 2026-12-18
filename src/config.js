@@ -75,8 +75,8 @@ export const UNITS = {
 for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // Special abilities:
 // multiMove  – leftover move points can be used for further moves in the same turn.
-// zoc        – enemies entering a neighbouring tile must stop there (zone of control).
-// ignoresZoc – walks through zones of control.
+// marking        – enemies entering a neighbouring tile must stop there (man-marking).
+// ignoresMarking – walks through markings.
 // dazeOnHit  – after taking a fright: next own turn half movement and no play.
 // counter    – strikes back once when played from an adjacent tile and survives.
 // tackle        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
@@ -104,12 +104,12 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 UNITS.jogger.multiMove = true;
 UNITS.jogger.roadBuild = true;
 UNITS.jogger.scout = true;   // computer players explore with these first
-UNITS.hockey.zoc = true;
-UNITS.soccer.zoc = true;
+UNITS.hockey.marking = true;
+UNITS.soccer.marking = true;
 UNITS.soccer.dazeOnHit = true;
 UNITS.karate.counter = true;
 UNITS.rugby.tackle = true;
-UNITS.rugby.ignoresZoc = true;
+UNITS.rugby.ignoresMarking = true;
 UNITS.climber.climb = true;
 UNITS.swimmer.swim = true;
 UNITS.tabletennis.plays = 2;

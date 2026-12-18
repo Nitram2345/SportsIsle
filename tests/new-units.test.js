@@ -13,8 +13,8 @@ const playAt = (s, unitId, targetId) => apply(s, { type: 'play', unitId, targetI
 const end = s => apply(s, { type: 'endTurn' }).state;
 
 test('config: new units and their facilities', () => {
-  assert.ok(UNITS.soccer.dazeOnHit && UNITS.soccer.zoc);
-  assert.ok(UNITS.hockey.zoc);
+  assert.ok(UNITS.soccer.dazeOnHit && UNITS.soccer.marking);
+  assert.ok(UNITS.hockey.marking);
   assert.ok(UNITS.karate.counter);
   assert.equal(UNITS.karate.range, 1);
   assert.deepEqual(BUILDINGS.soccer.produces, ['soccer']);
@@ -75,32 +75,32 @@ test('counter can kill the actor', () => {
   assert.ok(r.events.some(e => e.type === 'killed' && e.unitId === h.id));
 });
 
-// ---------- zone of control (hockey, soccer) ----------
+// ---------- marking (hockey, soccer) ----------
 // Map: 2 rows. Enemy hockey on 3,1 controls 2,1 3,0 4,0 4,1 — a wall nobody can walk around.
-test('zone tile is reachable, nothing behind it', () => {
+test('marked tile is reachable, nothing behind it', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 1, '3,1');
   const r = reachable(s, j.id);
   assert.ok(r['3,0']); assert.ok(r['2,1']);
   assert.equal(r['5,0'], undefined); assert.equal(r['5,1'], undefined);
 });
-test('entering a zone stops the move and drops leftover points (non-jogger)', () => {
+test('entering a marking stops the move and drops leftover points (non-jogger)', () => {
   let s = gameFrom(two()); exploreAll(s, 0);
   const g = place(s, 'golfer', 0, '1,0'); place(s, 'hockey', 1, '3,1');
   s = move(s, g.id, ['2,0', '3,0']).state;
   assert.equal(s.units[g.id].at, '3,0'); assert.equal(s.units[g.id].movesLeft, 0);
 });
-test('path through a zone tile is rejected', () => {
+test('path through a marked tile is rejected', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'soccer', 1, '3,1');
   assert.throws(() => move(s, j.id, ['1,0', '2,0', '3,0', '4,0', '5,0']), /Manndeckung/);
 });
-test('unit starting its turn in a zone may leave freely', () => {
+test('unit starting its turn in a marking may leave freely', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const g = place(s, 'tennis', 0, '3,0'); place(s, 'hockey', 1, '3,1');
   assert.ok(reachable(s, g.id)['1,0']);
 });
-test('own zone units do not block; hidden enemy blockers do not block', () => {
+test('own marking units do not block; hidden enemy blockers do not block', () => {
   const s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 0, '3,1');
   assert.ok(reachable(s, j.id)['5,0']);
@@ -109,7 +109,7 @@ test('own zone units do not block; hidden enemy blockers do not block', () => {
   s2.units.h = { ...j2, id: 'h', type: 'hockey', owner: 1, at: '7,1', buffs: [] };   // distance 8 > sight 4: hidden
   assert.ok(reachable(s2, j2.id)['6,0']);
 });
-test('jogger in a zone keeps points, but first step must go straight back', () => {
+test('jogger in a marking keeps points, but first step must go straight back', () => {
   let s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 1, '3,1');
   s = move(s, j.id, ['1,0', '2,0', '3,0']).state;
@@ -122,7 +122,7 @@ test('jogger in a zone keeps points, but first step must go straight back', () =
   s = move(s, j.id, ['2,0', '1,0']).state;
   assert.equal(s.units[j.id].at, '1,0'); assert.equal(s.units[j.id].retreatTo, null);
 });
-test('zone stop and retreat reset at the start of the next own turn', () => {
+test('marking stop and retreat reset at the start of the next own turn', () => {
   let s = gameFrom(two()); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '0,0'); place(s, 'hockey', 1, '3,1');
   s = move(s, j.id, ['1,0', '2,0', '3,0']).state;

@@ -13,12 +13,12 @@ const height = (state, k) => TERRAIN[state.tiles[k].terrain].height;
 // Destination -> path over tiles the unit may use; stepOk(from, to) shapes the follow.
 function paths(state, unit, steps, stepOk) {
   if (wades(state, unit, unit.at)) steps = 1;   // out of shallow water: one tile only (as doMove)
-  const { own, enemy, zone } = occupancy(state, unit), out = {};
+  const { own, enemy, marked } = occupancy(state, unit), out = {};
   let front = [[unit.at, []]];
   for (let i = 0; i < steps; i++) {
     const next = [];
     for (const [at, path] of front) {
-      if (path.length && (zone.has(at) || wades(state, unit, at))) continue;   // these end the walk
+      if (path.length && (marked.has(at) || wades(state, unit, at))) continue;   // these end the walk
       for (const n of neighbors(at, state.width, state.height)) {
         if (n === unit.at || path.includes(n) || enemy.has(n) || !state.explored[unit.owner][n]) continue;
         if (!isFinite(moveCost(state.tiles[n], unit)) || !stepOk(at, n)) continue;
@@ -61,7 +61,7 @@ export function followOptions(state, unit, targetAt, hit) {
   return paths(state, unit, dist, (a, n) => inCorridor(n) && distance(from, n) === distance(from, a) + 1);
 }
 
-// Take the follow step: a normal move (discovery stop, zones, buffs) with free move points.
+// Take the follow step: a normal move (discovery stop, markings, buffs) with free move points.
 // follow = the offer left by the play just before ({ unitId, options }).
 export function doFollow(state, unit, to, follow, events) {
   const path = follow?.unitId === unit.id && follow.options[to];

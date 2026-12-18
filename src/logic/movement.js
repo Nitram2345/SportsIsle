@@ -15,18 +15,18 @@ export function moveCost(tile, unit = null) {
 }
 
 // Unit positions split into own and foreign-but-visible (hidden enemies are ignored).
-// zone = tiles next to a visible enemy with zone of control.
+// marked = tiles next to a visible enemy with marking.
 export function occupancy(state, unit) {
-  const own = new Set(), enemy = new Set(), zone = new Set(), vis = visibleTiles(state, unit.owner);
+  const own = new Set(), enemy = new Set(), marked = new Set(), vis = visibleTiles(state, unit.owner);
   for (const u of Object.values(state.units)) {
     if (u.id === unit.id) continue;
     if (u.owner === unit.owner) own.add(u.at);
     else if (vis.has(u.at)) {
       enemy.add(u.at);
-      if (UNITS[u.type].zoc && !UNITS[unit.type].ignoresZoc) for (const n of neighbors(u.at, state.width, state.height)) zone.add(n);
+      if (UNITS[u.type].marking && !UNITS[unit.type].ignoresMarking) for (const n of neighbors(u.at, state.width, state.height)) marked.add(n);
     }
   }
-  return { own, enemy, zone };
+  return { own, enemy, marked };
 }
 
 // Wading: non-swimmers stop when entering shallow water; from shallow water they can
@@ -41,10 +41,10 @@ export const landing = (state, unit, k) => !!UNITS[unit.type].boat && !!state.ti
 export const stepCost = (state, unit, k) => landing(state, unit, k) ? 1 : moveCost(state.tiles[k], unit);
 
 // Destination -> path (excluding start). Dijkstra over movesLeft.
-// Zone tiles are destinations but never passed through; a jogger stopped in a zone
+// Marked tiles are destinations but never passed through; a jogger stopped in a marking
 // (retreatTo) must take its first step straight back.
 export function reachable(state, unitId) {
-  const unit = state.units[unitId], { own, enemy, zone } = occupancy(state, unit);
+  const unit = state.units[unitId], { own, enemy, marked } = occupancy(state, unit);
   const out = {};
   if (unit.building || unit.movesLeft <= 0) return out;
   if (wades(state, unit, unit.at)) {
@@ -58,7 +58,7 @@ export function reachable(state, unitId) {
     queue.sort((a, b) => a[0] - b[0]);
     const [cost, at] = queue.shift();
     if (cost > best[at]) continue;
-    if (at !== unit.at && (zone.has(at) || wades(state, unit, at) || landing(state, unit, at))) continue;
+    if (at !== unit.at && (marked.has(at) || wades(state, unit, at) || landing(state, unit, at))) continue;
     for (const n of neighbors(at, state.width, state.height)) {
       if (enemy.has(n) || !state.explored[unit.owner][n]) continue;
       if (at === unit.at && unit.retreatTo && n !== unit.retreatTo) continue;
@@ -81,7 +81,7 @@ export function doMove(state, unit, path, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (unit.hasPlayed || unit.playsUsed) throw new Error('Diese Einheit hat schon geschlagen.');
   if (!Array.isArray(path) || !path.length) throw new Error('Kein Weg angegeben.');
-  const { own, enemy, zone } = occupancy(state, unit);
+  const { own, enemy, marked } = occupancy(state, unit);
   if (unit.retreatTo && path[0] !== unit.retreatTo) throw new Error('In der Manndeckung kann der Jogger nur genau zurück, woher er kam.');
   if (unit.building) throw new Error('Der Jogger baut gerade einen Weg.');
   const fromShallow = wades(state, unit, unit.at);
@@ -91,7 +91,7 @@ export function doMove(state, unit, path, events) {
     if (!state.tiles[k] || !neighbors(at, state.width, state.height).includes(k)) throw new Error('Ungültiger Weg.');
     if (!state.explored[unit.owner][k]) throw new Error('Dieses Feld ist noch unerkundet.');
     if (enemy.has(k)) throw new Error('Dort steht eine gegnerische Einheit.');
-    if (zone.has(k) && i < path.length - 1) throw new Error('Durch eine Manndeckung kommt man nicht hindurch.');
+    if (marked.has(k) && i < path.length - 1) throw new Error('Durch eine Manndeckung kommt man nicht hindurch.');
     if (wades(state, unit, k) && i < path.length - 1) throw new Error('Im seichten Wasser endet die Bewegung.');
     if (landing(state, unit, k) && i < path.length - 1) throw new Error('Am Ufer endet die Fahrt des Kanus.');
     if (!isFinite(stepCost(state, unit, k))) throw new Error('Dieses Feld ist nicht begehbar.');
@@ -130,9 +130,9 @@ export function doMove(state, unit, path, events) {
   unit.retreatTo = null;
   // Wading: stepping into or out of shallow water ends the move for everyone (incl. jogger).
   if (!stopped && (fromShallow || wades(state, unit, unit.at) || landing(state, unit, unit.at))) unit.movesLeft = 0;
-  else if (!stopped && zone.has(unit.at)) {
-    // Entered an enemy zone: stop. Jogger keeps its points but may only go back.
-    events.push({ type: 'zone', unitId: unit.id });
+  else if (!stopped && marked.has(unit.at)) {
+    // Entered an enemy marking: stop. Jogger keeps its points but may only go back.
+    events.push({ type: 'marking', unitId: unit.id });
     if (UNITS[unit.type].multiMove && unit.movesLeft > 0) unit.retreatTo = walked[walked.length - 1].from;
     else unit.movesLeft = 0;
   }

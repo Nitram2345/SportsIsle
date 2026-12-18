@@ -90,7 +90,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (e.type === 'roadBuilt' && state.units[e.unitId]?.owner === state.current) out.push('🛤️ Weg fertig');
       if (e.type === 'pushed') out.push('Gegner zurückgedrängt');
       if (e.type === 'blocked') out.push('Gegner konnte nicht ausweichen');
-      if (e.type === 'zone') out.push('Manndeckung – Halt!');
+      if (e.type === 'marking') out.push('Manndeckung – Halt!');
       if (e.type === 'killed') out.push('🏠 Eine Einheit gibt den Sport auf');
       if (e.type === 'eliminated') out.push(`${name(e.player)} ist ausgeschieden`);
       if (e.type === 'buff') out.push(`${SPECIALS[e.special].icon} ${SPECIALS[e.special].name}!`);
@@ -163,7 +163,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (rank) title.title = rank.name;
       line.textContent = `🔋 ${u.motivation}/${maxMotivation(u)} · 💪 ${effective(u, 'power')} · 😌 ${effective(u, 'calm')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
-      if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
+      if (cfg.marking) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';
       if (cfg.tackle) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
       if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schreck` : '');

@@ -16,9 +16,9 @@ const setup = (rows, opts) => {
   return s;
 };
 
-test('config: rugby tackles, ignores zones, moves like tennis, high calm', () => {
+test('config: rugby tackles, ignores markings, moves like tennis, high calm', () => {
   const r = UNITS.rugby;
-  assert.ok(r.tackle && r.ignoresZoc);
+  assert.ok(r.tackle && r.ignoresMarking);
   assert.equal(r.move, UNITS.tennis.move);
   assert.ok(r.calm >= 4);
   assert.deepEqual(BUILDINGS.rugby.produces, ['rugby']);
@@ -56,7 +56,7 @@ test('stepping aside and charging back counts as a run-up', () => {
   const s = setup(['G'.repeat(10), 'G'.repeat(10)]); const r = place(s, 'rugby', 0, '2,0'); const t = place(s, 'tennis', 1, '3,0');
   assert.ok(tackleTargets(s, r.id)[t.id]);
 });
-test('rugby ignores zones of control', () => {
+test('rugby ignores marking', () => {
   const s = setup(['G'.repeat(10), 'G'.repeat(10)]); const r = place(s, 'rugby', 0, '2,0'); place(s, 'hockey', 1, '3,1');
   assert.ok(reachable(s, r.id)['5,0']);
 });
