@@ -41,7 +41,7 @@ test('golfer next to the target: +25% damage', () => {
   const s = setup(field());
   const g = place(s, 'golfer', 0, '1,2'), e = place(s, 'tennis', 1, '2,2');
   const amount = playWith(s, g.id, e.id, true).events.find(x => x.type === 'damage').amount;
-  assert.equal(amount, Math.round((UNITS.golfer.atk - UNITS.tennis.def) * 1.25));
+  assert.equal(amount, Math.round((UNITS.golfer.power - UNITS.tennis.calm) * 1.25));
 });
 
 test('tennis after a hit: to the net or ~60° right, once, for free', () => {

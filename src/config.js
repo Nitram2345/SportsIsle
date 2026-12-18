@@ -1,7 +1,7 @@
 // All gameplay values. Logic never hardcodes these.
 // Start values from the design spec; tune by playing.
 
-const t = (name, char, move, def, passable, buildable, flags = []) => ({ name, char, move, def, passable, buildable, flags });
+const t = (name, char, move, calm, passable, buildable, flags = []) => ({ name, char, move, calm, passable, buildable, flags });
 
 export const TERRAIN = {
   grass:      t('Grasland', 'G', 1, 0, true, true),
@@ -53,8 +53,8 @@ export const BUILDINGS = {
 };
 for (const [id, v] of Object.entries(BUILDINGS)) v.svg = `facilities/${id}.svg`;
 
-const u = (name, motivation, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus) =>
-  ({ name, motivation, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus });
+const u = (name, motivation, power, calm, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus) =>
+  ({ name, motivation, power, calm, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus });
 
 export const UNITS = {
   golfer: u('Golfer', 8, 4, 1, 3, 3, 3, 3, ['mountain'], null, 1),
@@ -129,19 +129,19 @@ BUILDINGS.tower.onlyOn = ['beach', 'shallow'];
 BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];
 
 // Canoes: only the 1er is built; two equal canoes merge into the next size.
-// Each step: move +1, motivation and power x1.4 (from the 1er, rounded per level), defence unchanged.
+// Each step: move +1, motivation and power x1.4 (from the 1er, rounded per level), calm unchanged.
 UNITS.canoe1.boat = true; UNITS.canoe1.ram = true; UNITS.canoe1.scout = true;
 for (const [from, to, n, step] of [['canoe1', 'canoe2', 2, 1], ['canoe2', 'canoe4', 4, 2], ['canoe4', 'canoe8', 8, 3]]) {
   const a = UNITS[from], base = UNITS.canoe1;
-  UNITS[to] = { ...a, name: `${n}er-Kanu`, motivation: Math.round(base.motivation * 1.4 ** step), atk: Math.round(base.atk * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };
+  UNITS[to] = { ...a, name: `${n}er-Kanu`, motivation: Math.round(base.motivation * 1.4 ** step), power: Math.round(base.power * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };
   a.mergeInto = to;
 }
 for (const t of ['canoe1', 'canoe2', 'canoe4', 'canoe8']) UNITS[t].paddlers = Number(t.slice(5));
 
 export const SPECIALS = {
   sprint: { name: 'Sprint', stat: 'move', amount: 2, turns: 3, icon: '⚡' },
-  power:  { name: 'Kraftraum', stat: 'atk', amount: 2, turns: 3, icon: '💪' },
-  shield: { name: 'Ruhepol', stat: 'def', amount: 1, turns: 3, icon: '😌' },
+  power:  { name: 'Kraftraum', stat: 'power', amount: 2, turns: 3, icon: '💪' },
+  shield: { name: 'Ruhepol', stat: 'calm', amount: 1, turns: 3, icon: '😌' },
 };
 
 export const SKINS = {
@@ -162,7 +162,7 @@ export const RULES = { unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayer
 
 // Ranks: produced units start at rank 0; two of the same kind and rank side by side
 // can be promoted (button) into one of the next rank. motivation and power x1.4 per rank
-// (computed from the base value, rounded); move, defence, range, sight unchanged.
+// (computed from the base value, rounded); move, calm, range, sight unchanged.
 export const RANKS = [
   { short: 'Freizeit', name: 'Freizeitspieler', badge: '' },
   { short: 'Club', name: 'Fortgeschrittene Clubspieler', badge: '★' },

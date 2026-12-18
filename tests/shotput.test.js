@@ -24,8 +24,8 @@ test('hits the target and the enemy right behind it with half the power', () => 
   const s = setup(['GGGGGG']); const k = place(s, 'shotput', 0, '0,0');
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'golfer', 1, '2,0');
   const r = playAt(s, k, a);
-  const full = Math.max(1, UNITS.shotput.atk - UNITS.tennis.def);
-  const half = Math.max(1, Math.floor(UNITS.shotput.atk / 2) - UNITS.golfer.def);
+  const full = Math.max(1, UNITS.shotput.power - UNITS.tennis.calm);
+  const half = Math.max(1, Math.floor(UNITS.shotput.power / 2) - UNITS.golfer.calm);
   assert.equal(r.state.units[a.id].motivation, UNITS.tennis.motivation - full);
   assert.equal(r.state.units[b.id].motivation, UNITS.golfer.motivation - half);
   assert.ok(r.events.some(e => e.type === 'splash' && e.targetId === b.id));
@@ -45,7 +45,7 @@ test('no friendly fire behind; empty tile or map edge behind is fine', () => {
   const s2 = setup(['GG']); const k2 = place(s2, 'shotput', 0, '0,0'); const e2 = place(s2, 'tennis', 1, '1,0');
   assert.ok(playAt(s2, k2, e2).state.units[e2.id].motivation < UNITS.tennis.motivation);
 });
-test('splash also hits hidden enemies and uses terrain defence; can knock out', () => {
+test('splash also hits hidden enemies and uses terrain calm; can knock out', () => {
   const s = setup(['GGF']); const k = place(s, 'shotput', 0, '0,0');
   const a = place(s, 'tennis', 1, '1,0'), b = place(s, 'jogger', 1, '2,0'); b.motivation = 1;
   const r = playAt(s, k, a);

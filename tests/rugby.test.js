@@ -16,11 +16,11 @@ const setup = (rows, opts) => {
   return s;
 };
 
-test('config: rugby rams, ignores zones, moves like tennis, high defence', () => {
+test('config: rugby rams, ignores zones, moves like tennis, high calm', () => {
   const r = UNITS.rugby;
   assert.ok(r.ram && r.ignoresZoc);
   assert.equal(r.move, UNITS.tennis.move);
-  assert.ok(r.def >= 4);
+  assert.ok(r.calm >= 4);
   assert.deepEqual(BUILDINGS.rugby.produces, ['rugby']);
 });
 test('extend continues a direction by one tile', () => {
@@ -33,7 +33,7 @@ test('ram pushes the target one tile on and takes its place', () => {
   assert.deepEqual(ramTargets(s, r.id)[t.id], ['1,0', '2,0', '3,0']);
   const { state, events } = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(state.units[r.id].at, '3,0'); assert.equal(state.units[t.id].at, '4,0');
-  assert.equal(state.units[t.id].motivation, UNITS.tennis.motivation - Math.max(1, UNITS.rugby.atk - UNITS.tennis.def));
+  assert.equal(state.units[t.id].motivation, UNITS.tennis.motivation - Math.max(1, UNITS.rugby.power - UNITS.tennis.calm));
   assert.equal(state.units[r.id].hasPlayed, true); assert.equal(state.units[r.id].movesLeft, 0);
   assert.ok(events.some(e => e.type === 'pushed'));
 });

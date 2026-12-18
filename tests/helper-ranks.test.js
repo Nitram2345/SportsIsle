@@ -18,7 +18,7 @@ test('helpers can be promoted like the other units', () => {
 });
 test('helpers gain motivation per rank, but no power', () => {
   const s = setup(['GG']); const j = place(s, 'jogger', 0, '0,0');
-  assert.deepEqual([0, 1, 2, 3].map(r => { j.rank = r; return [maxMotivation(j), effective(j, 'atk')]; }), [[6, 1], [8, 1], [12, 1], [16, 1]]);
+  assert.deepEqual([0, 1, 2, 3].map(r => { j.rank = r; return [maxMotivation(j), effective(j, 'power')]; }), [[6, 1], [8, 1], [12, 1], [16, 1]]);
 });
 
 // ---------- jogger ----------

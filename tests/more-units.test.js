@@ -56,7 +56,7 @@ test('table tennis may hit the same target twice; other units still play once', 
   let s = setup(['GGGGGG']); const p = place(s, 'tabletennis', 0, '1,0'); const a = place(s, 'tennis', 1, '2,0');
   s = act(s, { type: 'play', unitId: p.id, targetId: a.id });
   s = act(s, { type: 'play', unitId: p.id, targetId: a.id });
-  assert.equal(s.units[a.id].motivation, UNITS.tennis.motivation - 2 * Math.max(1, UNITS.tabletennis.atk - UNITS.tennis.def));
+  assert.equal(s.units[a.id].motivation, UNITS.tennis.motivation - 2 * Math.max(1, UNITS.tabletennis.power - UNITS.tennis.calm));
   let s2 = setup(['GGGGGG']); const g = place(s2, 'golfer', 0, '0,0'); const t = place(s2, 'tennis', 1, '2,0');
   s2 = act(s2, { type: 'play', unitId: g.id, targetId: t.id });
   assert.equal(s2.units[g.id].hasPlayed, true);

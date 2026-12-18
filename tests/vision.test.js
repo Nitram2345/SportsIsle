@@ -36,7 +36,14 @@ test('lastSeen keeps old owner while unseen', () => {
 });
 test('effective adds buffs', () => {
   const s = gameFrom(field()); const u = place(s, 'golfer', 0, '1,1');
-  assert.equal(effective(u, 'atk'), 4);
-  u.buffs.push({ special: 'power', stat: 'atk', amount: 2, turns: 3, fresh: false });
-  assert.equal(effective(u, 'atk'), 6); assert.equal(effective(u, 'move'), 3);
+  assert.equal(effective(u, 'power'), 4);
+  u.buffs.push({ special: 'power', stat: 'power', amount: 2, turns: 3, fresh: false });
+  assert.equal(effective(u, 'power'), 6); assert.equal(effective(u, 'move'), 3);
+});
+test('buff stats use power and calm', async () => {
+  const { SPECIALS, UNITS } = await import('../src/config.js');
+  assert.equal(SPECIALS.power.stat, 'power'); assert.equal(SPECIALS.shield.stat, 'calm');
+  const s = gameFrom(field()); const u = place(s, 'golfer', 0, '1,1');
+  u.buffs.push({ special: 'shield', ...SPECIALS.shield, fresh: false });
+  assert.equal(effective(u, 'calm'), UNITS.golfer.calm + 1);
 });

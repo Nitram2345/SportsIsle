@@ -35,7 +35,7 @@ export function pathBlocked(state, unit, targetAt) {
 }
 
 export const damage = (state, actor, target) =>
-  Math.max(1, effective(actor, 'atk') + (downhill(state, actor, target.at) ? 1 : 0) - (effective(target, 'def') + TERRAIN[state.tiles[target.at].terrain].def));
+  Math.max(1, effective(actor, 'power') + (downhill(state, actor, target.at) ? 1 : 0) - (effective(target, 'calm') + TERRAIN[state.tiles[target.at].terrain].calm));
 
 export function playTargets(state, unitId) {
   const unit = state.units[unitId];
@@ -75,8 +75,8 @@ export function doPlay(state, unit, targetId, events) {
   if (landed && behind && state.units[unit.id]) {
     const back = Object.values(state.units).find(u => u.at === behind && u.owner !== unit.owner);
     if (back) {
-      const atk = Math.floor(effective(unit, 'atk') * UNITS[unit.type].splash);
-      const amount = Math.max(1, atk - (effective(back, 'def') + TERRAIN[state.tiles[back.at].terrain].def));
+      const power = Math.floor(effective(unit, 'power') * UNITS[unit.type].splash);
+      const amount = Math.max(1, power - (effective(back, 'calm') + TERRAIN[state.tiles[back.at].terrain].calm));
       events.push({ type: 'splash', unitId: unit.id, targetId: back.id });
       wound(state, back, amount, events);
     }
@@ -119,7 +119,7 @@ export function doHeal(state, unit, targetId, events) {
   else unit.playsUsed = (unit.playsUsed ?? 0) + 1;   // started treating: no more moving
 }
 
-// Active defence: survivor with counter strikes back at an adjacent actor (free, once).
+// Active calm: survivor with counter strikes back at an adjacent actor (free, once).
 export function counterStrike(state, actor, target, events) {
   if (state.units[target.id] && state.units[actor.id] && UNITS[target.type].counter && distance(actor.at, target.at) === 1) {
     events.push({ type: 'counter', unitId: target.id, targetId: actor.id });

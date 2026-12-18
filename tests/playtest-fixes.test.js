@@ -10,7 +10,7 @@ test('jogger takes 2 turns to produce', () => assert.equal(UNITS.jogger.build, 2
 test('jogger kicks: range 1, very weak, only before moving', () => {
   let s = gameFrom(['GGGGGG']); exploreAll(s, 0);
   const j = place(s, 'jogger', 0, '1,0'); const t = place(s, 'golfer', 1, '2,0'); const far = place(s, 'golfer', 1, '4,0');
-  assert.equal(UNITS.jogger.range, 1); assert.equal(UNITS.jogger.atk, 1);
+  assert.equal(UNITS.jogger.range, 1); assert.equal(UNITS.jogger.power, 1);
   assert.deepEqual(playTargets(s, j.id), [t.id]); assert.ok(far);
   const hit = apply(s, { type: 'play', unitId: j.id, targetId: t.id }).state;
   assert.equal(hit.units[t.id].motivation, UNITS.golfer.motivation - 1);

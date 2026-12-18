@@ -161,7 +161,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const rank = cfg.ranked ? RANKS[u.rank ?? 0] : null;
       title.textContent = cfg.name + (rank ? ` · ${rank.badge ? rank.badge + ' ' : ''}${rank.short}` : '') + (mine ? '' : ` (${state.players[u.owner].name})`);
       if (rank) title.title = rank.name;
-      line.textContent = `🔋 ${u.motivation}/${maxMotivation(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
+      line.textContent = `🔋 ${u.motivation}/${maxMotivation(u)} · 💪 ${effective(u, 'power')} · 😌 ${effective(u, 'calm')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
       if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';

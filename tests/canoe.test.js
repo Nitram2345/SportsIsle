@@ -17,8 +17,8 @@ test('config: canoe levels, boathouse', () => {
   assert.deepEqual(LEVELS.map(t => UNITS[t].move), [5, 6, 7, 8]);
   assert.equal(UNITS.canoe1.move, UNITS.swimmer.move + 1);
   assert.deepEqual(LEVELS.map(t => UNITS[t].motivation), [6, 8, 12, 16]);
-  assert.deepEqual(LEVELS.map(t => UNITS[t].atk), [3, 4, 6, 8]);
-  assert.deepEqual(LEVELS.map(t => UNITS[t].def), [2, 2, 2, 2]);
+  assert.deepEqual(LEVELS.map(t => UNITS[t].power), [3, 4, 6, 8]);
+  assert.deepEqual(LEVELS.map(t => UNITS[t].calm), [2, 2, 2, 2]);
   assert.deepEqual(LEVELS.map(t => UNITS[t].mergeInto ?? null), ['canoe2', 'canoe4', 'canoe8', null]);
   for (const t of LEVELS) assert.ok(UNITS[t].boat && UNITS[t].ram, t);
   assert.deepEqual(BUILDINGS.boathouse.produces, ['canoe1']);

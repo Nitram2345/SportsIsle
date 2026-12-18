@@ -45,7 +45,7 @@ test('edge line blocked only if both hexes block', () => {
   assert.ok(canHit(['GH', 'GG'], 'tennis', '1,1'));
   assert.ok(!canHit(['GH', 'HG'], 'tennis', '1,1'));
 });
-test('damage uses terrain defence and min 1', () => {
+test('damage uses terrain calm and min 1', () => {
   const s = gameFrom(['GFh']);
   const h = place(s, 'hockey', 0, '0,0'), t = place(s, 'tennis', 1, '1,0'), g = place(s, 'golfer', 0, '1,0'), h2 = place(s, 'hockey', 1, '2,0');
   assert.equal(damage(s, h, t), 4);
@@ -65,10 +65,10 @@ test('play applies damage and uses the unit', () => {
 test('cannot play after moving / twice / hidden target / own unit', () => {
   const s = gameFrom(['GGGGGGGG']); const g = place(s, 'golfer', 0, '0,0'); const e = place(s, 'tennis', 1, '2,0');
   const far = place(s, 'tennis', 1, '7,0'); const own = place(s, 'tennis', 0, '1,0');
-  const atk = (st, tid) => apply(st, { type: 'play', unitId: g.id, targetId: tid });
-  assert.throws(() => atk(s, far.id)); assert.throws(() => atk(s, own.id));
-  const s2 = atk(s, e.id).state; assert.throws(() => atk(s2, e.id));
-  const s4 = structuredClone(s); s4.units[g.id].hasMoved = true; assert.throws(() => atk(s4, e.id));
+  const playOn = (st, tid) => apply(st, { type: 'play', unitId: g.id, targetId: tid });
+  assert.throws(() => playOn(s, far.id)); assert.throws(() => playOn(s, own.id));
+  const s2 = playOn(s, e.id).state; assert.throws(() => playOn(s2, e.id));
+  const s4 = structuredClone(s); s4.units[g.id].hasMoved = true; assert.throws(() => playOn(s4, e.id));
 });
 test('kill removes unit; last player standing wins', () => {
   const s = gameFrom(['GGG']); const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.motivation = 2;

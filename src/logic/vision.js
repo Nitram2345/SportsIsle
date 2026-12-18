@@ -6,8 +6,8 @@ import { hexesInRange } from './hex.js';
 // for helpers (move/sight/range from RANK_BONUS), plus buffs.
 const ranked = (unit, stat) => {
   const base = UNITS[unit.type][stat];
-  const scale = stat === 'motivation' || (stat === 'atk' && !UNITS[unit.type].helper);
-  return (scale && unit.rank ? Math.round(base * RANK_FACTOR ** unit.rank) : base) + (stat === 'motivation' || stat === 'atk' ? 0 : bonus(unit, stat));
+  const scale = stat === 'motivation' || (stat === 'power' && !UNITS[unit.type].helper);
+  return (scale && unit.rank ? Math.round(base * RANK_FACTOR ** unit.rank) : base) + (stat === 'motivation' || stat === 'power' ? 0 : bonus(unit, stat));
 };
 // Rank bonus up to the unit's rank: numbers add up, flags (true) switch on.
 export function bonus(unit, key) {
