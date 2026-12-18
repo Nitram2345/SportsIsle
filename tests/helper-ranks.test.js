@@ -16,7 +16,7 @@ test('helpers can be promoted like the other units', () => {
   assert.deepEqual(promoteTargets(s, a.id), [b.id]);
   assert.equal(act(s, { type: 'promote', unitId: a.id, withId: b.id }).units[b.id].rank, 1);
 });
-test('helpers gain hp per rank, but no attack', () => {
+test('helpers gain hp per rank, but no power', () => {
   const s = setup(['GG']); const j = place(s, 'jogger', 0, '0,0');
   assert.deepEqual([0, 1, 2, 3].map(r => { j.rank = r; return [maxHp(j), effective(j, 'atk')]; }), [[6, 1], [8, 1], [12, 1], [16, 1]]);
 });
@@ -70,7 +70,7 @@ test('physio: Profi treats two different units per turn, then is done', () => {
   assert.deepEqual(healTargets(s, ph.id), [b.id]);       // not the same unit twice
   s = act(s, { type: 'heal', unitId: ph.id, targetId: b.id });
   assert.deepEqual(healTargets(s, ph.id), []);
-  assert.ok(s.units[ph.id].hasAttacked);
+  assert.ok(s.units[ph.id].hasPlayed);
   assert.throws(() => act(s, { type: 'move', unitId: ph.id, path: ['1,1'] }));
 });
 test('physio below Profi treats only one unit', () => {
@@ -97,12 +97,12 @@ test('lifeguard: National carries two units', () => {
 test('lifeguard: Profi whistle also hurts (1 damage) an adjacent enemy, not a farther one', () => {
   const s = setup(['GGGGGG']); const l = place(s, 'lifeguard', 0, '0,0'); l.rank = 3;
   const near = place(s, 'tennis', 1, '1,0'), far = place(s, 'tennis', 1, '3,0');
-  let r = apply(s, { type: 'attack', unitId: l.id, targetId: near.id });
+  let r = apply(s, { type: 'play', unitId: l.id, targetId: near.id });
   assert.equal(r.state.units[near.id].hp, UNITS.tennis.hp - 1); assert.ok(r.state.units[near.id].dazed);
-  r = apply(s, { type: 'attack', unitId: l.id, targetId: far.id });
+  r = apply(s, { type: 'play', unitId: l.id, targetId: far.id });
   assert.equal(r.state.units[far.id].hp, UNITS.tennis.hp); assert.ok(r.state.units[far.id].dazed);
   const s2 = setup(['GGGG']); const l2 = place(s2, 'lifeguard', 0, '0,0'); l2.rank = 2; const n2 = place(s2, 'tennis', 1, '1,0');
-  assert.equal(apply(s2, { type: 'attack', unitId: l2.id, targetId: n2.id }).state.units[n2.id].hp, UNITS.tennis.hp);
+  assert.equal(apply(s2, { type: 'play', unitId: l2.id, targetId: n2.id }).state.units[n2.id].hp, UNITS.tennis.hp);
 });
 test('two loaded lifeguards only promote if all passengers fit afterwards', () => {
   const s = setup(['GWWG', 'GWWG']); const a = place(s, 'lifeguard', 0, '1,0'), b = place(s, 'lifeguard', 0, '2,0');

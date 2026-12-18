@@ -19,7 +19,7 @@ test('config: four ranks with names and x1.4 per rank', () => {
   for (const t of ['jogger', 'physio', 'lifeguard']) assert.ok(UNITS[t].ranked && UNITS[t].helper, t);   // helpers: own bonuses
   assert.ok(!UNITS.canoe1.ranked);   // canoes grow by merging sizes instead
 });
-test('rank scales max hp and attack (rounded from the base), not move/def/range', () => {
+test('rank scales max hp and power (rounded from the base), not move/def/range', () => {
   const s = setup(['GGGG']); const t = place(s, 'tennis', 0, '0,0');
   const at = r => { t.rank = r; return [maxHp(t), effective(t, 'atk'), effective(t, 'move'), effective(t, 'def'), effective(t, 'range')]; };
   assert.deepEqual(at(0), [10, 5, 3, 2, 2]);
@@ -53,7 +53,7 @@ test('promote: partner gets the next rank, hp share kept, locked like the canoe'
   assert.equal(s.units[a.id], undefined);
   const u = s.units[b.id];
   assert.equal(u.rank, 1); assert.equal(u.type, 'tennis'); assert.equal(u.hp, Math.round(14 * 0.75));
-  assert.ok(u.hasMoved && u.hasAttacked); assert.equal(u.movesLeft, 0);
+  assert.ok(u.hasMoved && u.hasPlayed); assert.equal(u.movesLeft, 0);
   assert.ok(r.events.some(e => e.type === 'promoted' && e.intoId === b.id && e.rank === 1));
   s = end(end(s)); assert.equal(s.units[b.id].movesLeft, 0);
   s = end(end(s)); assert.equal(s.units[b.id].movesLeft, UNITS.tennis.move);

@@ -77,25 +77,25 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // multiMove  – leftover move points can be used for further moves in the same turn.
 // zoc        – enemies entering a neighbouring tile must stop there (zone of control).
 // ignoresZoc – walks through zones of control.
-// dazeOnHit  – after taking damage: next own turn half movement and no attack.
-// counter    – strikes back once when attacked from an adjacent tile and survives.
-// ram        – attacks by charging (>= 2 tiles run-up): pushes the target one tile on
+// dazeOnHit  – after taking damage: next own turn half movement and no play.
+// counter    – strikes back once when played from an adjacent tile and survives.
+// ram        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
 //              and takes its place; if it cannot give way, stops in front of it.
 // climb      – hills, hilly forest and mountains cost 1 move; on a mountain: sight +2 and
-//              nothing blocks its throws; attacking downhill: attack +1, range +1.
+//              nothing blocks its throws; playing downhill: power +1, range +1.
 // swim       – the only unit that enters water (cost 1); every land tile costs 2 (road 1).
-// attacks    – number of attacks per turn (default 1).
-// heal       – instead of attacking: heals one adjacent own unit by this much, cures dazed.
+// plays      – number of plays per turn (default 1).
+// heal       – instead of playing: heals one adjacent own unit by this much, cures dazed.
 // roadBuild  – lays a road on its own tile (TERRAIN.roadTurns turns, locked meanwhile).
-// whistle    – its attack does no damage; the target is dazed next turn (no attack, half move).
+// whistle    – its play does no damage; the target is dazed next turn (no play, half move).
 // carry      – transports this many own units (board from a neighbour tile, unload next turn).
 // boat       – moves only on water (all water tiles cost 1).
-// splash     – also hits the enemy on the tile right behind the target with this share of its attack.
+// splash     – also hits the enemy on the tile right behind the target with this share of its power.
 // mergeInto  – two equal canoes side by side merge into this type (button, locked one turn).
 // hit        – chance to hit by distance [1 tile, 2 tiles, ...] (last value for farther; none = always hits).
 // secondServe – a miss gets one more try with this chance (tennis).
 // closeBonus – extra damage share for a hit from the neighbouring tile (golf).
-// follow     – optional free step after the attack (tap a marked tile):
+// follow     – optional free step after the play (tap a marked tile):
 //              net  – after a hit: 1 tile toward the target or ~60° to its right,
 //              ball – after a hit: as many tiles as the shot, each closer to the target or onto its neighbours,
 //              line – along the ball's line as far as the shot; after a miss in a wider corridor (searching),
@@ -112,7 +112,7 @@ UNITS.rugby.ram = true;
 UNITS.rugby.ignoresZoc = true;
 UNITS.climber.climb = true;
 UNITS.swimmer.swim = true;
-UNITS.tabletennis.attacks = 2;
+UNITS.tabletennis.plays = 2;
 UNITS.physio.heal = 3;
 UNITS.lifeguard.swim = true;
 UNITS.lifeguard.whistle = true;
@@ -129,7 +129,7 @@ BUILDINGS.tower.onlyOn = ['beach', 'shallow'];
 BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];
 
 // Canoes: only the 1er is built; two equal canoes merge into the next size.
-// Each step: move +1, hp and attack x1.4 (from the 1er, rounded per level), defence unchanged.
+// Each step: move +1, hp and power x1.4 (from the 1er, rounded per level), defence unchanged.
 UNITS.canoe1.boat = true; UNITS.canoe1.ram = true; UNITS.canoe1.scout = true;
 for (const [from, to, n, step] of [['canoe1', 'canoe2', 2, 1], ['canoe2', 'canoe4', 4, 2], ['canoe4', 'canoe8', 8, 3]]) {
   const a = UNITS[from], base = UNITS.canoe1;
@@ -161,7 +161,7 @@ export const PLAYER_COLORS = [
 export const RULES = { unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16 };
 
 // Ranks: produced units start at rank 0; two of the same kind and rank side by side
-// can be promoted (button) into one of the next rank. hp and attack x1.4 per rank
+// can be promoted (button) into one of the next rank. hp and power x1.4 per rank
 // (computed from the base value, rounded); move, defence, range, sight unchanged.
 export const RANKS = [
   { short: 'Freizeit', name: 'Freizeitspieler', badge: '' },
@@ -172,7 +172,7 @@ export const RANKS = [
 export const RANK_FACTOR = 1.4;
 for (const t of ['tennis', 'soccer', 'golfer', 'karate', 'swimmer', 'hockey', 'rugby', 'climber', 'tabletennis', 'shotput']) UNITS[t].ranked = true;
 
-// Helpers have ranks too: hp x1.4 per rank (no attack), plus their own bonus per rank.
+// Helpers have ranks too: hp x1.4 per rank (no power), plus their own bonus per rank.
 // RANK_BONUS[type][rank] adds up from rank 0 to the unit's rank (numbers add, true switches on).
 for (const t of ['jogger', 'physio', 'lifeguard']) { UNITS[t].ranked = true; UNITS[t].helper = true; }
 export const RANK_BONUS = {

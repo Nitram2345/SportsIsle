@@ -13,7 +13,7 @@ const ease = t => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 const clamp01 = t => Math.max(0, Math.min(1, t));
 
-// Projectile arc height (in hex sizes) for ranged attackers.
+// Projectile arc height (in hex sizes) for ranged actors.
 const ARC = { golfer: 1.2, tennis: 0.5, hockey: 0, soccer: 0.35, climber: 0.8 };
 
 export function buildAnim(before, after, action, events, { size, reduced = false } = {}) {
@@ -57,8 +57,8 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       if (ev) glide(ev.unitId, [ev.from, ...ev.path]);
       break;
     }
-    case 'attack': {
-      // first damage = the attack itself; a damage after 'counter' = the counter strike
+    case 'play': {
+      // first damage = the play itself; a damage after 'counter' = the counter strike
       let striker = action.unitId, victimFallback = action.targetId, splash = false;
       for (const e of events) {
         if (e.type === 'counter') { striker = e.unitId; victimFallback = e.targetId; }

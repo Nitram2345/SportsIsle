@@ -1,4 +1,4 @@
-// Follow-up after an attack: optional free step(s), shape set by UNITS.follow (see config).
+// Follow-up after an play: optional free step(s), shape set by UNITS.follow (see config).
 // Directions use the real angle between tile centres, not the grid axes.
 import { UNITS, TERRAIN } from '../config.js';
 import { neighbors, parseKey, hexToPixel, distance } from './hex.js';
@@ -31,7 +31,7 @@ function paths(state, unit, steps, stepOk) {
   return out;
 }
 
-// Follow options right after attacking the unit on targetAt (hit: did the shot land).
+// Follow options right after playing the unit on targetAt (hit: did the shot land).
 export function followOptions(state, unit, targetAt, hit) {
   const kind = UNITS[unit.type].follow, from = unit.at, dist = distance(from, targetAt), aim = angle(from, targetAt);
   if (!kind || (!hit && kind !== 'line')) return {};
@@ -62,12 +62,12 @@ export function followOptions(state, unit, targetAt, hit) {
 }
 
 // Take the follow step: a normal move (discovery stop, zones, buffs) with free move points.
-// follow = the offer left by the attack just before ({ unitId, options }).
+// follow = the offer left by the play just before ({ unitId, options }).
 export function doFollow(state, unit, to, follow, events) {
   const path = follow?.unitId === unit.id && follow.options[to];
   if (!path) throw new Error('Dorthin kann die Einheit nicht nachlaufen.');
-  const keep = { hasAttacked: unit.hasAttacked, attacksUsed: unit.attacksUsed };
-  Object.assign(unit, { hasAttacked: false, attacksUsed: 0, movesLeft: Infinity });
+  const keep = { hasPlayed: unit.hasPlayed, playsUsed: unit.playsUsed };
+  Object.assign(unit, { hasPlayed: false, playsUsed: 0, movesLeft: Infinity });
   try { doMove(state, unit, path, events); }
   finally { Object.assign(unit, keep, { movesLeft: 0 }); }
 }

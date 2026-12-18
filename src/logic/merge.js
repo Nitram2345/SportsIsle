@@ -9,7 +9,7 @@ import { maxHp, bonus } from './vision.js';
 import { random } from './rng.js';
 import { cargoOf, seats } from './transport.js';
 
-const fresh = u => !u.hasMoved && !u.hasAttacked && !u.attacksUsed && !u.locked && !u.building;
+const fresh = u => !u.hasMoved && !u.hasPlayed && !u.playsUsed && !u.locked && !u.building;
 const partners = (state, u, same) => Object.values(state.units)
   .filter(o => o.id !== u.id && o.owner === u.owner && same(o) && fresh(o) && distance(o.at, u.at) === 1)
   .map(o => o.id);
@@ -35,7 +35,7 @@ function combine(state, unit, other, changes) {
   const share = (unit.hp + other.hp) / (maxHp(unit) + maxHp(other));
   delete state.units[unit.id];
   Object.assign(other, changes, {
-    movesLeft: 0, hasMoved: true, hasAttacked: true, locked: 1,
+    movesLeft: 0, hasMoved: true, hasPlayed: true, locked: 1,
     buffs: [...other.buffs, ...unit.buffs.filter(b => !other.buffs.some(o => o.special === b.special))],
   });
   other.hp = Math.max(1, Math.round(maxHp(other) * share));

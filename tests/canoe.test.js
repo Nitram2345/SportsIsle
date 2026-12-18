@@ -59,7 +59,7 @@ test('merge: one bigger canoe on the partner tile, hp kept proportionally, locke
   assert.equal(s.units[a.id], undefined);
   const c = s.units[b.id];
   assert.equal(c.type, 'canoe2'); assert.equal(c.at, '1,0'); assert.equal(c.hp, 6);
-  assert.equal(c.movesLeft, 0); assert.ok(c.hasMoved && c.hasAttacked);
+  assert.equal(c.movesLeft, 0); assert.ok(c.hasMoved && c.hasPlayed);
   assert.ok(r.events.some(e => e.type === 'merged' && e.unitId === a.id && e.intoId === b.id));
   s = end(end(s));
   assert.equal(s.units[b.id].movesLeft, 0); assert.deepEqual(reachable(s, b.id), {});

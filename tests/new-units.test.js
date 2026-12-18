@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { attackTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/combat.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const row = (n = 14) => ['G'.repeat(n)];
 const two = () => ['G'.repeat(14), 'G'.repeat(14)];
 const move = (s, unitId, path) => apply(s, { type: 'move', unitId, path });
-const attack = (s, unitId, targetId) => apply(s, { type: 'attack', unitId, targetId });
+const playAt = (s, unitId, targetId) => apply(s, { type: 'play', unitId, targetId });
 const end = s => apply(s, { type: 'endTurn' }).state;
 
 test('config: new units and their facilities', () => {
@@ -22,55 +22,55 @@ test('config: new units and their facilities', () => {
 });
 
 // ---------- soccer: dazed after taking damage ----------
-test('hit soccer player is dazed: next own turn half move (floor), no attack, then normal', () => {
+test('hit soccer player is dazed: next own turn half move (floor), no play, then normal', () => {
   let s = gameFrom(row()); exploreAll(s, 0); exploreAll(s, 1);
   const g = place(s, 'climber', 0, '1,0'); const f = place(s, 'soccer', 1, '3,0'); place(s, 'jogger', 0, '2,0');
-  s = attack(s, g.id, f.id).state;
+  s = playAt(s, g.id, f.id).state;
   assert.equal(s.units[f.id].dazed, true);
   s = end(s);                                   // player 1's turn
   const u = s.units[f.id];
   assert.equal(u.movesLeft, Math.floor(UNITS.soccer.move / 2));
-  assert.deepEqual(attackTargets(s, f.id), []);
-  assert.throws(() => attack(s, f.id, Object.values(s.units).find(x => x.owner === 0 && x.type === 'jogger').id), /angeschlagen/);
+  assert.deepEqual(playTargets(s, f.id), []);
+  assert.throws(() => playAt(s, f.id, Object.values(s.units).find(x => x.owner === 0 && x.type === 'jogger').id), /angeschlagen/);
   s = end(end(s));                              // back to player 1, recovered
   assert.equal(s.units[f.id].movesLeft, UNITS.soccer.move);
   assert.ok(!s.units[f.id].dazed);
 });
 test('other units are not dazed by damage', () => {
   let s = gameFrom(row()); const g = place(s, 'golfer', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
-  s = attack(s, g.id, t.id).state;
+  s = playAt(s, g.id, t.id).state;
   assert.ok(!s.units[t.id].dazed);
 });
 
 // ---------- karate: range 1, counter only adjacent ----------
-test('karate attacks only adjacent tiles', () => {
+test('karate plays only adjacent tiles', () => {
   const s = gameFrom(row()); const k = place(s, 'karate', 0, '0,0');
   const near = place(s, 'tennis', 1, '1,0'); const far = place(s, 'tennis', 1, '2,0');
-  assert.deepEqual(attackTargets(s, k.id), [near.id]); assert.ok(far);
+  assert.deepEqual(playTargets(s, k.id), [near.id]); assert.ok(far);
 });
-test('karate counters an adjacent attacker once, without using its own attack', () => {
+test('karate counters an adjacent actor once, without using its own play', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0');
-  const r = attack(s, h.id, k.id); s = r.state;
+  const r = playAt(s, h.id, k.id); s = r.state;
   assert.ok(s.units[h.id].hp < UNITS.hockey.hp);
   assert.deepEqual(r.events.map(e => e.type), ['damage', 'counter', 'damage']);
   s = end(s);
-  assert.equal(s.units[k.id].hasAttacked, false);
+  assert.equal(s.units[k.id].hasPlayed, false);
 });
-test('karate does not counter a ranged attacker', () => {
+test('karate does not counter a ranged actor', () => {
   let s = gameFrom(row()); const g = place(s, 'golfer', 0, '0,0'); const k = place(s, 'karate', 1, '3,0'); place(s, 'jogger', 0, '2,0');
-  s = attack(s, g.id, k.id).state;
+  s = playAt(s, g.id, k.id).state;
   assert.equal(s.units[g.id].hp, UNITS.golfer.hp);
 });
-test('karate killed by the attack does not counter', () => {
+test('karate killed by the play does not counter', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0'); k.hp = 1;
   place(s, 'jogger', 1, '13,0');
-  s = attack(s, h.id, k.id).state;
+  s = playAt(s, h.id, k.id).state;
   assert.equal(s.units[h.id].hp, UNITS.hockey.hp);
 });
-test('counter can kill the attacker', () => {
+test('counter can kill the actor', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); h.hp = 1; place(s, 'jogger', 0, '13,0');
   const k = place(s, 'karate', 1, '1,0');
-  const r = attack(s, h.id, k.id);
+  const r = playAt(s, h.id, k.id);
   assert.equal(r.state.units[h.id], undefined);
   assert.ok(r.events.some(e => e.type === 'killed' && e.unitId === h.id));
 });

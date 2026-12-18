@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply, idleUnits, productionTime } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { attackTargets } from '../src/logic/combat.js';
+import { playTargets } from '../src/logic/combat.js';
 import { boardTargets, unloadTargets } from '../src/logic/transport.js';
 import { visibleUnits } from '../src/logic/vision.js';
 import { canPlace } from '../src/logic/map.js';
@@ -29,17 +29,17 @@ test('lifeguard crosses deep water like the swimmer', () => {
 });
 
 // ---------- whistle ----------
-test('whistle: range 2, no damage, target dazed next turn (half move, no attack)', () => {
+test('whistle: range 2, no damage, target dazed next turn (half move, no play)', () => {
   let s = setup(['GGGGGGGG']); const l = place(s, 'lifeguard', 0, '0,0');
   const t = place(s, 'tennis', 1, '2,0'); const far = place(s, 'tennis', 1, '3,0');
-  assert.deepEqual(attackTargets(s, l.id), [t.id]); assert.ok(far);
-  const r = apply(s, { type: 'attack', unitId: l.id, targetId: t.id }); s = r.state;
+  assert.deepEqual(playTargets(s, l.id), [t.id]); assert.ok(far);
+  const r = apply(s, { type: 'play', unitId: l.id, targetId: t.id }); s = r.state;
   assert.equal(s.units[t.id].hp, UNITS.tennis.hp);
   assert.ok(r.events.some(e => e.type === 'whistle' && e.targetId === t.id));
   assert.ok(!r.events.some(e => e.type === 'damage'));
   s = end(s);
   assert.equal(s.units[t.id].movesLeft, Math.floor(UNITS.tennis.move / 2));
-  assert.deepEqual(attackTargets(s, t.id), []);
+  assert.deepEqual(playTargets(s, t.id), []);
 });
 
 // ---------- transport ----------
@@ -103,14 +103,14 @@ test('carrier knocked out in deep water: cargo drowns; in shallow water: cargo s
   let n = act(s, { type: 'board', unitId: t.id, carrierId: l.id });
   n.units[l.id].hp = 1; n.units[l.id].at = '2,0';
   const h = place(n, 'hockey', 1, '3,0'); n.current = 1;
-  let r = apply(n, { type: 'attack', unitId: h.id, targetId: l.id });
+  let r = apply(n, { type: 'play', unitId: h.id, targetId: l.id });
   assert.equal(r.state.units[l.id], undefined); assert.equal(r.state.units[t.id], undefined);
   assert.ok(r.events.some(e => e.type === 'drowned' && e.unitId === t.id));
 
   const s2 = setup(['GUGGGGGG']); const t2 = place(s2, 'tennis', 0, '0,0'); const l2 = place(s2, 'lifeguard', 0, '1,0'); place(s2, 'golfer', 1, '7,0');
   let m = act(s2, { type: 'board', unitId: t2.id, carrierId: l2.id });
   m.units[l2.id].hp = 1; const h2 = place(m, 'hockey', 1, '2,0'); m.current = 1;
-  r = apply(m, { type: 'attack', unitId: h2.id, targetId: l2.id });
+  r = apply(m, { type: 'play', unitId: h2.id, targetId: l2.id });
   assert.equal(r.state.units[t2.id].at, '1,0');
 });
 test('elimination counts carried units: carrier alive with cargo = still in the game', () => {
@@ -126,7 +126,7 @@ test('player is out when the carrier drowns with its cargo and nothing else is l
   for (const id of Object.keys(n.facilities)) n.facilities[id].owner = null;
   n.units[l.id].hp = 1; n.units[l.id].at = '2,0';
   const h = place(n, 'hockey', 1, '3,0'); n.current = 1;
-  const r = apply(n, { type: 'attack', unitId: h.id, targetId: l.id });
+  const r = apply(n, { type: 'play', unitId: h.id, targetId: l.id });
   assert.equal(r.state.players[0].alive, false);
   assert.ok(t);
 });

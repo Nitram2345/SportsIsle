@@ -4,7 +4,7 @@ import { distance, neighbors } from './hex.js';
 import { random } from './rng.js';
 import { effective, updateMemory, bonus, maxHp } from './vision.js';
 import { doMove, moveCost } from './movement.js';
-import { doAttack, doHeal } from './combat.js';
+import { doPlay, doHeal } from './combat.js';
 import { doRam } from './ram.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
@@ -19,7 +19,7 @@ export function spawnUnit(state, type, owner, at) {
     tone: Math.floor(random(state) * SKINS.tones.length),
     hair: Math.floor(random(state) * SKINS.hairPerVariant),
   };
-  const unit = { id, type, owner, at, rank: 0, hp: UNITS[type].hp, movesLeft: UNITS[type].move, hasMoved: false, hasAttacked: false, skin, buffs: [], building: null };
+  const unit = { id, type, owner, at, rank: 0, hp: UNITS[type].hp, movesLeft: UNITS[type].move, hasMoved: false, hasPlayed: false, skin, buffs: [], building: null };
   state.units[id] = unit;
   return unit;
 }
@@ -81,10 +81,10 @@ export function startTurn(state, pid, events) {
   for (const [at, f] of Object.entries(state.facilities)) if (f.owner === pid) tickProduction(state, at, f, events);
   for (const u of Object.values(state.units)) if (u.owner === pid) {
     const move = effective(u, 'move');
-    // dazed (hit since last turn) -> this turn: half move, no attack
+    // dazed (hit since last turn) -> this turn: half move, no play
     u.dazedNow = !!u.dazed; u.dazed = false;
     u.movesLeft = u.dazedNow ? Math.floor(move / 2) : move;
-    u.hasMoved = false; u.hasAttacked = false; u.retreatTo = null; u.attacksUsed = 0; u.treated = [];
+    u.hasMoved = false; u.hasPlayed = false; u.retreatTo = null; u.playsUsed = 0; u.treated = [];
     for (const c of cargoOf(u)) { c.justBoarded = false; c.dazed = false; }
     // freshly merged canoe: the whole next own turn it cannot act
     if (u.locked) { u.locked = 0; lockForRoad(u); u.mergeLock = true; } else u.mergeLock = false;
@@ -108,12 +108,12 @@ export function roadTurns(unit, tile) {
   return Math.max(1, t.roadTurns + (t.height > 0 ? bonus(unit, 'roadHills') : 0) + bonus(unit, 'roadAll'));
 }
 
-const lockForRoad = u => { u.movesLeft = 0; u.hasMoved = true; u.hasAttacked = true; };
+const lockForRoad = u => { u.movesLeft = 0; u.hasMoved = true; u.hasPlayed = true; };
 
 function doBuildRoad(state, unit) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (!UNITS[unit.type].roadBuild) throw new Error('Nur der Jogger kann Wege anlegen.');
-  if (unit.hasMoved || unit.hasAttacked || unit.attacksUsed || unit.building) throw new Error('Einen Weg anlegen geht nur zu Beginn des Zuges.');
+  if (unit.hasMoved || unit.hasPlayed || unit.playsUsed || unit.building) throw new Error('Einen Weg anlegen geht nur zu Beginn des Zuges.');
   const tile = state.tiles[unit.at], turns = roadTurns(unit, tile);
   if (!turns) throw new Error('Hier kann kein Weg angelegt werden.');
   if (tile.road || tile.building) throw new Error('Hier gibt es schon einen Weg.');
@@ -251,7 +251,7 @@ export function apply(state, action) {
       capture(s, u.at, u.owner, events);
       break;
     }
-    case 'attack': doAttack(s, getUnit(s, action.unitId), action.targetId, events); break;
+    case 'play': doPlay(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'heal': doHeal(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'buildRoad': doBuildRoad(s, getUnit(s, action.unitId)); break;
     case 'cancelRoad': doCancelRoad(s, getUnit(s, action.unitId)); break;
@@ -287,9 +287,9 @@ export function checkElimination(state, events) {
   if (alive.length === 1 && state.winner === null) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
 }
 
-// Own units of the current player that have neither moved nor attacked yet ("next unit").
+// Own units of the current player that have neither moved nor played yet ("next unit").
 export const idleUnits = state => Object.values(state.units)
-  .filter(u => u.owner === state.current && !u.hasMoved && !u.hasAttacked && !u.attacksUsed)
+  .filter(u => u.owner === state.current && !u.hasMoved && !u.hasPlayed && !u.playsUsed)
   .map(u => u.id);
 
 // Own facilities of the current player that could produce something but are idle.

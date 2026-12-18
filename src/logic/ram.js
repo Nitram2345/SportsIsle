@@ -11,7 +11,7 @@ import { isPassable } from './game.js';
 // points (it is a reachable path); the target tile is entered by the push itself.
 export function ramTargets(state, unitId) {
   const unit = state.units[unitId], out = {};
-  if (!UNITS[unit.type].ram || unit.hasMoved || unit.hasAttacked || unit.dazedNow) return out;
+  if (!UNITS[unit.type].ram || unit.hasMoved || unit.hasPlayed || unit.dazedNow) return out;
   const reach = reachable(state, unitId);
   const enemies = visibleUnits(state, unit.owner).filter(u => u.owner !== unit.owner);
   for (const e of enemies) {
@@ -29,7 +29,7 @@ export function ramTargets(state, unitId) {
 export function doRam(state, unit, path, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (!UNITS[unit.type].ram) throw new Error('Diese Einheit kann kein Tackling.');
-  if (unit.hasMoved || unit.hasAttacked) throw new Error('Tackling geht nur als ganzer Zug, ohne vorher zu ziehen.');
+  if (unit.hasMoved || unit.hasPlayed) throw new Error('Tackling geht nur als ganzer Zug, ohne vorher zu ziehen.');
   if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht anspielen.');
   if (!Array.isArray(path) || path.length < 2) throw new Error('Zum Tackling braucht es mindestens 2 Felder Anlauf.');
   const targetAt = path[path.length - 1];
@@ -50,7 +50,7 @@ export function doRam(state, unit, path, events) {
     }
   }
   updateMemory(state, unit.owner);
-  unit.hasMoved = true; unit.hasAttacked = true; unit.movesLeft = 0;
+  unit.hasMoved = true; unit.hasPlayed = true; unit.movesLeft = 0;
   events.push({ type: 'ram', unitId: unit.id, targetId: target.id });
 
   const behind = extend(unit.at, targetAt);

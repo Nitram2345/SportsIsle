@@ -79,7 +79,7 @@ export function reachable(state, unitId) {
 
 export function doMove(state, unit, path, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
-  if (unit.hasAttacked || unit.attacksUsed) throw new Error('Diese Einheit hat schon geschlagen.');
+  if (unit.hasPlayed || unit.playsUsed) throw new Error('Diese Einheit hat schon geschlagen.');
   if (!Array.isArray(path) || !path.length) throw new Error('Kein Weg angegeben.');
   const { own, enemy, zone } = occupancy(state, unit);
   if (unit.retreatTo && path[0] !== unit.retreatTo) throw new Error('In der Manndeckung kann der Jogger nur genau zurück, woher er kam.');

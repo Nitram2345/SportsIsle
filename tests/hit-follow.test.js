@@ -7,10 +7,10 @@ import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); exploreAll(s, 1); return s; };
 const field = () => ['G'.repeat(8), 'G'.repeat(8), 'G'.repeat(8), 'G'.repeat(8), 'G'.repeat(8)];
-// attack with the first seed that gives the wanted outcome (hit or miss)
-function attackWith(s, unitId, targetId, wantHit) {
+// play with the first seed that gives the wanted outcome (hit or miss)
+function playWith(s, unitId, targetId, wantHit) {
   for (let seed = 1; ; seed++) {
-    const r = apply({ ...s, rng: seed }, { type: 'attack', unitId, targetId });
+    const r = apply({ ...s, rng: seed }, { type: 'play', unitId, targetId });
     if (r.events.some(e => e.type === 'damage') === wantHit) return r;
   }
 }
@@ -26,28 +26,28 @@ test('hit chances come from config, by distance', () => {
   assert.equal(hitChance({ type: 'karate', at: '0,0' }, { at: '1,0' }), 1);
 });
 
-test('miss: no damage, attack used up; tennis gets a second serve first', () => {
+test('miss: no damage, play used up; tennis gets a second serve first', () => {
   const s = setup(field());
   const t = place(s, 'tennis', 0, '1,2'), e = place(s, 'karate', 1, '3,2');
-  const r = attackWith(s, t.id, e.id, false);
+  const r = playWith(s, t.id, e.id, false);
   assert.ok(r.events.some(x => x.type === 'secondServe'));
   assert.ok(r.events.some(x => x.type === 'miss'));
   assert.equal(r.state.units[e.id].hp, UNITS.karate.hp);
-  assert.equal(r.state.units[t.id].hasAttacked, true);
+  assert.equal(r.state.units[t.id].hasPlayed, true);
   assert.deepEqual(options(r.state), []);                 // no follow after a miss
 });
 
 test('golfer next to the target: +25% damage', () => {
   const s = setup(field());
   const g = place(s, 'golfer', 0, '1,2'), e = place(s, 'tennis', 1, '2,2');
-  const amount = attackWith(s, g.id, e.id, true).events.find(x => x.type === 'damage').amount;
+  const amount = playWith(s, g.id, e.id, true).events.find(x => x.type === 'damage').amount;
   assert.equal(amount, Math.round((UNITS.golfer.atk - UNITS.tennis.def) * 1.25));
 });
 
 test('tennis after a hit: to the net or ~60° right, once, for free', () => {
   const s = setup(field());
   const t = place(s, 'tennis', 0, '1,2'), e = place(s, 'karate', 1, '3,2');
-  const r = attackWith(s, t.id, e.id, true);
+  const r = playWith(s, t.id, e.id, true);
   assert.deepEqual(options(r.state), ['1,3', '2,2']);       // east (net) and south-east (right, y down)
   const after = apply(r.state, { type: 'follow', unitId: t.id, to: '2,2' }).state;
   assert.equal(after.units[t.id].at, '2,2');
@@ -58,7 +58,7 @@ test('tennis after a hit: to the net or ~60° right, once, for free', () => {
 test('follow offer expires with any other action', () => {
   const s = setup(field());
   const t = place(s, 'tennis', 0, '1,2'), e = place(s, 'karate', 1, '3,2'), j = place(s, 'jogger', 0, '0,0');
-  const r = attackWith(s, t.id, e.id, true);
+  const r = playWith(s, t.id, e.id, true);
   const s2 = apply(r.state, { type: 'move', unitId: j.id, path: ['1,0'] }).state;
   assert.throws(() => apply(s2, { type: 'follow', unitId: t.id, to: '2,2' }), /nachlaufen/);
 });
@@ -66,7 +66,7 @@ test('follow offer expires with any other action', () => {
 test('soccer runs after the ball: shot length tiles, toward the target or next to it', () => {
   const s = setup(field());
   const f = place(s, 'soccer', 0, '1,2'), e = place(s, 'karate', 1, '3,2');
-  const opts = options(attackWith(s, f.id, e.id, true).state);
+  const opts = options(playWith(s, f.id, e.id, true).state);
   assert.ok(opts.includes('2,2'));                       // 1 step toward
   assert.ok(opts.includes('2,1') && opts.includes('2,3'));   // 2 steps, next to the target
   assert.ok(!opts.includes('0,2') && !opts.includes('1,1')); // not away / sideways-back
@@ -75,9 +75,9 @@ test('soccer runs after the ball: shot length tiles, toward the target or next t
 test('golfer: straight line after a hit, wider corridor after a miss', () => {
   const s = setup(field());
   const g = place(s, 'golfer', 0, '0,2'), e = place(s, 'karate', 1, '3,2');
-  const hit = options(attackWith(s, g.id, e.id, true).state);
+  const hit = options(playWith(s, g.id, e.id, true).state);
   assert.deepEqual(hit, ['1,2', '2,2']);
-  const miss = options(attackWith(s, g.id, e.id, false).state);
+  const miss = options(playWith(s, g.id, e.id, false).state);
   assert.ok(miss.length > hit.length && hit.every(k => miss.includes(k)) && miss.includes('1,1'));
 });
 
@@ -85,11 +85,11 @@ test('climber steps back away from the target, not uphill; shot putter steps bac
   const rows = field(); rows[2] = 'GHGGGGGG';   // hill west of the climber... climber stands on grass at 2,2
   const s = setup(rows);
   const c = place(s, 'climber', 0, '2,2'), e = place(s, 'karate', 1, '4,2');
-  const opts = options(attackWith(s, c.id, e.id, true).state);
+  const opts = options(playWith(s, c.id, e.id, true).state);
   assert.deepEqual(opts, ['1,1', '1,3']);                 // 1,2 is a hill: uphill not allowed
   const s2 = setup(field());
   const p = place(s2, 'shotput', 0, '2,2'), e2 = place(s2, 'karate', 1, '3,2');
-  assert.deepEqual(options(attackWith(s2, p.id, e2.id, true).state), ['1,1', '1,2', '1,3']);
+  assert.deepEqual(options(playWith(s2, p.id, e2.id, true).state), ['1,1', '1,2', '1,3']);
 });
 
 test('lifeguard: passenger gets 1 hp back when stepping off', () => {
@@ -106,7 +106,7 @@ test('lifeguard: passenger gets 1 hp back when stepping off', () => {
 test('follow from shallow water: only one tile, like any move out of it', () => {
   const s = setup(['UGGGGGGG', 'GGGGGGGG', 'GGGGGGGG']);
   const g = place(s, 'golfer', 0, '0,0'), e = place(s, 'karate', 1, '3,0');
-  const r = attackWith(s, g.id, e.id, true);
+  const r = playWith(s, g.id, e.id, true);
   const paths = Object.values(r.state.follow?.options ?? {});
   assert.ok(paths.length, 'some follow offered');
   assert.ok(paths.every(p => p.length === 1), JSON.stringify(paths));

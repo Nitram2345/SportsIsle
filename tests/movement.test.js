@@ -108,10 +108,10 @@ test('invalid paths throw', () => {
   assert.throws(() => move(s, e.id, ['5,0']));                 // not current player
   assert.throws(() => move(s, j.id, []));                       // empty
 });
-test('too expensive and after attack throw', () => {
+test('too expensive and after play throw', () => {
   const s = gameFrom(row()); const g = place(s, 'golfer', 0, '0,0');
   assert.throws(() => move(s, g.id, path(1, 4)));
-  g.hasAttacked = true;
+  g.hasPlayed = true;
   assert.throws(() => move(s, g.id, ['1,0']));
 });
 test('reachable never includes or routes through unexplored tiles (fog stage 1)', () => {

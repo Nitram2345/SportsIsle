@@ -1,7 +1,7 @@
 // Hot-seat game screen: hand-over, map interaction, HUD, production, victory.
 import { apply, idleUnits, idleFacilities, roadTurns, productionOptions } from '../logic/game.js';
 import { reachable } from '../logic/movement.js';
-import { attackTargets, healTargets, hitChance } from '../logic/combat.js';
+import { playTargets, healTargets, hitChance } from '../logic/combat.js';
 import { ramTargets } from '../logic/ram.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
@@ -132,8 +132,8 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const u = state.units[id];
       view.selected = u.at;
       if (u.owner === state.current) {
-        if (!u.hasAttacked && !u.attacksUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
-        if (!u.hasMoved && !u.hasAttacked) view.targets = attackTargets(state, id);
+        if (!u.hasPlayed && !u.playsUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
+        if (!u.hasMoved && !u.hasPlayed) view.targets = playTargets(state, id);
         if (UNITS[u.type].hit) view.chances = Object.fromEntries(view.targets.map(t => [t, Math.round(hitChance(u, state.units[t]) * 100)]));
         rams = ramTargets(state, id);
         view.targets = [...view.targets, ...Object.keys(rams)];
@@ -171,12 +171,12 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (cfg.splash) line.textContent += ' · 💥 Kugel trifft auch den Gegner dahinter (halbe Kraft)';
       if (cfg.climb) line.textContent += ' · 🧗 klettert; auf dem Berg +2 Sicht; bergab +1 Stärke/Reichweite';
       if (cfg.swim) line.textContent += ' · 🏊 schwimmt; an Land langsam';
-      if (cfg.attacks > 1) line.textContent += ` · 🏓 ${cfg.attacks}× anspielen pro Zug` + (mine && u.attacksUsed && !u.hasAttacked ? ` (noch ${cfg.attacks - u.attacksUsed})` : '');
+      if (cfg.plays > 1) line.textContent += ` · 🏓 ${cfg.plays}× anspielen pro Zug` + (mine && u.playsUsed && !u.hasPlayed ? ` (noch ${cfg.plays - u.playsUsed})` : '');
       if (cfg.heal) {
         const per = 1 + bonus(u, 'treats'), done = (u.treated ?? []).length;
         line.textContent += ` · ➕ behandelt Nachbarn (+${cfg.heal + bonus(u, 'heal')} 🔋` + (per > 1 ? `, ${per} pro Zug` : '') + ')';
         if (u.gift && bonus(u, 'gift')) line.textContent += ` · gibt ${SPECIALS[u.gift].icon} ${SPECIALS[u.gift].name} mit`;
-        if (mine && done && done < per && !u.hasAttacked) line.textContent += ` · noch ${per - done} Behandlung`;
+        if (mine && done && done < per && !u.hasPlayed) line.textContent += ` · noch ${per - done} Behandlung`;
       }
       if (cfg.whistle) line.textContent += ' · 📣 Trillerpfeife: kein Schreck, Ziel angeschlagen' + (bonus(u, 'hurtAdjacent') ? ' (direkt daneben: 1 Schreck)' : '');
       if (cfg.carry) {
@@ -214,7 +214,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
           btn.textContent = 'Bau abbrechen';
           btn.onclick = () => { if (act({ type: 'cancelRoad', unitId: u.id })) select('unit', u.id); };
           div.append(btn);
-        } else if (turns && !tile.road && !tile.building && !u.hasMoved && !u.hasAttacked && !u.attacksUsed) {
+        } else if (turns && !tile.road && !tile.building && !u.hasMoved && !u.hasPlayed && !u.playsUsed) {
           btn.textContent = `🛤️ Weg anlegen (${turns} ${turns === 1 ? "Runde" : "Runden"})`;
           btn.onclick = () => { if (act({ type: 'buildRoad', unitId: u.id })) select('unit', u.id); };
           div.append(btn);
@@ -297,7 +297,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       return;
     }
     if (mine && seenUnit && view.targets.includes(seenUnit.id)) {
-      const ev = act({ type: 'attack', unitId: me.id, targetId: seenUnit.id });
+      const ev = act({ type: 'play', unitId: me.id, targetId: seenUnit.id });
       if (ev) select(state.units[me.id] ? 'unit' : null, me.id);
       return;
     }

@@ -2,7 +2,7 @@
 import { UNITS, BUILDINGS, TERRAIN, RANK_FACTOR, RANK_BONUS } from '../config.js';
 import { hexesInRange } from './hex.js';
 
-// Base value scaled by rank (hp always, attack only for non-helpers), plus rank bonuses
+// Base value scaled by rank (hp always, power only for non-helpers), plus rank bonuses
 // for helpers (move/sight/range from RANK_BONUS), plus buffs.
 const ranked = (unit, stat) => {
   const base = UNITS[unit.type][stat];

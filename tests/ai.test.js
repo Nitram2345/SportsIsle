@@ -115,7 +115,7 @@ function step(s) {
 const field = (w, h) => Array.from({ length: h }, () => 'G'.repeat(w));
 const ai = (s, level, rng) => { s.players[0].ai = level; if (rng !== undefined) s.players[0].notes = { rng, turn: 0, done: [], seen: {} }; return s; };
 
-test('club attacks the target it can knock out', () => {
+test('club plays the target it can knock out', () => {
   let hits = 0;
   for (let rng = 1; rng <= 10; rng++) {
     const s = ai(gameFrom(field(10, 1)), 'club', rng);
@@ -124,7 +124,7 @@ test('club attacks the target it can knock out', () => {
     const weak = place(s, 'jogger', 1, '2,0');
     s.units[weak.id].hp = 1;
     const { action } = nextAction(s, 0);
-    if (action.type === 'attack' && action.targetId === weak.id) hits++;
+    if (action.type === 'play' && action.targetId === weak.id) hits++;
   }
   assert.ok(hits >= 8, `knock-out chosen ${hits}/10`);
 });
@@ -187,7 +187,7 @@ test('uses the follow offer only from club up', () => {
     const g = place(s, 'golfer', 0, '0,0');
     const e = place(s, 'karate', 1, '3,0');
     place(s, 'jogger', 1, '9,0');
-    let t = apply(s, { type: 'attack', unitId: g.id, targetId: e.id }).state;
+    let t = apply(s, { type: 'play', unitId: g.id, targetId: e.id }).state;
     assert.equal(t.follow?.unitId, g.id, 'golfer gets a follow offer');
     return nextAction(t, 0).action.type;
   };
@@ -232,7 +232,7 @@ test('production at the unit cap does not throw', () => {
   ownFacility(s, '0,0');
   for (let i = 0; i < RULES.unitCap; i++) place(s, 'physio', 0, `${i % 10 + 1},${Math.floor(i / 10)}`);
   place(s, 'jogger', 1, '11,5');
-  for (const u of Object.values(s.units)) if (u.owner === 0) { u.hasMoved = true; u.movesLeft = 0; u.hasAttacked = true; }
+  for (const u of Object.values(s.units)) if (u.owner === 0) { u.hasMoved = true; u.movesLeft = 0; u.hasPlayed = true; }
   const { action } = nextAction(s, 0);
   assert.notEqual(action.type, 'produce');
 });

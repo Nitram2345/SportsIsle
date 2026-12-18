@@ -77,7 +77,7 @@ test('jogger builds a road on its tile: grass takes 2 turns, locked meanwhile', 
   let s = setup(['GGGGGGGG']); const j = place(s, 'jogger', 0, '1,0'); foe(s, '7,0');
   s = act(s, { type: 'buildRoad', unitId: j.id }).state;
   let u = s.units[j.id];
-  assert.deepEqual(u.building, { at: '1,0', left: 2 }); assert.equal(u.movesLeft, 0); assert.ok(u.hasMoved && u.hasAttacked);
+  assert.deepEqual(u.building, { at: '1,0', left: 2 }); assert.equal(u.movesLeft, 0); assert.ok(u.hasMoved && u.hasPlayed);
   s = end(end(s)); u = s.units[j.id];
   assert.equal(u.building.left, 1); assert.equal(u.movesLeft, 0); assert.equal(s.tiles['1,0'].road, false);
   assert.throws(() => act(s, { type: 'move', unitId: j.id, path: ['2,0'] }));

@@ -117,7 +117,7 @@ export function createRenderer(canvas) {
       for (const { u, p } of units) {
         const color = state.players[u.owner].color, feet = p.y + HEX_SIZE * 0.55, k = HEX_SIZE / 19 * 1.08;
         if (targets.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-          const pct = view.chances?.[u.id];   // hit chance before attacking
+          const pct = view.chances?.[u.id];   // hit chance before playing
           if (pct !== undefined) { ctx.font = `bold ${Math.round(HEX_SIZE * 0.36)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); ctx.fillStyle = '#fff'; ctx.fillText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); }
         }
         if (heals.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#34c759'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -140,7 +140,7 @@ export function createRenderer(canvas) {
         // rank badge: gold stars / trophy at the top left of the figure
         const badge = UNITS[u.type].ranked ? RANKS[u.rank ?? 0].badge : '';
         if (badge) { ctx.font = `bold ${Math.round(HEX_SIZE * 0.42)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(badge, p.x - HEX_SIZE * 0.62, feet - HEX_SIZE * 1.62); ctx.fillStyle = '#ffd700'; ctx.fillText(badge, p.x - HEX_SIZE * 0.62, feet - HEX_SIZE * 1.62); }
-        if (u.owner === state.current && fog && !u.hasMoved && !u.hasAttacked) { ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(p.x - HEX_SIZE * 0.5, feet - HEX_SIZE * 1.1, 3.5, 0, 6.2832); ctx.fill(); }
+        if (u.owner === state.current && fog && !u.hasMoved && !u.hasPlayed) { ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(p.x - HEX_SIZE * 0.5, feet - HEX_SIZE * 1.1, 3.5, 0, 6.2832); ctx.fill(); }
       }
     }
 

@@ -34,7 +34,7 @@ test('ram pushes the target one tile on and takes its place', () => {
   const { state, events } = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(state.units[r.id].at, '3,0'); assert.equal(state.units[t.id].at, '4,0');
   assert.equal(state.units[t.id].hp, UNITS.tennis.hp - Math.max(1, UNITS.rugby.atk - UNITS.tennis.def));
-  assert.equal(state.units[r.id].hasAttacked, true); assert.equal(state.units[r.id].movesLeft, 0);
+  assert.equal(state.units[r.id].hasPlayed, true); assert.equal(state.units[r.id].movesLeft, 0);
   assert.ok(events.some(e => e.type === 'pushed'));
 });
 test('target that cannot give way: rugby stops in front of it (water, unit, map edge)', () => {

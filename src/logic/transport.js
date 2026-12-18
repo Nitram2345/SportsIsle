@@ -15,7 +15,7 @@ const canStand = (state, k, unit) => !!state.tiles[k] && isFinite(moveCost(state
 // Carriers the unit could board right now.
 export function boardTargets(state, unitId) {
   const u = state.units[unitId];
-  if (!u || u.owner !== state.current || UNITS[u.type].carry || u.hasMoved || u.hasAttacked || u.attacksUsed || u.building) return [];
+  if (!u || u.owner !== state.current || UNITS[u.type].carry || u.hasMoved || u.hasPlayed || u.playsUsed || u.building) return [];
   return Object.values(state.units)
     .filter(c => c.owner === u.owner && UNITS[c.type].carry && cargoOf(c).length < seats(c) && distance(c.at, u.at) === 1)
     .map(c => c.id);
