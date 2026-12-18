@@ -1,7 +1,7 @@
 // Computer player: rule-based, sees only its own fog (see AI_LEVELS for what each level knows).
 // Pure: answers "what next?" one action at a time; the caller applies it through apply().
 import { AI_LEVELS, UNITS, TERRAIN } from '../config.js';
-import { visibleTiles, effective, maxHp } from './vision.js';
+import { visibleTiles, effective, maxMotivation } from './vision.js';
 import { random } from './rng.js';
 import { distance, hexesInRange, neighbors } from './hex.js';
 import { apply, productionOptions, idleFacilities } from './game.js';
@@ -22,7 +22,7 @@ export function observe(state, pid, tiles = visibleTiles(state, pid)) {
   for (const [id, e] of Object.entries(seen))
     if (tiles.has(e.at) && state.units[id]?.at !== e.at) delete seen[id];
   for (const u of Object.values(state.units))
-    if (u.owner !== pid && tiles.has(u.at)) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, hp: u.hp, rank: u.rank ?? 0 };
+    if (u.owner !== pid && tiles.has(u.at)) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, motivation: u.motivation, rank: u.rank ?? 0 };
   return { rng, turn, done: old.turn === turn ? [...(old.done ?? [])] : [], seen };
 }
 
@@ -51,10 +51,10 @@ function context(state, pid, notes) {
   // power values of known enemies that could reach and hit k next turn
   const actors = k => threatMemo[k] ??= enemies.filter(e => fights(e)
     && distance(e.at, k) <= UNITS[e.type].move + UNITS[e.type].range).map(e => effective(e, 'atk'));
-  // share of u's hp those actors could take on k (0..1)
+  // share of u's motivation those actors could take on k (0..1)
   // only where we are outnumbered: own fighters around k that could strike back
   const backup = k => own.filter(o => fights(o) && distance(o.at, k) <= UNITS[o.type].move + UNITS[o.type].range).length;
-  const threat = (u, k) => { const a = actors(k); if (a.length < backup(k)) return 0; return Math.min(1, a.reduce((sum, atk) => sum + Math.max(1, atk - effective(u, 'def')), 0) / u.hp); };
+  const threat = (u, k) => { const a = actors(k); if (a.length < backup(k)) return 0; return Math.min(1, a.reduce((sum, atk) => sum + Math.max(1, atk - effective(u, 'def')), 0) / u.motivation); };
   const own = Object.values(state.units).filter(u => u.owner === pid);
   const fields = {}, hits = {};
   const targetsOf = id => hits[id] ??= playTargets(state, id);   // fog check is costly: once per unit and call
@@ -102,7 +102,7 @@ function ferryField(c, carrier, type) {
 }
 
 function pullOf(c, u) {
-  if (c.level.danger > 0 && u.hp < maxHp(u) / 2) {
+  if (c.level.danger > 0 && u.motivation < maxMotivation(u) / 2) {
     const medic = nearest(u.at, c.own.filter(o => o.id !== u.id && UNITS[o.type].heal).map(o => o.at));
     if (medic) return k => distance(k, medic);
   }
@@ -132,28 +132,28 @@ function candidates(c, u, moves = true) {
   // a loaded carrier ferries; playing would end its move for the turn
   if ((fresh || (u.playsUsed && !u.hasPlayed)) && !(carries(u) && cargoOf(u).length)) {
     for (const id of c.targetsOf(u.id)) {
-      const t = state.units[id], max = maxHp(t);
+      const t = state.units[id], max = maxMotivation(t);
       let score;
       if (UNITS[u.type].whistle) {
         score = effective(t, 'atk');
         if (level.coordinated && c.own.some(o => o.id !== u.id && !o.hasMoved && !o.hasPlayed && !c.notes.done.includes(o.id) && c.targetsOf(o.id).includes(id))) score += 3;
       } else {
         const dmg = damage(state, u, t);
-        score = dmg * hitChance(u, t) + (dmg >= t.hp ? max : 0);
+        score = dmg * hitChance(u, t) + (dmg >= t.motivation ? max : 0);
       }
-      score += level.focus * (1 - t.hp / max) * 5;
+      score += level.focus * (1 - t.motivation / max) * 5;
       out.push({ score, action: { type: 'play', unitId: u.id, targetId: id } });
     }
   }
   if (fresh) {
     for (const [id, path] of Object.entries(ramTargets(state, u.id))) {
-      const t = state.units[id], dmg = damage(state, u, t), max = maxHp(t);
-      out.push({ score: dmg + (dmg >= t.hp ? max : 0) + level.focus * (1 - t.hp / max) * 5, action: { type: 'ram', unitId: u.id, path } });
+      const t = state.units[id], dmg = damage(state, u, t), max = maxMotivation(t);
+      out.push({ score: dmg + (dmg >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'ram', unitId: u.id, path } });
     }
   }
   for (const id of healTargets(state, u.id)) {
     const t = state.units[id];
-    out.push({ score: maxHp(t) - t.hp + (t.dazed || t.dazedNow ? 3 : 0), action: { type: 'heal', unitId: u.id, targetId: id } });
+    out.push({ score: maxMotivation(t) - t.motivation + (t.dazed || t.dazedNow ? 3 : 0), action: { type: 'heal', unitId: u.id, targetId: id } });
   }
   if (!u.hasMoved && !u.hasPlayed && waiting(c, u))
     for (const carrierId of boardTargets(state, u.id)) out.push({ score: 8, action: { type: 'board', unitId: u.id, carrierId }, done: true });
@@ -214,7 +214,7 @@ function production(c, at) {
   const ferryWanted = !c.own.some(carries) && waitingUnits(c).length > 0;
   const value = o => {
     const u = UNITS[o.unitType];
-    return u.atk * (u.hit?.[0] ?? 1) + u.hp / 2 + u.range * 2 + (wet && (u.boat || u.swim) ? 4 : 0) + (u.heal && !medic ? 3 : 0) + (u.carry && ferryWanted ? 5 : 0) - o.time;
+    return u.atk * (u.hit?.[0] ?? 1) + u.motivation / 2 + u.range * 2 + (wet && (u.boat || u.swim) ? 4 : 0) + (u.heal && !medic ? 3 : 0) + (u.carry && ferryWanted ? 5 : 0) - o.time;
   };
   return options.filter(o => o.rank === 0 || o.time <= 2 * base(o.unitType)).reduce((a, b) => value(b) > value(a) ? b : a);
 }

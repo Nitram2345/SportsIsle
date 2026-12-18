@@ -1,11 +1,11 @@
 // Merging two own units side by side into one stronger unit:
 // - canoes: same size -> next size (different unit type, e.g. canoe1 -> canoe2)
 // - ranked units: same type and rank -> same type, next rank (Freizeit -> Club -> National -> Profi)
-// The partner keeps its id and tile; hp share is kept; the result is locked for the rest of
+// The partner keeps its id and tile; motivation share is kept; the result is locked for the rest of
 // this and the whole next own turn (locked, handled in startTurn).
 import { UNITS, RANKS, SPECIALS } from '../config.js';
 import { distance } from './hex.js';
-import { maxHp, bonus } from './vision.js';
+import { maxMotivation, bonus } from './vision.js';
 import { random } from './rng.js';
 import { cargoOf, seats } from './transport.js';
 
@@ -32,13 +32,13 @@ export function promoteTargets(state, unitId) {
 const unlock = (state, pid, type, value) => { state.unlocked = { ...state.unlocked, [pid]: { ...state.unlocked?.[pid], [type]: value } }; };
 
 function combine(state, unit, other, changes) {
-  const share = (unit.hp + other.hp) / (maxHp(unit) + maxHp(other));
+  const share = (unit.motivation + other.motivation) / (maxMotivation(unit) + maxMotivation(other));
   delete state.units[unit.id];
   Object.assign(other, changes, {
     movesLeft: 0, hasMoved: true, hasPlayed: true, locked: 1,
     buffs: [...other.buffs, ...unit.buffs.filter(b => !other.buffs.some(o => o.special === b.special))],
   });
-  other.hp = Math.max(1, Math.round(maxHp(other) * share));
+  other.motivation = Math.max(1, Math.round(maxMotivation(other) * share));
 }
 
 export function doMerge(state, unit, withId, events) {

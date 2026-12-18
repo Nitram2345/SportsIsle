@@ -1,6 +1,6 @@
 // Canvas renderer. Reads state + viewer's sight; never changes state.
 import { parseKey, hexToPixel } from '../logic/hex.js';
-import { visibleTiles, visibleUnits, maxHp } from '../logic/vision.js';
+import { visibleTiles, visibleUnits, maxMotivation } from '../logic/vision.js';
 import { BUILDINGS, UNITS, SPECIALS, PLAYER_COLORS, RANKS } from '../config.js';
 import { paintTerrain, hexPath, addHex } from './terrain.js';
 import { getUnitSprite, getFacilitySprite, onSpriteReady } from './sprites.js';
@@ -132,9 +132,9 @@ export function createRenderer(canvas) {
           ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(11 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(UNITS[u.type].name[0], p.x, feet - 18 * k); }
         const fl = fx?.flash[u.id];
         if (fl) { ctx.save(); ctx.globalAlpha = fl.alpha; ctx.fillStyle = fl.color; ctx.beginPath(); ctx.ellipse(p.x, feet - 22 * k, 13 * k, 24 * k, 0, 0, 6.2832); ctx.fill(); ctx.restore(); }
-        const hp = u.hp / maxHp(u), bw = 22 * k / 1.08;
+        const motivation = u.motivation / maxMotivation(u), bw = 22 * k / 1.08;
         ctx.fillStyle = '#222'; ctx.fillRect(p.x - bw / 2, feet + 3, bw, 4);
-        ctx.fillStyle = hp > 0.6 ? '#4cd964' : hp > 0.3 ? '#ffcc00' : '#ff3b30'; ctx.fillRect(p.x - bw / 2, feet + 3, bw * hp, 4);
+        ctx.fillStyle = motivation > 0.6 ? '#4cd964' : motivation > 0.3 ? '#ffcc00' : '#ff3b30'; ctx.fillRect(p.x - bw / 2, feet + 3, bw * motivation, 4);
         const icons = u.buffs.map(b => SPECIALS[b.special].icon).join('') + (u.dazed || u.dazedNow ? '🤕' : '') + (u.building ? '🛤️' : '') + '🛟'.repeat(cargoOf(u).length);
         if (icons) { ctx.font = `${Math.round(HEX_SIZE * 0.4)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icons, p.x + HEX_SIZE * 0.55, feet - HEX_SIZE * 1.1); }
         // rank badge: gold stars / trophy at the top left of the figure

@@ -5,7 +5,7 @@ import { playTargets, healTargets, hitChance } from '../logic/combat.js';
 import { ramTargets } from '../logic/ram.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
-import { visibleUnits, visibleTiles, knownOwner, effective, maxHp, bonus } from '../logic/vision.js';
+import { visibleUnits, visibleTiles, knownOwner, effective, maxMotivation, bonus } from '../logic/vision.js';
 import { nextAction } from '../logic/ai.js';
 import { parseKey, hexToPixel, pixelToHex } from '../logic/hex.js';
 import { UNITS, BUILDINGS, SPECIALS, TERRAIN, RANKS } from '../config.js';
@@ -161,7 +161,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const rank = cfg.ranked ? RANKS[u.rank ?? 0] : null;
       title.textContent = cfg.name + (rank ? ` · ${rank.badge ? rank.badge + ' ' : ''}${rank.short}` : '') + (mine ? '' : ` (${state.players[u.owner].name})`);
       if (rank) title.title = rank.name;
-      line.textContent = `🔋 ${u.hp}/${maxHp(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
+      line.textContent = `🔋 ${u.motivation}/${maxMotivation(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
       if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';

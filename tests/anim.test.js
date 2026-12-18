@@ -60,7 +60,7 @@ test('counter strike: the actor gets hit afterwards', () => {
   assert.ok(flashAt(k.id) >= 0 && flashAt(h.id) > flashAt(k.id));
 });
 test('heal shows a green plus number on the patient', () => {
-  const s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.hp = 4; place(s, 'jogger', 1, '5,0');
+  const s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.motivation = 4; place(s, 'jogger', 1, '5,0');
   const { anim } = run(s, { type: 'heal', unitId: ph.id, targetId: t.id });
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);
   assert.ok(texts.some(x => x.text === '+3' && x.color === '#34c759'));

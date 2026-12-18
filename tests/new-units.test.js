@@ -51,7 +51,7 @@ test('karate plays only adjacent tiles', () => {
 test('karate counters an adjacent actor once, without using its own play', () => {
   let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0');
   const r = playAt(s, h.id, k.id); s = r.state;
-  assert.ok(s.units[h.id].hp < UNITS.hockey.hp);
+  assert.ok(s.units[h.id].motivation < UNITS.hockey.motivation);
   assert.deepEqual(r.events.map(e => e.type), ['damage', 'counter', 'damage']);
   s = end(s);
   assert.equal(s.units[k.id].hasPlayed, false);
@@ -59,16 +59,16 @@ test('karate counters an adjacent actor once, without using its own play', () =>
 test('karate does not counter a ranged actor', () => {
   let s = gameFrom(row()); const g = place(s, 'golfer', 0, '0,0'); const k = place(s, 'karate', 1, '3,0'); place(s, 'jogger', 0, '2,0');
   s = playAt(s, g.id, k.id).state;
-  assert.equal(s.units[g.id].hp, UNITS.golfer.hp);
+  assert.equal(s.units[g.id].motivation, UNITS.golfer.motivation);
 });
 test('karate killed by the play does not counter', () => {
-  let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0'); k.hp = 1;
+  let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0'); k.motivation = 1;
   place(s, 'jogger', 1, '13,0');
   s = playAt(s, h.id, k.id).state;
-  assert.equal(s.units[h.id].hp, UNITS.hockey.hp);
+  assert.equal(s.units[h.id].motivation, UNITS.hockey.motivation);
 });
 test('counter can kill the actor', () => {
-  let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); h.hp = 1; place(s, 'jogger', 0, '13,0');
+  let s = gameFrom(row()); const h = place(s, 'hockey', 0, '0,0'); h.motivation = 1; place(s, 'jogger', 0, '13,0');
   const k = place(s, 'karate', 1, '1,0');
   const r = playAt(s, h.id, k.id);
   assert.equal(r.state.units[h.id], undefined);

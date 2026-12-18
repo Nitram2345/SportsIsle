@@ -1,7 +1,7 @@
 // Combat: range, line of fire, damage.
 import { UNITS, TERRAIN, BUILDINGS, SPECIALS } from '../config.js';
 import { distance, lineBetween, extend } from './hex.js';
-import { visibleUnits, effective, maxHp, bonus } from './vision.js';
+import { visibleUnits, effective, maxMotivation, bonus } from './vision.js';
 import { dropCargo } from './transport.js';
 import { followOptions } from './follow.js';
 import { random } from './rng.js';
@@ -94,7 +94,7 @@ export function healTargets(state, unitId) {
   return Object.values(state.units)
     .filter(t => t.owner === unit.owner && t.id !== unit.id && distance(unit.at, t.at) === 1
       && !(unit.treated ?? []).includes(t.id)
-      && (t.hp < maxHp(t) || t.dazed || t.dazedNow))
+      && (t.motivation < maxMotivation(t) || t.dazed || t.dazedNow))
     .map(t => t.id);
 }
 
@@ -103,10 +103,10 @@ export function doHeal(state, unit, targetId, events) {
   if (!UNITS[unit.type].heal) throw new Error('Diese Einheit kann nicht behandeln.');
   if (unit.hasMoved || unit.hasPlayed) throw new Error('Behandeln geht nur einmal pro Zug und nicht nach dem Ziehen.');
   if (!healTargets(state, unit.id).includes(targetId)) throw new Error('Diese Einheit kann hier nicht behandelt werden.');
-  const t = state.units[targetId], before = t.hp;
-  t.hp = Math.min(maxHp(t), t.hp + UNITS[unit.type].heal + bonus(unit, 'heal'));
+  const t = state.units[targetId], before = t.motivation;
+  t.motivation = Math.min(maxMotivation(t), t.motivation + UNITS[unit.type].heal + bonus(unit, 'heal'));
   t.dazed = false; t.dazedNow = false;
-  events.push({ type: 'healed', unitId: targetId, amount: t.hp - before });
+  events.push({ type: 'healed', unitId: targetId, amount: t.motivation - before });
   if (unit.gift && bonus(unit, 'gift')) {
     const sp = SPECIALS[unit.gift];
     t.buffs = t.buffs.filter(b => b.special !== unit.gift);
@@ -152,8 +152,8 @@ function rollHit(state, unit, target, events) {
 
 // Apply damage: event, knock-out (drops cargo), soccer daze.
 function wound(state, target, amount, events) {
-  target.hp -= amount;
+  target.motivation -= amount;
   events.push({ type: 'damage', targetId: target.id, amount });
-  if (target.hp <= 0) { delete state.units[target.id]; events.push({ type: 'killed', unitId: target.id }); dropCargo(state, target, events); return; }
+  if (target.motivation <= 0) { delete state.units[target.id]; events.push({ type: 'killed', unitId: target.id }); dropCargo(state, target, events); return; }
   if (UNITS[target.type].dazeOnHit) target.dazed = true;
 }

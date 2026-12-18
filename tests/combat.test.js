@@ -58,7 +58,7 @@ test('physio cannot play', () => {
 test('play applies damage and uses the unit', () => {
   const s = gameFrom(['GGG']); const t = place(s, 'tennis', 0, '0,0'); const e = place(s, 'tennis', 1, '2,0');
   const { state, events } = apply(s, { type: 'play', unitId: t.id, targetId: e.id });
-  assert.equal(state.units[e.id].hp, 7);
+  assert.equal(state.units[e.id].motivation, 7);
   assert.equal(state.units[t.id].hasPlayed, true); assert.equal(state.units[t.id].movesLeft, 0);
   assert.deepEqual(events[0], { type: 'damage', targetId: e.id, amount: 3 });
 });
@@ -71,7 +71,7 @@ test('cannot play after moving / twice / hidden target / own unit', () => {
   const s4 = structuredClone(s); s4.units[g.id].hasMoved = true; assert.throws(() => atk(s4, e.id));
 });
 test('kill removes unit; last player standing wins', () => {
-  const s = gameFrom(['GGG']); const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.hp = 2;
+  const s = gameFrom(['GGG']); const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.motivation = 2;
   const { state, events } = apply(s, { type: 'play', unitId: h.id, targetId: j.id });
   assert.equal(state.units[j.id], undefined);
   assert.equal(state.players[1].alive, false); assert.equal(state.winner, 0);
@@ -79,7 +79,7 @@ test('kill removes unit; last player standing wins', () => {
 });
 test('player with facility but no units stays alive', () => {
   const s = gameFrom(['GGG'], { buildings: { '2,0': 'park' } }); s.facilities['2,0'].owner = 1;
-  const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.hp = 1;
+  const h = place(s, 'hockey', 0, '0,0'); const j = place(s, 'jogger', 1, '1,0'); j.motivation = 1;
   const { state } = apply(s, { type: 'play', unitId: h.id, targetId: j.id });
   assert.equal(state.players[1].alive, true); assert.equal(state.winner, null);
 });

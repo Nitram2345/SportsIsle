@@ -33,7 +33,7 @@ test('ram pushes the target one tile on and takes its place', () => {
   assert.deepEqual(ramTargets(s, r.id)[t.id], ['1,0', '2,0', '3,0']);
   const { state, events } = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(state.units[r.id].at, '3,0'); assert.equal(state.units[t.id].at, '4,0');
-  assert.equal(state.units[t.id].hp, UNITS.tennis.hp - Math.max(1, UNITS.rugby.atk - UNITS.tennis.def));
+  assert.equal(state.units[t.id].motivation, UNITS.tennis.motivation - Math.max(1, UNITS.rugby.atk - UNITS.tennis.def));
   assert.equal(state.units[r.id].hasPlayed, true); assert.equal(state.units[r.id].movesLeft, 0);
   assert.ok(events.some(e => e.type === 'pushed'));
 });
@@ -43,7 +43,7 @@ test('target that cannot give way: rugby stops in front of it (water, unit, map 
     if (extra) place(s, 'golfer', 1, extra);
     const { state, events } = ram(s, r.id, ['1,0', '2,0', '3,0']);
     assert.equal(state.units[r.id].at, '2,0', rows[0]); assert.equal(state.units[t.id].at, '3,0');
-    assert.ok(state.units[t.id].hp < UNITS.tennis.hp);
+    assert.ok(state.units[t.id].motivation < UNITS.tennis.motivation);
     assert.ok(events.some(e => e.type === 'blocked'));
   }
 });
@@ -64,14 +64,14 @@ test('rammed karateka strikes back; rammed soccer player is dazed', () => {
   let s = setup(row()); let r = place(s, 'rugby', 0, '0,0'); const k = place(s, 'karate', 1, '3,0');
   let res = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.ok(res.events.some(e => e.type === 'counter'));
-  assert.ok(res.state.units[r.id].hp < UNITS.rugby.hp);
+  assert.ok(res.state.units[r.id].motivation < UNITS.rugby.motivation);
   assert.ok(k);
   s = setup(row()); r = place(s, 'rugby', 0, '0,0'); const f = place(s, 'soccer', 1, '3,0');
   res = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(res.state.units[f.id].dazed, true);
 });
 test('killed target: rugby takes the tile', () => {
-  const s = setup(row()); const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'jogger', 1, '3,0'); t.hp = 1;
+  const s = setup(row()); const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'jogger', 1, '3,0'); t.motivation = 1;
   place(s, 'jogger', 1, '9,0');
   const { state } = ram(s, r.id, ['1,0', '2,0', '3,0']);
   assert.equal(state.units[t.id], undefined); assert.equal(state.units[r.id].at, '3,0');

@@ -122,7 +122,7 @@ test('club plays the target it can knock out', () => {
     place(s, 'golfer', 0, '0,0');
     place(s, 'tennis', 1, '1,0');
     const weak = place(s, 'jogger', 1, '2,0');
-    s.units[weak.id].hp = 1;
+    s.units[weak.id].motivation = 1;
     const { action } = nextAction(s, 0);
     if (action.type === 'play' && action.targetId === weak.id) hits++;
   }
@@ -305,7 +305,7 @@ test('scout explores while a fighter heads for a known enemy', () => {
   for (const k of Object.keys(s.tiles)) if (+k.split(',')[0] <= 13) s.explored[0][k] = true;
   const t = place(s, 'tennis', 0, '6,2'), j = place(s, 'jogger', 0, '6,1');
   const e = place(s, 'jogger', 1, '1,4');
-  s.players[0].notes = { rng: 2, turn: 0, done: [], seen: { [e.id]: { type: 'jogger', owner: 1, at: '1,4', hp: 6, rank: 0 } } };
+  s.players[0].notes = { rng: 2, turn: 0, done: [], seen: { [e.id]: { type: 'jogger', owner: 1, at: '1,4', motivation: 6, rank: 0 } } };
   const dests = {};
   let x = s;
   for (let i = 0; i < 2; i++) { const r = step(x); if (r.action.type === 'move') dests[r.action.unitId] = r.action.path.at(-1); x = r.s; }

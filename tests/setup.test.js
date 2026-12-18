@@ -49,3 +49,9 @@ test('state survives JSON round trip and still plays', () => {
   assert.deepEqual(copy, s);
   assert.equal(apply(copy, { type: 'endTurn' }).state.current, 1);
 });
+
+test('new games are state version 2 and units carry motivation', () => {
+  const s = createGame(bigMap(), two, { seed: 1, startSlots: [0, 1] });
+  assert.equal(s.version, 2);   // older saves use other field names; main.js discards them
+  for (const u of Object.values(s.units)) assert.ok(u.motivation > 0);
+});

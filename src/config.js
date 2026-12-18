@@ -53,8 +53,8 @@ export const BUILDINGS = {
 };
 for (const [id, v] of Object.entries(BUILDINGS)) v.svg = `facilities/${id}.svg`;
 
-const u = (name, hp, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus) =>
-  ({ name, hp, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus });
+const u = (name, motivation, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus) =>
+  ({ name, motivation, atk, def, move, sight, build, range, blockedBy, rangeOnFlag, roadBonus });
 
 export const UNITS = {
   golfer: u('Golfer', 8, 4, 1, 3, 3, 3, 3, ['mountain'], null, 1),
@@ -100,7 +100,7 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 //              ball – after a hit: as many tiles as the shot, each closer to the target or onto its neighbours,
 //              line – along the ball's line as far as the shot; after a miss in a wider corridor (searching),
 //              back – 1 of the 3 tiles facing away from the target (followDown: not uphill).
-// unloadHeal – a passenger stepping off gets this many hp back.
+// unloadHeal – a passenger stepping off gets this many motivation back.
 UNITS.jogger.multiMove = true;
 UNITS.jogger.roadBuild = true;
 UNITS.jogger.scout = true;   // computer players explore with these first
@@ -129,11 +129,11 @@ BUILDINGS.tower.onlyOn = ['beach', 'shallow'];
 BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];
 
 // Canoes: only the 1er is built; two equal canoes merge into the next size.
-// Each step: move +1, hp and power x1.4 (from the 1er, rounded per level), defence unchanged.
+// Each step: move +1, motivation and power x1.4 (from the 1er, rounded per level), defence unchanged.
 UNITS.canoe1.boat = true; UNITS.canoe1.ram = true; UNITS.canoe1.scout = true;
 for (const [from, to, n, step] of [['canoe1', 'canoe2', 2, 1], ['canoe2', 'canoe4', 4, 2], ['canoe4', 'canoe8', 8, 3]]) {
   const a = UNITS[from], base = UNITS.canoe1;
-  UNITS[to] = { ...a, name: `${n}er-Kanu`, hp: Math.round(base.hp * 1.4 ** step), atk: Math.round(base.atk * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };
+  UNITS[to] = { ...a, name: `${n}er-Kanu`, motivation: Math.round(base.motivation * 1.4 ** step), atk: Math.round(base.atk * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };
   a.mergeInto = to;
 }
 for (const t of ['canoe1', 'canoe2', 'canoe4', 'canoe8']) UNITS[t].paddlers = Number(t.slice(5));
@@ -161,7 +161,7 @@ export const PLAYER_COLORS = [
 export const RULES = { unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16 };
 
 // Ranks: produced units start at rank 0; two of the same kind and rank side by side
-// can be promoted (button) into one of the next rank. hp and power x1.4 per rank
+// can be promoted (button) into one of the next rank. motivation and power x1.4 per rank
 // (computed from the base value, rounded); move, defence, range, sight unchanged.
 export const RANKS = [
   { short: 'Freizeit', name: 'Freizeitspieler', badge: '' },
@@ -172,7 +172,7 @@ export const RANKS = [
 export const RANK_FACTOR = 1.4;
 for (const t of ['tennis', 'soccer', 'golfer', 'karate', 'swimmer', 'hockey', 'rugby', 'climber', 'tabletennis', 'shotput']) UNITS[t].ranked = true;
 
-// Helpers have ranks too: hp x1.4 per rank (no power), plus their own bonus per rank.
+// Helpers have ranks too: motivation x1.4 per rank (no power), plus their own bonus per rank.
 // RANK_BONUS[type][rank] adds up from rank 0 to the unit's rank (numbers add, true switches on).
 for (const t of ['jogger', 'physio', 'lifeguard']) { UNITS[t].ranked = true; UNITS[t].helper = true; }
 export const RANK_BONUS = {

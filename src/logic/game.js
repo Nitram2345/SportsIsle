@@ -2,7 +2,7 @@
 import { UNITS, BUILDINGS, SKINS, TERRAIN, RULES, RANKS } from '../config.js';
 import { distance, neighbors } from './hex.js';
 import { random } from './rng.js';
-import { effective, updateMemory, bonus, maxHp } from './vision.js';
+import { effective, updateMemory, bonus, maxMotivation } from './vision.js';
 import { doMove, moveCost } from './movement.js';
 import { doPlay, doHeal } from './combat.js';
 import { doRam } from './ram.js';
@@ -19,7 +19,7 @@ export function spawnUnit(state, type, owner, at) {
     tone: Math.floor(random(state) * SKINS.tones.length),
     hair: Math.floor(random(state) * SKINS.hairPerVariant),
   };
-  const unit = { id, type, owner, at, rank: 0, hp: UNITS[type].hp, movesLeft: UNITS[type].move, hasMoved: false, hasPlayed: false, skin, buffs: [], building: null };
+  const unit = { id, type, owner, at, rank: 0, motivation: UNITS[type].motivation, movesLeft: UNITS[type].move, hasMoved: false, hasPlayed: false, skin, buffs: [], building: null };
   state.units[id] = unit;
   return unit;
 }
@@ -30,7 +30,7 @@ export function createGame(map, players, { seed, startSlots }) {
     if (!BUILDINGS[map.tiles[k]?.building]?.capturable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
   const { width, height } = map.meta;
   const state = {
-    version: 1, rng: seed | 0, mapId: map.meta.id, width, height,
+    version: 2, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
     players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null })),
     current: 0, round: 1, winner: null,
@@ -170,7 +170,7 @@ function tickProduction(state, at, f, events) {
   const spot = [at, ...neighbors(at, state.width, state.height)].find(k => !occupied.has(k) && isPassable(state, k, { type: f.producing }));
   if (!spot) return;  // wait, progress stays
   const u = spawnUnit(state, f.producing, f.owner, spot);
-  if (f.rank) { u.rank = f.rank; u.hp = maxHp(u); }   // produced Club unit: full hp, no training lock
+  if (f.rank) { u.rank = f.rank; u.motivation = maxMotivation(u); }   // produced Club unit: full motivation, no training lock
   events.push({ type: 'produced', unitId: u.id, at: spot });
   f.progress = 0;
   f.needed = productionTime(state, f.owner, f.producing, f.rank ?? 0) ?? 0;

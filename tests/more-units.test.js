@@ -56,7 +56,7 @@ test('table tennis may hit the same target twice; other units still play once', 
   let s = setup(['GGGGGG']); const p = place(s, 'tabletennis', 0, '1,0'); const a = place(s, 'tennis', 1, '2,0');
   s = act(s, { type: 'play', unitId: p.id, targetId: a.id });
   s = act(s, { type: 'play', unitId: p.id, targetId: a.id });
-  assert.equal(s.units[a.id].hp, UNITS.tennis.hp - 2 * Math.max(1, UNITS.tabletennis.atk - UNITS.tennis.def));
+  assert.equal(s.units[a.id].motivation, UNITS.tennis.motivation - 2 * Math.max(1, UNITS.tabletennis.atk - UNITS.tennis.def));
   let s2 = setup(['GGGGGG']); const g = place(s2, 'golfer', 0, '0,0'); const t = place(s2, 'tennis', 1, '2,0');
   s2 = act(s2, { type: 'play', unitId: g.id, targetId: t.id });
   assert.equal(s2.units[g.id].hasPlayed, true);
@@ -64,18 +64,18 @@ test('table tennis may hit the same target twice; other units still play once', 
 
 // ---------- physio: heal one adjacent own unit ----------
 test('physio heals an adjacent own unit by 3, capped at max, and ends its action', () => {
-  let s = setup(['GGGGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.hp = 4;
+  let s = setup(['GGGGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.motivation = 4;
   const full = place(s, 'golfer', 0, '0,0'); place(s, 'jogger', 1, '7,0');
-  assert.deepEqual(healTargets(s, ph.id), [t.id]);            // full-HP golfer is no target
+  assert.deepEqual(healTargets(s, ph.id), [t.id]);            // fully motivated golfer is no target
   const r = apply(s, { type: 'heal', unitId: ph.id, targetId: t.id }); s = r.state;
-  assert.equal(s.units[t.id].hp, 7);
+  assert.equal(s.units[t.id].motivation, 7);
   assert.ok(r.events.some(e => e.type === 'healed' && e.amount === 3));
   assert.equal(s.units[ph.id].hasPlayed, true); assert.equal(s.units[ph.id].movesLeft, 0);
   assert.throws(() => act(s, { type: 'heal', unitId: ph.id, targetId: t.id }), /Behandeln/);
-  s.units[t.id].hp = 9;
+  s.units[t.id].motivation = 9;
   s = end(end(s));
   s = act(s, { type: 'heal', unitId: ph.id, targetId: t.id });
-  assert.equal(s.units[t.id].hp, UNITS.tennis.hp);
+  assert.equal(s.units[t.id].motivation, UNITS.tennis.motivation);
   assert.ok(full);
 });
 test('physio cures a dazed soccer player', () => {
@@ -87,12 +87,12 @@ test('physio cures a dazed soccer player', () => {
 });
 test('physio cannot heal enemies, non-adjacent units, or after moving', () => {
   const s = setup(['GGGGGGGG', 'GGGGGGGG']); const ph = place(s, 'physio', 0, '1,0');
-  const e = place(s, 'tennis', 1, '2,0'); e.hp = 3;
-  const far = place(s, 'tennis', 0, '5,0'); far.hp = 3;
+  const e = place(s, 'tennis', 1, '2,0'); e.motivation = 3;
+  const far = place(s, 'tennis', 0, '5,0'); far.motivation = 3;
   assert.deepEqual(healTargets(s, ph.id), []);
   assert.throws(() => act(s, { type: 'heal', unitId: ph.id, targetId: e.id }));
   assert.throws(() => act(s, { type: 'heal', unitId: ph.id, targetId: far.id }));
-  const t = place(s, 'golfer', 0, '0,0'); t.hp = 2;
+  const t = place(s, 'golfer', 0, '0,0'); t.motivation = 2;
   assert.deepEqual(healTargets(s, ph.id), [t.id]);
   const moved = act(s, { type: 'move', unitId: ph.id, path: ['0,1'] });   // 0,0 still adjacent
   assert.deepEqual(healTargets(moved, ph.id), []);

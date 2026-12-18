@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS } from '../src/config.js';
 import { apply, productionTime, canProduceRank, productionOptions } from '../src/logic/game.js';
-import { maxHp } from '../src/logic/vision.js';
+import { maxMotivation } from '../src/logic/vision.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = (rows, opts) => { const s = gameFrom(rows, opts); exploreAll(s, 0); exploreAll(s, 1); return s; };
@@ -31,7 +31,7 @@ test('Club production takes twice as long and the unit is ready at once (no trai
   assert.ok(!Object.values(s.units).some(u => u.owner === 0 && u.type === 'tennis'));
   s = end(end(s));
   const u = Object.values(s.units).find(x => x.owner === 0 && x.type === 'tennis');
-  assert.equal(u.rank, 1); assert.equal(u.hp, maxHp(u)); assert.equal(u.hp, 14);
+  assert.equal(u.rank, 1); assert.equal(u.motivation, maxMotivation(u)); assert.equal(u.motivation, 14);
   assert.equal(u.movesLeft, UNITS.tennis.move); assert.ok(!u.locked && !u.mergeLock);
 });
 test('slowdown from many units still adds on top of the doubled time', () => {
@@ -89,7 +89,7 @@ test('canoes: first manual merge to 2er unlocks 2er in the boathouse (2x time), 
   assert.equal(s.facilities['0,0'].needed, 4);
   for (let i = 0; i < 4; i++) s = end(end(s));
   const c = Object.values(s.units).find(u => u.owner === 0 && u.type === 'canoe2' && u.id !== b.id);
-  assert.ok(c); assert.equal(c.hp, UNITS.canoe2.hp); assert.ok(!c.locked);
+  assert.ok(c); assert.equal(c.motivation, UNITS.canoe2.motivation); assert.ok(!c.locked);
   s.unlocked[0].canoe8 = true;
   assert.equal(productionTime(s, 0, 'canoe8'), 8 * UNITS.canoe1.build);
   assert.throws(() => act(s, { type: 'produce', at: '0,0', unitType: 'canoe4' }), /freigeschaltet/);

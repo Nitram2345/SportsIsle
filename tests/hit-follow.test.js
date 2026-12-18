@@ -32,7 +32,7 @@ test('miss: no damage, play used up; tennis gets a second serve first', () => {
   const r = playWith(s, t.id, e.id, false);
   assert.ok(r.events.some(x => x.type === 'secondServe'));
   assert.ok(r.events.some(x => x.type === 'miss'));
-  assert.equal(r.state.units[e.id].hp, UNITS.karate.hp);
+  assert.equal(r.state.units[e.id].motivation, UNITS.karate.motivation);
   assert.equal(r.state.units[t.id].hasPlayed, true);
   assert.deepEqual(options(r.state), []);                 // no follow after a miss
 });
@@ -92,14 +92,14 @@ test('climber steps back away from the target, not uphill; shot putter steps bac
   assert.deepEqual(options(playWith(s2, p.id, e2.id, true).state), ['1,1', '1,2', '1,3']);
 });
 
-test('lifeguard: passenger gets 1 hp back when stepping off', () => {
+test('lifeguard: passenger gets 1 motivation back when stepping off', () => {
   const s = setup(['GWWG', 'GWWG']);
   const l = place(s, 'lifeguard', 0, '1,0'), t = place(s, 'tennis', 0, '0,0'); place(s, 'golfer', 1, '3,1');
-  t.hp = 5;
+  t.motivation = 5;
   let st = apply(s, { type: 'board', unitId: t.id, carrierId: l.id }).state;
   st = apply(apply(st, { type: 'endTurn' }).state, { type: 'endTurn' }).state;
   const r = apply(st, { type: 'unload', unitId: l.id, to: '0,0' });
-  assert.equal(r.state.units[t.id].hp, 6);
+  assert.equal(r.state.units[t.id].motivation, 6);
   assert.ok(r.events.some(e => e.type === 'healed' && e.amount === 1));
 });
 

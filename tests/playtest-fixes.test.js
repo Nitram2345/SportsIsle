@@ -13,7 +13,7 @@ test('jogger kicks: range 1, very weak, only before moving', () => {
   assert.equal(UNITS.jogger.range, 1); assert.equal(UNITS.jogger.atk, 1);
   assert.deepEqual(playTargets(s, j.id), [t.id]); assert.ok(far);
   const hit = apply(s, { type: 'play', unitId: j.id, targetId: t.id }).state;
-  assert.equal(hit.units[t.id].hp, UNITS.golfer.hp - 1);
+  assert.equal(hit.units[t.id].motivation, UNITS.golfer.motivation - 1);
   const moved = apply(s, { type: 'move', unitId: j.id, path: ['0,0'] }).state;
   assert.deepEqual(playTargets(moved, j.id), []);   // multi-move jogger still loses its kick once it moved
 });
