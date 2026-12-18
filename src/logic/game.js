@@ -2,10 +2,10 @@
 import { UNITS, BUILDINGS, SKINS, TERRAIN, RULES, RANKS } from '../config.js';
 import { distance, neighbors } from './hex.js';
 import { random } from './rng.js';
-import { effective, updateMemory, bonus, maxHp } from './vision.js';
+import { effective, updateMemory, bonus, maxMotivation } from './vision.js';
 import { doMove, moveCost } from './movement.js';
-import { doAttack, doHeal } from './combat.js';
-import { doRam } from './ram.js';
+import { doPlay, doHeal } from './play.js';
+import { doTackle } from './tackle.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
@@ -19,7 +19,7 @@ export function spawnUnit(state, type, owner, at) {
     tone: Math.floor(random(state) * SKINS.tones.length),
     hair: Math.floor(random(state) * SKINS.hairPerVariant),
   };
-  const unit = { id, type, owner, at, rank: 0, hp: UNITS[type].hp, movesLeft: UNITS[type].move, hasMoved: false, hasAttacked: false, skin, buffs: [], building: null };
+  const unit = { id, type, owner, at, rank: 0, motivation: UNITS[type].motivation, movesLeft: UNITS[type].move, hasMoved: false, hasPlayed: false, skin, buffs: [], building: null };
   state.units[id] = unit;
   return unit;
 }
@@ -27,10 +27,10 @@ export function spawnUnit(state, type, owner, at) {
 export function createGame(map, players, { seed, startSlots }) {
   // only what would corrupt the state; full playability check is validateMap (UI)
   for (const slot of startSlots) for (const k of map.starts[slot].facilities)
-    if (!BUILDINGS[map.tiles[k]?.building]?.capturable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
+    if (!BUILDINGS[map.tiles[k]?.building]?.takeable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
   const { width, height } = map.meta;
   const state = {
-    version: 1, rng: seed | 0, mapId: map.meta.id, width, height,
+    version: 2, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
     players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null })),
     current: 0, round: 1, winner: null,
@@ -38,7 +38,7 @@ export function createGame(map, players, { seed, startSlots }) {
     explored: players.map(() => ({})), lastSeen: players.map(() => ({})),
   };
   for (const [k, t] of Object.entries(state.tiles))
-    if (BUILDINGS[t.building]?.capturable) state.facilities[k] = { type: t.building, owner: null, producing: null, progress: 0, needed: 0 };
+    if (BUILDINGS[t.building]?.takeable) state.facilities[k] = { type: t.building, owner: null, producing: null, progress: 0, needed: 0 };
   startSlots.forEach((slot, pid) => {
     const s = map.starts[slot];
     for (const k of s.facilities) state.facilities[k].owner = pid;
@@ -81,10 +81,10 @@ export function startTurn(state, pid, events) {
   for (const [at, f] of Object.entries(state.facilities)) if (f.owner === pid) tickProduction(state, at, f, events);
   for (const u of Object.values(state.units)) if (u.owner === pid) {
     const move = effective(u, 'move');
-    // dazed (hit since last turn) -> this turn: half move, no attack
+    // dazed (hit since last turn) -> this turn: half move, no play
     u.dazedNow = !!u.dazed; u.dazed = false;
     u.movesLeft = u.dazedNow ? Math.floor(move / 2) : move;
-    u.hasMoved = false; u.hasAttacked = false; u.retreatTo = null; u.attacksUsed = 0; u.treated = [];
+    u.hasMoved = false; u.hasPlayed = false; u.retreatTo = null; u.playsUsed = 0; u.treated = [];
     for (const c of cargoOf(u)) { c.justBoarded = false; c.dazed = false; }
     // freshly merged canoe: the whole next own turn it cannot act
     if (u.locked) { u.locked = 0; lockForRoad(u); u.mergeLock = true; } else u.mergeLock = false;
@@ -108,12 +108,12 @@ export function roadTurns(unit, tile) {
   return Math.max(1, t.roadTurns + (t.height > 0 ? bonus(unit, 'roadHills') : 0) + bonus(unit, 'roadAll'));
 }
 
-const lockForRoad = u => { u.movesLeft = 0; u.hasMoved = true; u.hasAttacked = true; };
+const lockForRoad = u => { u.movesLeft = 0; u.hasMoved = true; u.hasPlayed = true; };
 
 function doBuildRoad(state, unit) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (!UNITS[unit.type].roadBuild) throw new Error('Nur der Jogger kann Wege anlegen.');
-  if (unit.hasMoved || unit.hasAttacked || unit.attacksUsed || unit.building) throw new Error('Einen Weg anlegen geht nur zu Beginn des Zuges.');
+  if (unit.hasMoved || unit.hasPlayed || unit.playsUsed || unit.building) throw new Error('Einen Weg anlegen geht nur zu Beginn des Zuges.');
   const tile = state.tiles[unit.at], turns = roadTurns(unit, tile);
   if (!turns) throw new Error('Hier kann kein Weg angelegt werden.');
   if (tile.road || tile.building) throw new Error('Hier gibt es schon einen Weg.');
@@ -170,17 +170,17 @@ function tickProduction(state, at, f, events) {
   const spot = [at, ...neighbors(at, state.width, state.height)].find(k => !occupied.has(k) && isPassable(state, k, { type: f.producing }));
   if (!spot) return;  // wait, progress stays
   const u = spawnUnit(state, f.producing, f.owner, spot);
-  if (f.rank) { u.rank = f.rank; u.hp = maxHp(u); }   // produced Club unit: full hp, no training lock
+  if (f.rank) { u.rank = f.rank; u.motivation = maxMotivation(u); }   // produced Club unit: full motivation, no training lock
   events.push({ type: 'produced', unitId: u.id, at: spot });
   f.progress = 0;
   f.needed = productionTime(state, f.owner, f.producing, f.rank ?? 0) ?? 0;
 }
 
-function capture(state, at, pid, events) {
+function takeOver(state, at, pid, events) {
   const f = state.facilities[at];
   if (!f || f.owner === pid) return;
   Object.assign(f, { owner: pid, producing: null, progress: 0, needed: 0, rank: 0, paused: false });
-  events.push({ type: 'captured', at, player: pid });
+  events.push({ type: 'takenOver', at, player: pid });
   updateMemory(state, pid);
 }
 
@@ -205,7 +205,7 @@ function doPause(state, at) {
 function endTurn(state, events) {
   const pid = state.current;
   for (const u of Object.values(state.units)) if (u.owner === pid) {
-    capture(state, u.at, pid, events);
+    takeOver(state, u.at, pid, events);
     u.dazedNow = false;  // the dazed turn is over; a hit taken this turn stays pending in u.dazed
     for (const b of u.buffs) if (b.fresh) b.fresh = false; else b.turns--;
     u.buffs = u.buffs.filter(b => b.turns > 0);
@@ -232,7 +232,7 @@ export function apply(state, action) {
     case 'move': {
       const u = getUnit(s, action.unitId);
       doMove(s, u, action.path, events);
-      capture(s, u.at, u.owner, events);
+      takeOver(s, u.at, u.owner, events);
       break;
     }
     case 'produce': doProduce(s, action.at, action.unitType, action.rank ?? 0); break;
@@ -248,10 +248,10 @@ export function apply(state, action) {
     case 'follow': {
       const u = getUnit(s, action.unitId);
       doFollow(s, u, action.to, follow, events);
-      capture(s, u.at, u.owner, events);
+      takeOver(s, u.at, u.owner, events);
       break;
     }
-    case 'attack': doAttack(s, getUnit(s, action.unitId), action.targetId, events); break;
+    case 'play': doPlay(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'heal': doHeal(s, getUnit(s, action.unitId), action.targetId, events); break;
     case 'buildRoad': doBuildRoad(s, getUnit(s, action.unitId)); break;
     case 'cancelRoad': doCancelRoad(s, getUnit(s, action.unitId)); break;
@@ -261,13 +261,13 @@ export function apply(state, action) {
     case 'unload': {
       const c = getUnit(s, action.unitId);
       doUnload(s, c, action.to, events);
-      capture(s, action.to, c.owner, events);
+      takeOver(s, action.to, c.owner, events);
       break;
     }
-    case 'ram': {
+    case 'tackle': {
       const u = getUnit(s, action.unitId);
-      doRam(s, u, action.path, events);
-      if (s.units[u.id]) capture(s, u.at, u.owner, events);
+      doTackle(s, u, action.path, events);
+      if (s.units[u.id]) takeOver(s, u.at, u.owner, events);
       break;
     }
     default: throw new Error(`Unbekannte Aktion: ${action?.type}`);
@@ -287,9 +287,9 @@ export function checkElimination(state, events) {
   if (alive.length === 1 && state.winner === null) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
 }
 
-// Own units of the current player that have neither moved nor attacked yet ("next unit").
+// Own units of the current player that have neither moved nor played yet ("next unit").
 export const idleUnits = state => Object.values(state.units)
-  .filter(u => u.owner === state.current && !u.hasMoved && !u.hasAttacked && !u.attacksUsed)
+  .filter(u => u.owner === state.current && !u.hasMoved && !u.hasPlayed && !u.playsUsed)
   .map(u => u.id);
 
 // Own facilities of the current player that could produce something but are idle.

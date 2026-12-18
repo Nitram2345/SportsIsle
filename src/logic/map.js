@@ -98,7 +98,7 @@ export function validateMap(m) {
     for (const u of s.units) if (!UNITS[u]) errs.push(`Startpunkt ${i + 1}: unbekannte Einheit "${u}".`);
     for (const k of s.facilities) {
       const b = BUILDINGS[m.tiles[k]?.building];
-      if (!b?.capturable) errs.push(`Startpunkt ${i + 1}: Feld ${k} ist keine Sportstätte.`);
+      if (!b?.takeable) errs.push(`Startpunkt ${i + 1}: Feld ${k} ist keine Sportstätte.`);
     }
   });
   for (const [k, t] of Object.entries(m.tiles))

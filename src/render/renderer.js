@@ -1,6 +1,6 @@
 // Canvas renderer. Reads state + viewer's sight; never changes state.
 import { parseKey, hexToPixel } from '../logic/hex.js';
-import { visibleTiles, visibleUnits, maxHp } from '../logic/vision.js';
+import { visibleTiles, visibleUnits, maxMotivation } from '../logic/vision.js';
 import { BUILDINGS, UNITS, SPECIALS, PLAYER_COLORS, RANKS } from '../config.js';
 import { paintTerrain, hexPath, addHex } from './terrain.js';
 import { getUnitSprite, getFacilitySprite, onSpriteReady } from './sprites.js';
@@ -61,12 +61,12 @@ export function createRenderer(canvas) {
     ctx.setTransform(z, 0, 0, z, -cam.x * z, -cam.y * z);
     ctx.drawImage(terrain, 0, 0);
 
-    // buildings (inner ring in owner colour for capturable ones)
+    // buildings (inner ring in owner colour for takeable ones)
     const facMarks = [];
     for (const [k, t] of Object.entries(tiles)) {
       if (!t.building || (fog && !explored[k])) continue;
       const { x, y } = px(k), b = BUILDINGS[t.building];
-      if (b.capturable) {
+      if (b.takeable) {
         let owner = null;
         if (fog) owner = state.lastSeen[viewer][k] ?? null;
         else if (state) owner = state.facilities[k]?.owner ?? null;
@@ -117,7 +117,7 @@ export function createRenderer(canvas) {
       for (const { u, p } of units) {
         const color = state.players[u.owner].color, feet = p.y + HEX_SIZE * 0.55, k = HEX_SIZE / 19 * 1.08;
         if (targets.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-          const pct = view.chances?.[u.id];   // hit chance before attacking
+          const pct = view.chances?.[u.id];   // hit chance before playing
           if (pct !== undefined) { ctx.font = `bold ${Math.round(HEX_SIZE * 0.36)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); ctx.fillStyle = '#fff'; ctx.fillText(pct + '%', p.x, p.y + HEX_SIZE * 0.72); }
         }
         if (heals.has(u.id)) { hexPath(ctx, p.x, p.y, HEX_SIZE, 1.04); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#34c759'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -132,15 +132,15 @@ export function createRenderer(canvas) {
           ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(11 * k)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(UNITS[u.type].name[0], p.x, feet - 18 * k); }
         const fl = fx?.flash[u.id];
         if (fl) { ctx.save(); ctx.globalAlpha = fl.alpha; ctx.fillStyle = fl.color; ctx.beginPath(); ctx.ellipse(p.x, feet - 22 * k, 13 * k, 24 * k, 0, 0, 6.2832); ctx.fill(); ctx.restore(); }
-        const hp = u.hp / maxHp(u), bw = 22 * k / 1.08;
+        const motivation = u.motivation / maxMotivation(u), bw = 22 * k / 1.08;
         ctx.fillStyle = '#222'; ctx.fillRect(p.x - bw / 2, feet + 3, bw, 4);
-        ctx.fillStyle = hp > 0.6 ? '#4cd964' : hp > 0.3 ? '#ffcc00' : '#ff3b30'; ctx.fillRect(p.x - bw / 2, feet + 3, bw * hp, 4);
+        ctx.fillStyle = motivation > 0.6 ? '#4cd964' : motivation > 0.3 ? '#ffcc00' : '#ff3b30'; ctx.fillRect(p.x - bw / 2, feet + 3, bw * motivation, 4);
         const icons = u.buffs.map(b => SPECIALS[b.special].icon).join('') + (u.dazed || u.dazedNow ? '🤕' : '') + (u.building ? '🛤️' : '') + '🛟'.repeat(cargoOf(u).length);
         if (icons) { ctx.font = `${Math.round(HEX_SIZE * 0.4)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icons, p.x + HEX_SIZE * 0.55, feet - HEX_SIZE * 1.1); }
         // rank badge: gold stars / trophy at the top left of the figure
         const badge = UNITS[u.type].ranked ? RANKS[u.rank ?? 0].badge : '';
         if (badge) { ctx.font = `bold ${Math.round(HEX_SIZE * 0.42)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(badge, p.x - HEX_SIZE * 0.62, feet - HEX_SIZE * 1.62); ctx.fillStyle = '#ffd700'; ctx.fillText(badge, p.x - HEX_SIZE * 0.62, feet - HEX_SIZE * 1.62); }
-        if (u.owner === state.current && fog && !u.hasMoved && !u.hasAttacked) { ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(p.x - HEX_SIZE * 0.5, feet - HEX_SIZE * 1.1, 3.5, 0, 6.2832); ctx.fill(); }
+        if (u.owner === state.current && fog && !u.hasMoved && !u.hasPlayed) { ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(p.x - HEX_SIZE * 0.5, feet - HEX_SIZE * 1.1, 3.5, 0, 6.2832); ctx.fill(); }
       }
     }
 

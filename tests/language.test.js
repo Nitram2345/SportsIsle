@@ -38,3 +38,19 @@ test('storage uses si keys', () => {
   assert.ok(t.includes("'si.save'") && t.includes("'si.maps'"));
   assert.ok(!t.includes('sbi.'));
 });
+
+// --- code speaks sports too (step 2: docs/superpowers/specs/2026-12-18-friendly-code-design.md) ---
+const CODE_WORDS = new Set(('attack attacks attacked attacker attackers attacking hp atk def damage wound ram rams zoc zone '
+  + 'enemy enemies kill killed drowned capture captured capturable combat').split(' '));
+const ALLOWED = new Set(['setPointerCapture', 'releasePointerCapture']);
+const parts = token => token.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[\s_]+/).map(p => p.toLowerCase());
+
+test('code speaks sports', () => {
+  const found = new Set();
+  const files = [...jsFiles('src'), ...jsFiles('tests')].filter(f => !f.endsWith('language.test.js'));
+  for (const f of files) for (const token of readFileSync(f, 'utf8').match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? []) {
+    if (ALLOWED.has(token)) continue;
+    for (const p of parts(token)) if (CODE_WORDS.has(p)) found.add(`${f}: ${token}`);
+  }
+  assert.deepEqual([...found], []);
+});

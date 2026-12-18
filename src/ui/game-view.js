@@ -1,11 +1,11 @@
 // Hot-seat game screen: hand-over, map interaction, HUD, production, victory.
 import { apply, idleUnits, idleFacilities, roadTurns, productionOptions } from '../logic/game.js';
 import { reachable } from '../logic/movement.js';
-import { attackTargets, healTargets, hitChance } from '../logic/combat.js';
-import { ramTargets } from '../logic/ram.js';
+import { playTargets, healTargets, hitChance } from '../logic/play.js';
+import { tackleTargets } from '../logic/tackle.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
-import { visibleUnits, visibleTiles, knownOwner, effective, maxHp, bonus } from '../logic/vision.js';
+import { visibleUnits, visibleTiles, knownOwner, effective, maxMotivation, bonus } from '../logic/vision.js';
 import { nextAction } from '../logic/ai.js';
 import { parseKey, hexToPixel, pixelToHex } from '../logic/hex.js';
 import { UNITS, BUILDINGS, SPECIALS, TERRAIN, RANKS } from '../config.js';
@@ -22,7 +22,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 const $ = id => document.getElementById(id);
 
 export function startGameView(initial, { renderer, canvas, show, onExit }) {
-  let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', rams = {}, busy = false, merging = false, skippedQueue = [];
+  let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', tackles = {}, busy = false, merging = false, skippedQueue = [];
   // computer turns: shown from the view of the human who holds the device (null = spectate, no fog)
   // UNKNOWN: started/resumed in a computer's turn with several humans – nobody's map may show
   const UNKNOWN = -1;
@@ -72,12 +72,12 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
     const name = p => state.players[p].name, out = [];
     for (const e of events) {
       if (e.type === 'discovered') out.push('Gegner entdeckt!');
-      if (e.type === 'captured') out.push(`${BUILDINGS[state.tiles[e.at].building].name} übernommen`);
-      if (e.type === 'damage') out.push(`Schreck! −${e.amount} 🔋`);
+      if (e.type === 'takenOver') out.push(`${BUILDINGS[state.tiles[e.at].building].name} übernommen`);
+      if (e.type === 'fright') out.push(`Schreck! −${e.amount} 🔋`);
       if (e.type === 'secondServe') out.push('🎾 Fehler – 2. Aufschlag');
       if (e.type === 'miss') out.push('Daneben!');
       if (e.type === 'counter') out.push('🥋 Konter!');
-      if (e.type === 'ram') out.push('🏉 Tackling!');
+      if (e.type === 'tackle') out.push('🏉 Tackling!');
       if (e.type === 'healed') out.push(`➕ Behandelt: +${e.amount} 🔋`);
       if (e.type === 'whistle') out.push('📣 Pfiff! Gegner angeschlagen');
       if (e.type === 'boarded') out.push('🛟 Eingestiegen');
@@ -85,13 +85,13 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (e.type === 'unlocked') out.push(`🔓 ${UNITS[e.unitType].name}${e.rank ? ' · ' + RANKS[e.rank].short : ''} jetzt direkt herstellbar`);
       if (e.type === 'promoted') out.push(`⬆️ Aufgestiegen: ${RANKS[e.rank].name}` + (e.gift && e.rank === 2 ? ` – gibt jetzt ${SPECIALS[e.gift].icon} ${SPECIALS[e.gift].name} mit` : ''));
       if (e.type === 'unloaded') out.push('🛟 Ausgestiegen');
-      if (e.type === 'drowned') out.push('Eine Einheit geht baden und gibt auf');
+      if (e.type === 'soaked') out.push('Eine Einheit geht baden und gibt auf');
       if (e.type === 'rescued') out.push('Eine Einheit konnte sich retten');
       if (e.type === 'roadBuilt' && state.units[e.unitId]?.owner === state.current) out.push('🛤️ Weg fertig');
       if (e.type === 'pushed') out.push('Gegner zurückgedrängt');
       if (e.type === 'blocked') out.push('Gegner konnte nicht ausweichen');
-      if (e.type === 'zone') out.push('Manndeckung – Halt!');
-      if (e.type === 'killed') out.push('🏠 Eine Einheit gibt den Sport auf');
+      if (e.type === 'marking') out.push('Manndeckung – Halt!');
+      if (e.type === 'retired') out.push('🏠 Eine Einheit gibt den Sport auf');
       if (e.type === 'eliminated') out.push(`${name(e.player)} ist ausgeschieden`);
       if (e.type === 'buff') out.push(`${SPECIALS[e.special].icon} ${SPECIALS[e.special].name}!`);
       if (e.type === 'produced' && state.units[e.unitId]?.owner === state.current) out.push(`${UNITS[state.units[e.unitId].type].name} ist bereit`);
@@ -126,17 +126,17 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
 
   // ---------- selection ----------
   function select(kind, id) {
-    sel = kind ? { kind, id } : null; pending = null; rams = {}; merging = false;
+    sel = kind ? { kind, id } : null; pending = null; tackles = {}; merging = false;
     view.reach = []; view.targets = []; view.heals = []; view.boards = []; view.unloads = []; view.follows = []; view.chances = {}; view.selected = null; view.path = null; view.pathColor = null;
     if (kind === 'unit') {
       const u = state.units[id];
       view.selected = u.at;
       if (u.owner === state.current) {
-        if (!u.hasAttacked && !u.attacksUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
-        if (!u.hasMoved && !u.hasAttacked) view.targets = attackTargets(state, id);
+        if (!u.hasPlayed && !u.playsUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
+        if (!u.hasMoved && !u.hasPlayed) view.targets = playTargets(state, id);
         if (UNITS[u.type].hit) view.chances = Object.fromEntries(view.targets.map(t => [t, Math.round(hitChance(u, state.units[t]) * 100)]));
-        rams = ramTargets(state, id);
-        view.targets = [...view.targets, ...Object.keys(rams)];
+        tackles = tackleTargets(state, id);
+        view.targets = [...view.targets, ...Object.keys(tackles)];
         view.heals = healTargets(state, id);
         view.boards = boardTargets(state, id);       // carriers to climb aboard (green)
         view.unloads = unloadTargets(state, id);     // tiles where the cargo can step off (green)
@@ -161,22 +161,22 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       const rank = cfg.ranked ? RANKS[u.rank ?? 0] : null;
       title.textContent = cfg.name + (rank ? ` · ${rank.badge ? rank.badge + ' ' : ''}${rank.short}` : '') + (mine ? '' : ` (${state.players[u.owner].name})`);
       if (rank) title.title = rank.name;
-      line.textContent = `🔋 ${u.hp}/${maxHp(u)} · 💪 ${effective(u, 'atk')} · 😌 ${effective(u, 'def')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
+      line.textContent = `🔋 ${u.motivation}/${maxMotivation(u)} · 💪 ${effective(u, 'power')} · 😌 ${effective(u, 'calm')} · 👟 ${mine ? u.movesLeft + '/' : ''}${effective(u, 'move')}${range ? ` · 🎯 ${range}` : ''} ${buffs}`;
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
-      if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
+      if (cfg.marking) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';
-      if (cfg.ram) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
+      if (cfg.tackle) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
       if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schreck` : '');
       if (mine && state.follow?.unitId === u.id) line.textContent += ' · gelbes Feld antippen zum Nachlaufen (freiwillig)';
       if (cfg.splash) line.textContent += ' · 💥 Kugel trifft auch den Gegner dahinter (halbe Kraft)';
       if (cfg.climb) line.textContent += ' · 🧗 klettert; auf dem Berg +2 Sicht; bergab +1 Stärke/Reichweite';
       if (cfg.swim) line.textContent += ' · 🏊 schwimmt; an Land langsam';
-      if (cfg.attacks > 1) line.textContent += ` · 🏓 ${cfg.attacks}× anspielen pro Zug` + (mine && u.attacksUsed && !u.hasAttacked ? ` (noch ${cfg.attacks - u.attacksUsed})` : '');
+      if (cfg.plays > 1) line.textContent += ` · 🏓 ${cfg.plays}× anspielen pro Zug` + (mine && u.playsUsed && !u.hasPlayed ? ` (noch ${cfg.plays - u.playsUsed})` : '');
       if (cfg.heal) {
         const per = 1 + bonus(u, 'treats'), done = (u.treated ?? []).length;
         line.textContent += ` · ➕ behandelt Nachbarn (+${cfg.heal + bonus(u, 'heal')} 🔋` + (per > 1 ? `, ${per} pro Zug` : '') + ')';
         if (u.gift && bonus(u, 'gift')) line.textContent += ` · gibt ${SPECIALS[u.gift].icon} ${SPECIALS[u.gift].name} mit`;
-        if (mine && done && done < per && !u.hasAttacked) line.textContent += ` · noch ${per - done} Behandlung`;
+        if (mine && done && done < per && !u.hasPlayed) line.textContent += ` · noch ${per - done} Behandlung`;
       }
       if (cfg.whistle) line.textContent += ' · 📣 Trillerpfeife: kein Schreck, Ziel angeschlagen' + (bonus(u, 'hurtAdjacent') ? ' (direkt daneben: 1 Schreck)' : '');
       if (cfg.carry) {
@@ -187,7 +187,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (mine && boardTargets(state, u.id).length) line.textContent += ' · grünen Rettungsschwimmer antippen zum Einsteigen';
       if (u.dazedNow || u.dazed) line.textContent += u.dazedNow ? ' · 🤕 angeschlagen: kein Anspielen, halbe Bewegung' : ' · 🤕 nächste Runde angeschlagen';
       if (u.retreatTo && mine) line.textContent += ' · nur zurück möglich';
-      if (mine && pending) { const b = document.createElement('b'); b.textContent = rams && Object.values(rams).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Tackling' : 'Nochmal tippen zum Bewegen'; div.append(b); }
+      if (mine && pending) { const b = document.createElement('b'); b.textContent = tackles && Object.values(tackles).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Tackling' : 'Nochmal tippen zum Bewegen'; div.append(b); }
       // merge (canoes) / promote (ranked units): button arms the mode, then tap a green partner
       if ((cfg.mergeInto || cfg.ranked) && mine) {
         const kind = cfg.mergeInto ? 'merge' : 'promote';
@@ -214,7 +214,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
           btn.textContent = 'Bau abbrechen';
           btn.onclick = () => { if (act({ type: 'cancelRoad', unitId: u.id })) select('unit', u.id); };
           div.append(btn);
-        } else if (turns && !tile.road && !tile.building && !u.hasMoved && !u.hasAttacked && !u.attacksUsed) {
+        } else if (turns && !tile.road && !tile.building && !u.hasMoved && !u.hasPlayed && !u.playsUsed) {
           btn.textContent = `🛤️ Weg anlegen (${turns} ${turns === 1 ? "Runde" : "Runden"})`;
           btn.onclick = () => { if (act({ type: 'buildRoad', unitId: u.id })) select('unit', u.id); };
           div.append(btn);
@@ -284,20 +284,20 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (ev) select('unit', me.id);
       return;
     }
-    if (mine && seenUnit && rams[seenUnit.id]) {
-      // ram: first tap shows the run-up, second tap charges
+    if (mine && seenUnit && tackles[seenUnit.id]) {
+      // tackle: first tap shows the run-up, second tap charges
       if (pending !== k) {
-        pending = k; view.path = rams[seenUnit.id]; view.pathColor = '#ff3b30';
+        pending = k; view.path = tackles[seenUnit.id]; view.pathColor = '#ff3b30';
         info(); redraw(); toast('Nochmal tippen zum Tackling');
         return;
       }
       $('toast').classList.remove('show');
-      const ev = act({ type: 'ram', unitId: me.id, path: rams[seenUnit.id] });
+      const ev = act({ type: 'tackle', unitId: me.id, path: tackles[seenUnit.id] });
       if (ev && state.winner === null) select(state.units[me.id] ? 'unit' : null, me.id);
       return;
     }
     if (mine && seenUnit && view.targets.includes(seenUnit.id)) {
-      const ev = act({ type: 'attack', unitId: me.id, targetId: seenUnit.id });
+      const ev = act({ type: 'play', unitId: me.id, targetId: seenUnit.id });
       if (ev) select(state.units[me.id] ? 'unit' : null, me.id);
       return;
     }

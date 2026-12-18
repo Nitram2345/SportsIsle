@@ -1,4 +1,4 @@
-// Follow-up after an attack: optional free step(s), shape set by UNITS.follow (see config).
+// Follow-up after a play: optional free step(s), shape set by UNITS.follow (see config).
 // Directions use the real angle between tile centres, not the grid axes.
 import { UNITS, TERRAIN } from '../config.js';
 import { neighbors, parseKey, hexToPixel, distance } from './hex.js';
@@ -13,14 +13,14 @@ const height = (state, k) => TERRAIN[state.tiles[k].terrain].height;
 // Destination -> path over tiles the unit may use; stepOk(from, to) shapes the follow.
 function paths(state, unit, steps, stepOk) {
   if (wades(state, unit, unit.at)) steps = 1;   // out of shallow water: one tile only (as doMove)
-  const { own, enemy, zone } = occupancy(state, unit), out = {};
+  const { own, rival, marked } = occupancy(state, unit), out = {};
   let front = [[unit.at, []]];
   for (let i = 0; i < steps; i++) {
     const next = [];
     for (const [at, path] of front) {
-      if (path.length && (zone.has(at) || wades(state, unit, at))) continue;   // these end the walk
+      if (path.length && (marked.has(at) || wades(state, unit, at))) continue;   // these end the walk
       for (const n of neighbors(at, state.width, state.height)) {
-        if (n === unit.at || path.includes(n) || enemy.has(n) || !state.explored[unit.owner][n]) continue;
+        if (n === unit.at || path.includes(n) || rival.has(n) || !state.explored[unit.owner][n]) continue;
         if (!isFinite(moveCost(state.tiles[n], unit)) || !stepOk(at, n)) continue;
         if (!own.has(n) && !out[n]) out[n] = [...path, n];
         next.push([n, [...path, n]]);
@@ -31,7 +31,7 @@ function paths(state, unit, steps, stepOk) {
   return out;
 }
 
-// Follow options right after attacking the unit on targetAt (hit: did the shot land).
+// Follow options right after playing the unit on targetAt (hit: did the shot land).
 export function followOptions(state, unit, targetAt, hit) {
   const kind = UNITS[unit.type].follow, from = unit.at, dist = distance(from, targetAt), aim = angle(from, targetAt);
   if (!kind || (!hit && kind !== 'line')) return {};
@@ -61,13 +61,13 @@ export function followOptions(state, unit, targetAt, hit) {
   return paths(state, unit, dist, (a, n) => inCorridor(n) && distance(from, n) === distance(from, a) + 1);
 }
 
-// Take the follow step: a normal move (discovery stop, zones, buffs) with free move points.
-// follow = the offer left by the attack just before ({ unitId, options }).
+// Take the follow step: a normal move (discovery stop, markings, buffs) with free move points.
+// follow = the offer left by the play just before ({ unitId, options }).
 export function doFollow(state, unit, to, follow, events) {
   const path = follow?.unitId === unit.id && follow.options[to];
   if (!path) throw new Error('Dorthin kann die Einheit nicht nachlaufen.');
-  const keep = { hasAttacked: unit.hasAttacked, attacksUsed: unit.attacksUsed };
-  Object.assign(unit, { hasAttacked: false, attacksUsed: 0, movesLeft: Infinity });
+  const keep = { hasPlayed: unit.hasPlayed, playsUsed: unit.playsUsed };
+  Object.assign(unit, { hasPlayed: false, playsUsed: 0, movesLeft: Infinity });
   try { doMove(state, unit, path, events); }
   finally { Object.assign(unit, keep, { movesLeft: 0 }); }
 }

@@ -1,12 +1,12 @@
-// Combat: range, line of fire, damage.
+// Play: range, line of fire, fright.
 import { UNITS, TERRAIN, BUILDINGS, SPECIALS } from '../config.js';
 import { distance, lineBetween, extend } from './hex.js';
-import { visibleUnits, effective, maxHp, bonus } from './vision.js';
+import { visibleUnits, effective, maxMotivation, bonus } from './vision.js';
 import { dropCargo } from './transport.js';
 import { followOptions } from './follow.js';
 import { random } from './rng.js';
 
-export function attackRange(state, unit, targetAt) {
+export function playRange(state, unit, targetAt) {
   const cfg = UNITS[unit.type];
   let range = effective(unit, 'range');
   const own = TERRAIN[state.tiles[unit.at].terrain];
@@ -23,7 +23,7 @@ function tileBlocks(state, blockedBy, k) {
   return blockedBy.includes('building') && !!BUILDINGS[tile.building]?.blocks;
 }
 
-// climb units attacking from a higher level than the target
+// climb units playing from a higher level than the target
 const height = (state, k) => TERRAIN[state.tiles[k]?.terrain]?.height ?? 0;
 const downhill = (state, unit, targetAt) => !!UNITS[unit.type].climb && height(state, unit.at) > height(state, targetAt);
 
@@ -34,51 +34,51 @@ export function pathBlocked(state, unit, targetAt) {
   return lineBetween(unit.at, targetAt).some(step => step.every(k => tileBlocks(state, blockedBy, k)));
 }
 
-export const damage = (state, attacker, target) =>
-  Math.max(1, effective(attacker, 'atk') + (downhill(state, attacker, target.at) ? 1 : 0) - (effective(target, 'def') + TERRAIN[state.tiles[target.at].terrain].def));
+export const fright = (state, actor, target) =>
+  Math.max(1, effective(actor, 'power') + (downhill(state, actor, target.at) ? 1 : 0) - (effective(target, 'calm') + TERRAIN[state.tiles[target.at].terrain].calm));
 
-export function attackTargets(state, unitId) {
+export function playTargets(state, unitId) {
   const unit = state.units[unitId];
   if (!UNITS[unit.type].range || unit.dazedNow) return [];
   return visibleUnits(state, unit.owner)
     .filter(t => t.owner !== unit.owner
-      && distance(unit.at, t.at) <= attackRange(state, unit, t.at)
+      && distance(unit.at, t.at) <= playRange(state, unit, t.at)
       && !pathBlocked(state, unit, t.at))
     .map(t => t.id);
 }
 
-export function doAttack(state, unit, targetId, events) {
+export function doPlay(state, unit, targetId, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (unit.dazedNow) throw new Error('Diese Einheit ist angeschlagen und kann diese Runde nicht anspielen.');
   if (unit.hasMoved) throw new Error('Wer sich bewegt hat, kann nicht mehr schlagen.');
-  if (unit.hasAttacked) throw new Error('Diese Einheit hat schon geschlagen.');
-  if (!attackTargets(state, unit.id).includes(targetId)) throw new Error('Ziel nicht erreichbar.');
+  if (unit.hasPlayed) throw new Error('Diese Einheit hat schon geschlagen.');
+  if (!playTargets(state, unit.id).includes(targetId)) throw new Error('Ziel nicht erreichbar.');
   const target = state.units[targetId];
-  // attacks per turn (table tennis: 2); moving is over after the first one
-  unit.attacksUsed = (unit.attacksUsed ?? 0) + 1;
+  // plays per turn (table tennis: 2); moving is over after the first one
+  unit.playsUsed = (unit.playsUsed ?? 0) + 1;
   unit.movesLeft = 0;
-  if (unit.attacksUsed >= (UNITS[unit.type].attacks ?? 1)) unit.hasAttacked = true;
+  if (unit.playsUsed >= (UNITS[unit.type].plays ?? 1)) unit.hasPlayed = true;
   if (UNITS[unit.type].whistle) {
-    // whistle: no damage, target is dazed for its next turn; a Profi lifeguard's whistle
-    // also hurts an adjacent target (1 damage – it hurts the ears)
+    // whistle: no fright, target is dazed for its next turn; a Profi lifeguard's whistle
+    // also hurts an adjacent target (1 fright – it hurts the ears)
     target.dazed = true;
     events.push({ type: 'whistle', unitId: unit.id, targetId });
     const hurt = bonus(unit, 'hurtAdjacent');
-    if (hurt && distance(unit.at, target.at) === 1) wound(state, target, hurt, events);
+    if (hurt && distance(unit.at, target.at) === 1) frighten(state, target, hurt, events);
     return;
   }
   const behind = UNITS[unit.type].splash ? extend(unit.at, target.at) : null, targetAt = target.at;
   const landed = rollHit(state, unit, target, events);
   if (landed) hit(state, unit, target, events, closeBonus(unit, target));
   if (landed) counterStrike(state, unit, target, events);
-  // shot put: the enemy right behind the target (straight line) takes a share of the attack
+  // shot put: the rival right behind the target (straight line) takes a share of the power
   if (landed && behind && state.units[unit.id]) {
     const back = Object.values(state.units).find(u => u.at === behind && u.owner !== unit.owner);
     if (back) {
-      const atk = Math.floor(effective(unit, 'atk') * UNITS[unit.type].splash);
-      const amount = Math.max(1, atk - (effective(back, 'def') + TERRAIN[state.tiles[back.at].terrain].def));
+      const power = Math.floor(effective(unit, 'power') * UNITS[unit.type].splash);
+      const amount = Math.max(1, power - (effective(back, 'calm') + TERRAIN[state.tiles[back.at].terrain].calm));
       events.push({ type: 'splash', unitId: unit.id, targetId: back.id });
-      wound(state, back, amount, events);
+      frighten(state, back, amount, events);
     }
   }
   // optional free step afterwards (expires with the next action)
@@ -90,23 +90,23 @@ export function doAttack(state, unit, targetId, events) {
 // Treatments per turn: 1 (+1 as Profi); from National on, patients also get its gift buff.
 export function healTargets(state, unitId) {
   const unit = state.units[unitId];
-  if (!UNITS[unit.type].heal || unit.hasMoved || unit.hasAttacked) return [];
+  if (!UNITS[unit.type].heal || unit.hasMoved || unit.hasPlayed) return [];
   return Object.values(state.units)
     .filter(t => t.owner === unit.owner && t.id !== unit.id && distance(unit.at, t.at) === 1
       && !(unit.treated ?? []).includes(t.id)
-      && (t.hp < maxHp(t) || t.dazed || t.dazedNow))
+      && (t.motivation < maxMotivation(t) || t.dazed || t.dazedNow))
     .map(t => t.id);
 }
 
 export function doHeal(state, unit, targetId, events) {
   if (unit.owner !== state.current) throw new Error('Diese Einheit gehört nicht dir.');
   if (!UNITS[unit.type].heal) throw new Error('Diese Einheit kann nicht behandeln.');
-  if (unit.hasMoved || unit.hasAttacked) throw new Error('Behandeln geht nur einmal pro Zug und nicht nach dem Ziehen.');
+  if (unit.hasMoved || unit.hasPlayed) throw new Error('Behandeln geht nur einmal pro Zug und nicht nach dem Ziehen.');
   if (!healTargets(state, unit.id).includes(targetId)) throw new Error('Diese Einheit kann hier nicht behandelt werden.');
-  const t = state.units[targetId], before = t.hp;
-  t.hp = Math.min(maxHp(t), t.hp + UNITS[unit.type].heal + bonus(unit, 'heal'));
+  const t = state.units[targetId], before = t.motivation;
+  t.motivation = Math.min(maxMotivation(t), t.motivation + UNITS[unit.type].heal + bonus(unit, 'heal'));
   t.dazed = false; t.dazedNow = false;
-  events.push({ type: 'healed', unitId: targetId, amount: t.hp - before });
+  events.push({ type: 'healed', unitId: targetId, amount: t.motivation - before });
   if (unit.gift && bonus(unit, 'gift')) {
     const sp = SPECIALS[unit.gift];
     t.buffs = t.buffs.filter(b => b.special !== unit.gift);
@@ -115,20 +115,20 @@ export function doHeal(state, unit, targetId, events) {
   }
   unit.treated = [...(unit.treated ?? []), targetId];
   unit.movesLeft = 0;
-  if (unit.treated.length >= 1 + bonus(unit, 'treats')) unit.hasAttacked = true;
-  else unit.attacksUsed = (unit.attacksUsed ?? 0) + 1;   // started treating: no more moving
+  if (unit.treated.length >= 1 + bonus(unit, 'treats')) unit.hasPlayed = true;
+  else unit.playsUsed = (unit.playsUsed ?? 0) + 1;   // started treating: no more moving
 }
 
-// Active defence: survivor with counter strikes back at an adjacent attacker (free, once).
-export function counterStrike(state, attacker, target, events) {
-  if (state.units[target.id] && state.units[attacker.id] && UNITS[target.type].counter && distance(attacker.at, target.at) === 1) {
-    events.push({ type: 'counter', unitId: target.id, targetId: attacker.id });
-    hit(state, target, attacker, events);
+// Fighting back: survivor with counter strikes back at an adjacent actor (free, once).
+export function counterStrike(state, actor, target, events) {
+  if (state.units[target.id] && state.units[actor.id] && UNITS[target.type].counter && distance(actor.at, target.at) === 1) {
+    events.push({ type: 'counter', unitId: target.id, targetId: actor.id });
+    hit(state, target, actor, events);
   }
 }
 
-export function hit(state, attacker, target, events, extra = 0) {
-  wound(state, target, Math.round(damage(state, attacker, target) * (1 + extra)), events);
+export function hit(state, actor, target, events, extra = 0) {
+  frighten(state, target, Math.round(fright(state, actor, target) * (1 + extra)), events);
 }
 
 // Chance to hit at this distance (UNITS.hit by distance, last value for farther).
@@ -150,10 +150,10 @@ function rollHit(state, unit, target, events) {
   return false;
 }
 
-// Apply damage: event, knock-out (drops cargo), soccer daze.
-function wound(state, target, amount, events) {
-  target.hp -= amount;
-  events.push({ type: 'damage', targetId: target.id, amount });
-  if (target.hp <= 0) { delete state.units[target.id]; events.push({ type: 'killed', unitId: target.id }); dropCargo(state, target, events); return; }
+// Apply fright: event, knock-out (drops cargo), soccer daze.
+function frighten(state, target, amount, events) {
+  target.motivation -= amount;
+  events.push({ type: 'fright', targetId: target.id, amount });
+  if (target.motivation <= 0) { delete state.units[target.id]; events.push({ type: 'retired', unitId: target.id }); dropCargo(state, target, events); return; }
   if (UNITS[target.type].dazeOnHit) target.dazed = true;
 }

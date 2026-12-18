@@ -2,12 +2,12 @@
 import { UNITS, BUILDINGS, TERRAIN, RANK_FACTOR, RANK_BONUS } from '../config.js';
 import { hexesInRange } from './hex.js';
 
-// Base value scaled by rank (hp always, attack only for non-helpers), plus rank bonuses
+// Base value scaled by rank (motivation always, power only for non-helpers), plus rank bonuses
 // for helpers (move/sight/range from RANK_BONUS), plus buffs.
 const ranked = (unit, stat) => {
   const base = UNITS[unit.type][stat];
-  const scale = stat === 'hp' || (stat === 'atk' && !UNITS[unit.type].helper);
-  return (scale && unit.rank ? Math.round(base * RANK_FACTOR ** unit.rank) : base) + (stat === 'hp' || stat === 'atk' ? 0 : bonus(unit, stat));
+  const scale = stat === 'motivation' || (stat === 'power' && !UNITS[unit.type].helper);
+  return (scale && unit.rank ? Math.round(base * RANK_FACTOR ** unit.rank) : base) + (stat === 'motivation' || stat === 'power' ? 0 : bonus(unit, stat));
 };
 // Rank bonus up to the unit's rank: numbers add up, flags (true) switch on.
 export function bonus(unit, key) {
@@ -21,7 +21,7 @@ export function bonus(unit, key) {
 }
 export const effective = (unit, stat) =>
   ranked(unit, stat) + unit.buffs.reduce((sum, b) => sum + (b.stat === stat ? b.amount : 0), 0);
-export const maxHp = unit => ranked(unit, 'hp');
+export const maxMotivation = unit => ranked(unit, 'motivation');
 
 export function visibleTiles(state, pid) {
   const seen = new Set(), { width, height } = state;

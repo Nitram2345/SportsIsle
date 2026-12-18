@@ -34,50 +34,50 @@ test('move cut short by discovery only animates the tiles actually walked', () =
   close(anim.frame(anim.duration).pos[j.id], px('5,0'), 'end');
 });
 
-// ---------- attacks ----------
-test('ranged attack: projectile in flight, then red damage number and flash on the target', () => {
+// ---------- plays ----------
+test('ranged play: projectile in flight, then red fright number and flash on the target', () => {
   const s = setup(['GGGGG']); const g = place(s, 'golfer', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0'); place(s, 'jogger', 0, '1,0'); s.rng = 7;   // seed that hits
-  const { anim, events } = run(s, { type: 'attack', unitId: g.id, targetId: t.id });
-  const amount = events.find(e => e.type === 'damage').amount;
+  const { anim, events } = run(s, { type: 'play', unitId: g.id, targetId: t.id });
+  const amount = events.find(e => e.type === 'fright').amount;
   const shots = [...Array(20)].map((_, i) => anim.frame(i * anim.duration / 20).shots.length);
   assert.ok(shots.some(n => n === 1)); assert.equal(anim.frame(anim.duration).shots.length, 0);
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);
   assert.ok(texts.some(x => x.text === `−${amount}` && x.color === '#ff3b30'));
   assert.ok([...Array(30)].some((_, i) => anim.frame(i * anim.duration / 30).flash[t.id]?.color === '#ff3b30'));
 });
-test('melee attack lunges toward the target and has no projectile', () => {
+test('melee play lunges toward the target and has no projectile', () => {
   const s = setup(['GGGG']); const k = place(s, 'karate', 0, '0,0'); const t = place(s, 'tennis', 1, '1,0');
-  const { anim } = run(s, { type: 'attack', unitId: k.id, targetId: t.id });
+  const { anim } = run(s, { type: 'play', unitId: k.id, targetId: t.id });
   assert.ok([...Array(20)].every((_, i) => anim.frame(i * anim.duration / 20).shots.length === 0));
   const lunge = [...Array(20)].map((_, i) => anim.frame(i * anim.duration / 20).pos[k.id]).filter(Boolean);
   assert.ok(lunge.some(p => p.x > px('0,0').x + 2));
   close(anim.frame(anim.duration).pos[k.id] ?? px('0,0'), px('0,0'), 'back home');
 });
-test('counter strike: the attacker gets hit afterwards', () => {
+test('counter strike: the actor gets hit afterwards', () => {
   const s = setup(['GGGG']); const h = place(s, 'hockey', 0, '0,0'); const k = place(s, 'karate', 1, '1,0');
-  const { anim } = run(s, { type: 'attack', unitId: h.id, targetId: k.id });
+  const { anim } = run(s, { type: 'play', unitId: h.id, targetId: k.id });
   const flashAt = id => [...Array(60)].findIndex((_, i) => anim.frame(i * anim.duration / 60).flash[id]);
   assert.ok(flashAt(k.id) >= 0 && flashAt(h.id) > flashAt(k.id));
 });
 test('heal shows a green plus number on the patient', () => {
-  const s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.hp = 4; place(s, 'jogger', 1, '5,0');
+  const s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); t.motivation = 4; place(s, 'jogger', 1, '5,0');
   const { anim } = run(s, { type: 'heal', unitId: ph.id, targetId: t.id });
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);
   assert.ok(texts.some(x => x.text === '+3' && x.color === '#34c759'));
 });
 
-// ---------- ram ----------
-test('ram: rugby runs up and takes the tile, the target slides one tile on', () => {
+// ---------- tackle ----------
+test('tackle: rugby runs up and takes the tile, the target slides one tile on', () => {
   const s = setup(['GGGGGGGG', 'WWWWWWWW']); s.tiles['1,1'].terrain = 'grass'; place(s, 'jogger', 0, '1,1');
   const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
-  const { anim } = run(s, { type: 'ram', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
+  const { anim } = run(s, { type: 'tackle', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
   const end = anim.frame(anim.duration);
   close(end.pos[r.id], px('3,0'), 'rugby'); close(end.pos[t.id], px('4,0'), 'target');
 });
-test('ram blocked: rugby bumps and ends in front of the target', () => {
+test('tackle blocked: rugby bumps and ends in front of the target', () => {
   const s = setup(['GGGGW', 'WWWWW']); s.tiles['1,1'].terrain = 'grass'; place(s, 'jogger', 0, '1,1');
   const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
-  const { anim } = run(s, { type: 'ram', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
+  const { anim } = run(s, { type: 'tackle', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
   const end = anim.frame(anim.duration);
   close(end.pos[r.id], px('2,0'), 'rugby'); close(end.pos[t.id] ?? px('3,0'), px('3,0'), 'target stays');
 });
@@ -101,9 +101,9 @@ test('board: unit walks onto the carrier (drawn as ghost), unload: steps off', (
   const u = run(n, { type: 'unload', unitId: l.id, to: '2,0' });
   close(u.anim.frame(u.anim.duration).pos[t.id], px('2,0'), 'stepped off');
 });
-test('whistle shows a yellow whistle mark on the target, no damage number', () => {
+test('whistle shows a yellow whistle mark on the target, no fright number', () => {
   const s = setup(['GGGGGG']); const l = place(s, 'lifeguard', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
-  const { anim } = run(s, { type: 'attack', unitId: l.id, targetId: t.id });
+  const { anim } = run(s, { type: 'play', unitId: l.id, targetId: t.id });
   const texts = [...Array(30)].flatMap((_, i) => anim.frame(i * anim.duration / 30).texts);
   assert.ok(texts.some(x => x.text === '📣')); assert.ok(!texts.some(x => x.text.startsWith('−')));
 });

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, RANKS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
-import { effective, maxHp } from '../src/logic/vision.js';
+import { effective, maxMotivation } from '../src/logic/vision.js';
 import { promoteTargets } from '../src/logic/merge.js';
-import { damage } from '../src/logic/combat.js';
+import { fright } from '../src/logic/play.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 const setup = rows => { const s = gameFrom(rows); exploreAll(s, 0); exploreAll(s, 1); return s; };
@@ -19,9 +19,9 @@ test('config: four ranks with names and x1.4 per rank', () => {
   for (const t of ['jogger', 'physio', 'lifeguard']) assert.ok(UNITS[t].ranked && UNITS[t].helper, t);   // helpers: own bonuses
   assert.ok(!UNITS.canoe1.ranked);   // canoes grow by merging sizes instead
 });
-test('rank scales max hp and attack (rounded from the base), not move/def/range', () => {
+test('rank scales max motivation and power (rounded from the base), not move/calm/range', () => {
   const s = setup(['GGGG']); const t = place(s, 'tennis', 0, '0,0');
-  const at = r => { t.rank = r; return [maxHp(t), effective(t, 'atk'), effective(t, 'move'), effective(t, 'def'), effective(t, 'range')]; };
+  const at = r => { t.rank = r; return [maxMotivation(t), effective(t, 'power'), effective(t, 'move'), effective(t, 'calm'), effective(t, 'range')]; };
   assert.deepEqual(at(0), [10, 5, 3, 2, 2]);
   assert.deepEqual(at(1), [14, 7, 3, 2, 2]);
   assert.deepEqual(at(2), [20, 10, 3, 2, 2]);
@@ -29,8 +29,8 @@ test('rank scales max hp and attack (rounded from the base), not move/def/range'
 });
 test('rank adds up with buffs', () => {
   const s = setup(['GGGG']); const t = place(s, 'tennis', 0, '0,0'); t.rank = 1;
-  t.buffs.push({ special: 'power', stat: 'atk', amount: 2, turns: 3, fresh: false });
-  assert.equal(effective(t, 'atk'), 9);
+  t.buffs.push({ special: 'power', stat: 'power', amount: 2, turns: 3, fresh: false });
+  assert.equal(effective(t, 'power'), 9);
 });
 test('produced units start as Freizeit (rank 0)', () => {
   const s = setup(['GGGG']); const t = place(s, 'golfer', 0, '0,0');
@@ -47,13 +47,13 @@ test('promoteTargets: adjacent own fresh unit of the same type and rank', () => 
   assert.deepEqual(promoteTargets(s, a.id), [b.id]);
   b.rank = 1; assert.deepEqual(promoteTargets(s, a.id), []);
 });
-test('promote: partner gets the next rank, hp share kept, locked like the canoe', () => {
-  let { s, a, b } = two(); s.units[a.id].hp = 5;   // 15 of 20 = 75 %
+test('promote: partner gets the next rank, motivation share kept, locked like the canoe', () => {
+  let { s, a, b } = two(); s.units[a.id].motivation = 5;   // 15 of 20 = 75 %
   const r = apply(s, { type: 'promote', unitId: a.id, withId: b.id }); s = r.state;
   assert.equal(s.units[a.id], undefined);
   const u = s.units[b.id];
-  assert.equal(u.rank, 1); assert.equal(u.type, 'tennis'); assert.equal(u.hp, Math.round(14 * 0.75));
-  assert.ok(u.hasMoved && u.hasAttacked); assert.equal(u.movesLeft, 0);
+  assert.equal(u.rank, 1); assert.equal(u.type, 'tennis'); assert.equal(u.motivation, Math.round(14 * 0.75));
+  assert.ok(u.hasMoved && u.hasPlayed); assert.equal(u.movesLeft, 0);
   assert.ok(r.events.some(e => e.type === 'promoted' && e.intoId === b.id && e.rank === 1));
   s = end(end(s)); assert.equal(s.units[b.id].movesLeft, 0);
   s = end(end(s)); assert.equal(s.units[b.id].movesLeft, UNITS.tennis.move);
@@ -73,11 +73,11 @@ test('no promote: different type, not adjacent, after acting, canoes', () => {
 });
 test('a profi hits much harder', () => {
   const s = setup(['GGGG']); const t = place(s, 'tennis', 0, '0,0'); const k = place(s, 'karate', 1, '2,0');
-  assert.equal(damage(s, t, k), 1); t.rank = 3; assert.equal(damage(s, t, k), 10);
+  assert.equal(fright(s, t, k), 1); t.rank = 3; assert.equal(fright(s, t, k), 10);
 });
-test('physio heals up to the ranked max hp', () => {
+test('physio heals up to the ranked max motivation', () => {
   let s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); const t = place(s, 'tennis', 0, '2,0'); place(s, 'golfer', 1, '5,0');
-  t.rank = 2; t.hp = 10;   // max 20
+  t.rank = 2; t.motivation = 10;   // max 20
   s = act(s, { type: 'heal', unitId: ph.id, targetId: t.id });
-  assert.equal(s.units[t.id].hp, 13);
+  assert.equal(s.units[t.id].motivation, 13);
 });

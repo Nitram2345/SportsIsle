@@ -3,7 +3,7 @@
 import { UNITS } from '../config.js';
 import { neighbors, distance } from './hex.js';
 import { moveCost } from './movement.js';
-import { bonus, maxHp } from './vision.js';
+import { bonus, maxMotivation } from './vision.js';
 
 // cargo is a list; older saves stored a single unit or null
 export const cargoOf = c => !c?.cargo ? [] : Array.isArray(c.cargo) ? c.cargo : [c.cargo];
@@ -15,7 +15,7 @@ const canStand = (state, k, unit) => !!state.tiles[k] && isFinite(moveCost(state
 // Carriers the unit could board right now.
 export function boardTargets(state, unitId) {
   const u = state.units[unitId];
-  if (!u || u.owner !== state.current || UNITS[u.type].carry || u.hasMoved || u.hasAttacked || u.attacksUsed || u.building) return [];
+  if (!u || u.owner !== state.current || UNITS[u.type].carry || u.hasMoved || u.hasPlayed || u.playsUsed || u.building) return [];
   return Object.values(state.units)
     .filter(c => c.owner === u.owner && UNITS[c.type].carry && cargoOf(c).length < seats(c) && distance(c.at, u.at) === 1)
     .map(c => c.id);
@@ -45,19 +45,19 @@ export function doUnload(state, carrier, to, events, cargoId) {
   if (!unloadTargets(state, carrier.id, u.id).includes(to)) throw new Error('Dort kann die Einheit nicht aussteigen.');
   carrier.cargo = cargoOf(carrier).filter(x => x.id !== u.id);
   // lifeguard patches the passenger up on the way out
-  const hp = Math.min(maxHp(u), u.hp + (UNITS[carrier.type].unloadHeal ?? 0));
-  state.units[u.id] = { ...u, at: to, hp, hasMoved: true, movesLeft: 0, justBoarded: false };
+  const motivation = Math.min(maxMotivation(u), u.motivation + (UNITS[carrier.type].unloadHeal ?? 0));
+  state.units[u.id] = { ...u, at: to, motivation, hasMoved: true, movesLeft: 0, justBoarded: false };
   events.push({ type: 'unloaded', unitId: u.id, carrierId: carrier.id, from: carrier.at, to });
-  if (hp > u.hp) events.push({ type: 'healed', unitId: u.id, amount: hp - u.hp });
+  if (motivation > u.motivation) events.push({ type: 'healed', unitId: u.id, amount: motivation - u.motivation });
 }
 
-// Carrier knocked out: in deep water the passengers drown; in shallow water or on land
+// Carrier knocked out: in deep water the passengers get soaked and give up; in shallow water or on land
 // they survive on its tile (a second passenger takes a free neighbour tile, else drowns).
 export function dropCargo(state, carrier, events) {
   for (const u of cargoOf(carrier)) {
     const survivable = isFinite(moveCost(state.tiles[carrier.at], u));
     const spot = survivable && [carrier.at, ...neighbors(carrier.at, state.width, state.height)].find(k => canStand(state, k, u));
     if (spot) { state.units[u.id] = { ...u, at: spot, justBoarded: false }; events.push({ type: 'rescued', unitId: u.id, at: spot }); }
-    else events.push({ type: 'drowned', unitId: u.id });
+    else events.push({ type: 'soaked', unitId: u.id });
   }
 }

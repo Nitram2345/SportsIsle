@@ -5,7 +5,7 @@ A data-driven, turn-based strategy game (TBS) for mobile (PWA) on a hex grid, co
 
 **Design spec (binding):** `docs/superpowers/specs/2026-10-28-sports-battle-isle-mvp-design.md`
 **Implementation plan:** `docs/superpowers/plans/2026-10-28-sports-battle-isle-mvp.md`
-**Language (binding for UI and, from step 2, code):** glossary in `docs/superpowers/specs/2026-12-17-friendly-language-design.md` – sports words, no war words.
+**Language (binding for UI and code; `tests/language.test.js` guards both):** glossary in `docs/superpowers/specs/2026-12-17-friendly-language-design.md` – sports words, no war words.
 **Current requirements (living doc, German):** `anforderungen.md` – update it in the same commit whenever rules, units, terrain, maps or controls change.
 
 ## Tech Stack
@@ -28,9 +28,9 @@ A data-driven, turn-based strategy game (TBS) for mobile (PWA) on a hex grid, co
 - Multiple ES modules, no bundler.
 
 ### 3. Gameplay Rules (The "Battle Isle" Feel)
-- **Movement vs. Attack:** Moving consumes the ability to attack in the same turn.
-- **Combat Calculation:** `damage = max(1, attacker.attack - (defender.defense + terrain bonus))`.
-- **Turn Management:** Reset `hasMoved`, `hasAttacked`, `movesLeft` at the start of a player's turn.
+- **Movement vs. Play:** Moving consumes the ability to play (give a fright) in the same turn.
+- **Fright Calculation:** `fright = max(1, actor.power - (target.calm + terrain calm))`; a unit at 0 motivation retires (gives up the sport).
+- **Turn Management:** Reset `hasMoved`, `hasPlayed`, `movesLeft` at the start of a player's turn.
 - Fog of sight, discovery stop, line-of-fire rules: see spec.
 
 ### 4. PWA & Mobile Focus

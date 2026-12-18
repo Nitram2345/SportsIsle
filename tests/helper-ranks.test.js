@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UNITS, SPECIALS } from '../src/config.js';
 import { apply, roadTurns } from '../src/logic/game.js';
-import { effective, maxHp } from '../src/logic/vision.js';
+import { effective, maxMotivation } from '../src/logic/vision.js';
 import { promoteTargets } from '../src/logic/merge.js';
-import { healTargets } from '../src/logic/combat.js';
+import { healTargets } from '../src/logic/play.js';
 import { boardTargets, cargoOf } from '../src/logic/transport.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
@@ -16,9 +16,9 @@ test('helpers can be promoted like the other units', () => {
   assert.deepEqual(promoteTargets(s, a.id), [b.id]);
   assert.equal(act(s, { type: 'promote', unitId: a.id, withId: b.id }).units[b.id].rank, 1);
 });
-test('helpers gain hp per rank, but no attack', () => {
+test('helpers gain motivation per rank, but no power', () => {
   const s = setup(['GG']); const j = place(s, 'jogger', 0, '0,0');
-  assert.deepEqual([0, 1, 2, 3].map(r => { j.rank = r; return [maxHp(j), effective(j, 'atk')]; }), [[6, 1], [8, 1], [12, 1], [16, 1]]);
+  assert.deepEqual([0, 1, 2, 3].map(r => { j.rank = r; return [maxMotivation(j), effective(j, 'power')]; }), [[6, 1], [8, 1], [12, 1], [16, 1]]);
 });
 
 // ---------- jogger ----------
@@ -46,13 +46,13 @@ test('a Profi jogger finishes a grass road after one turn', () => {
 // ---------- physio ----------
 test('physio: Club heals 4', () => {
   let s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); ph.rank = 1;
-  const t = place(s, 'tennis', 0, '2,0'); t.hp = 2; place(s, 'golfer', 1, '5,0');
+  const t = place(s, 'tennis', 0, '2,0'); t.motivation = 2; place(s, 'golfer', 1, '5,0');
   s = act(s, { type: 'heal', unitId: ph.id, targetId: t.id });
-  assert.equal(s.units[t.id].hp, 6);
+  assert.equal(s.units[t.id].motivation, 6);
 });
 test('physio: promotion to National rolls a random power which healed units receive', () => {
   let s = setup(['GGGGGG']); const a = place(s, 'physio', 0, '0,0'); const b = place(s, 'physio', 0, '1,0'); a.rank = 1; b.rank = 1;
-  const t = place(s, 'tennis', 0, '2,0'); t.hp = 2; place(s, 'golfer', 1, '5,0');
+  const t = place(s, 'tennis', 0, '2,0'); t.motivation = 2; place(s, 'golfer', 1, '5,0');
   s = act(s, { type: 'promote', unitId: a.id, withId: b.id });
   const gift = s.units[b.id].gift;
   assert.ok(Object.keys(SPECIALS).includes(gift), gift);
@@ -65,17 +65,17 @@ test('physio: promotion to National rolls a random power which healed units rece
 });
 test('physio: Profi treats two different units per turn, then is done', () => {
   let s = setup(['GGGGGG', 'GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); ph.rank = 3; ph.gift = 'shield';
-  const a = place(s, 'tennis', 0, '2,0'), b = place(s, 'tennis', 0, '0,0'); a.hp = 2; b.hp = 2; place(s, 'golfer', 1, '5,1');
+  const a = place(s, 'tennis', 0, '2,0'), b = place(s, 'tennis', 0, '0,0'); a.motivation = 2; b.motivation = 2; place(s, 'golfer', 1, '5,1');
   s = act(s, { type: 'heal', unitId: ph.id, targetId: a.id });
   assert.deepEqual(healTargets(s, ph.id), [b.id]);       // not the same unit twice
   s = act(s, { type: 'heal', unitId: ph.id, targetId: b.id });
   assert.deepEqual(healTargets(s, ph.id), []);
-  assert.ok(s.units[ph.id].hasAttacked);
+  assert.ok(s.units[ph.id].hasPlayed);
   assert.throws(() => act(s, { type: 'move', unitId: ph.id, path: ['1,1'] }));
 });
 test('physio below Profi treats only one unit', () => {
   let s = setup(['GGGGGG']); const ph = place(s, 'physio', 0, '1,0'); ph.rank = 2; ph.gift = 'power';
-  const a = place(s, 'tennis', 0, '2,0'), b = place(s, 'tennis', 0, '0,0'); a.hp = 2; b.hp = 2; place(s, 'golfer', 1, '5,0');
+  const a = place(s, 'tennis', 0, '2,0'), b = place(s, 'tennis', 0, '0,0'); a.motivation = 2; b.motivation = 2; place(s, 'golfer', 1, '5,0');
   s = act(s, { type: 'heal', unitId: ph.id, targetId: a.id });
   assert.deepEqual(healTargets(s, ph.id), []);
 });
@@ -94,15 +94,15 @@ test('lifeguard: National carries two units', () => {
   assert.deepEqual(cargoOf(s.units[l.id]).map(u => u.id), [a.id, b.id]);
   assert.deepEqual(boardTargets(s, c.id), []);
 });
-test('lifeguard: Profi whistle also hurts (1 damage) an adjacent enemy, not a farther one', () => {
+test('lifeguard: Profi whistle also hurts (1 fright) an adjacent rival, not a farther one', () => {
   const s = setup(['GGGGGG']); const l = place(s, 'lifeguard', 0, '0,0'); l.rank = 3;
   const near = place(s, 'tennis', 1, '1,0'), far = place(s, 'tennis', 1, '3,0');
-  let r = apply(s, { type: 'attack', unitId: l.id, targetId: near.id });
-  assert.equal(r.state.units[near.id].hp, UNITS.tennis.hp - 1); assert.ok(r.state.units[near.id].dazed);
-  r = apply(s, { type: 'attack', unitId: l.id, targetId: far.id });
-  assert.equal(r.state.units[far.id].hp, UNITS.tennis.hp); assert.ok(r.state.units[far.id].dazed);
+  let r = apply(s, { type: 'play', unitId: l.id, targetId: near.id });
+  assert.equal(r.state.units[near.id].motivation, UNITS.tennis.motivation - 1); assert.ok(r.state.units[near.id].dazed);
+  r = apply(s, { type: 'play', unitId: l.id, targetId: far.id });
+  assert.equal(r.state.units[far.id].motivation, UNITS.tennis.motivation); assert.ok(r.state.units[far.id].dazed);
   const s2 = setup(['GGGG']); const l2 = place(s2, 'lifeguard', 0, '0,0'); l2.rank = 2; const n2 = place(s2, 'tennis', 1, '1,0');
-  assert.equal(apply(s2, { type: 'attack', unitId: l2.id, targetId: n2.id }).state.units[n2.id].hp, UNITS.tennis.hp);
+  assert.equal(apply(s2, { type: 'play', unitId: l2.id, targetId: n2.id }).state.units[n2.id].motivation, UNITS.tennis.motivation);
 });
 test('two loaded lifeguards only promote if all passengers fit afterwards', () => {
   const s = setup(['GWWG', 'GWWG']); const a = place(s, 'lifeguard', 0, '1,0'), b = place(s, 'lifeguard', 0, '2,0');

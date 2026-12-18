@@ -13,7 +13,7 @@ const ease = t => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 const clamp01 = t => Math.max(0, Math.min(1, t));
 
-// Projectile arc height (in hex sizes) for ranged attackers.
+// Projectile arc height (in hex sizes) for ranged actors.
 const ARC = { golfer: 1.2, tennis: 0.5, hockey: 0, soccer: 0.35, climber: 0.8 };
 
 export function buildAnim(before, after, action, events, { size, reduced = false } = {}) {
@@ -32,7 +32,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       seq(STEP_MS, (u, out) => { const p = lerp(a, b, u); out.pos[id] = { x: p.x, y: p.y - Math.sin(Math.PI * u) * BOB }; });
     }
   };
-  // floating number + flash (+ shake for damage), half overlapping the next step
+  // floating number + flash (+ shake for fright), half overlapping the next step
   const pop = (id, tile, text, color) => {
     const p = P(tile);
     par(HIT_MS, (u, out) => {
@@ -57,8 +57,8 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       if (ev) glide(ev.unitId, [ev.from, ...ev.path]);
       break;
     }
-    case 'attack': {
-      // first damage = the attack itself; a damage after 'counter' = the counter strike
+    case 'play': {
+      // first fright = the play itself; a fright after 'counter' = the counter strike
       let striker = action.unitId, victimFallback = action.targetId, splash = false;
       for (const e of events) {
         if (e.type === 'counter') { striker = e.unitId; victimFallback = e.targetId; }
@@ -66,7 +66,7 @@ export function buildAnim(before, after, action, events, { size, reduced = false
         if (e.type === 'secondServe') { strike(striker, before.units[striker].at, before.units[action.targetId].at); pop(striker, before.units[striker].at, '2. Aufschlag', '#ffcc00'); }
         if (e.type === 'miss') { strike(striker, before.units[striker].at, before.units[e.targetId].at); pop(e.targetId, before.units[e.targetId].at, 'daneben', '#ffffff'); }
         if (e.type === 'whistle') pop(e.targetId, before.units[e.targetId].at, '📣', '#ffcc00');
-        if (e.type === 'damage') {
+        if (e.type === 'fright') {
           if (!splash) strike(striker, before.units[striker].at, before.units[e.targetId]?.at ?? at(victimFallback));
           pop(e.targetId, before.units[e.targetId].at, `−${e.amount}`, RED);
           splash = false;
@@ -94,9 +94,9 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       if (e) { strike(action.unitId, before.units[action.unitId].at, at(e.unitId)); pop(e.unitId, at(e.unitId), `+${e.amount}`, GREEN); }
       break;
     }
-    case 'ram': {
+    case 'tackle': {
       const id = action.unitId, run = action.path.slice(0, -1), targetAt = action.path[action.path.length - 1];
-      const targetId = events.find(e => e.type === 'ram')?.targetId;
+      const targetId = events.find(e => e.type === 'tackle')?.targetId;
       glide(id, [before.units[id].at, ...run]);
       const pushed = events.find(e => e.type === 'pushed');
       const from = P(run[run.length - 1]), to = P(targetAt);
@@ -110,8 +110,8 @@ export function buildAnim(before, after, action, events, { size, reduced = false
         seq(LUNGE_MS, (u, out) => { out.pos[id] = lerp(from, to, Math.sin(Math.PI * u) * 0.4); });
       }
       for (const e of events) {
-        if (e.type === 'damage' && e.targetId === targetId) pop(targetId, pushed ? pushed.to : targetAt, `−${e.amount}`, RED);
-        if (e.type === 'damage' && e.targetId === id) { strike(targetId, at(targetId), at(id)); pop(id, at(id), `−${e.amount}`, RED); }
+        if (e.type === 'fright' && e.targetId === targetId) pop(targetId, pushed ? pushed.to : targetAt, `−${e.amount}`, RED);
+        if (e.type === 'fright' && e.targetId === id) { strike(targetId, at(targetId), at(id)); pop(id, at(id), `−${e.amount}`, RED); }
       }
       break;
     }
