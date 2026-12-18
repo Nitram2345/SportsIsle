@@ -20,7 +20,7 @@ Rundenbasiertes Strategiespiel auf Hex-Karte inspiriert von **Battle Isle 2**, a
 
 ### 1.1 Sprache
 
-Sportlich statt kriegerisch: ein Golfball verletzt niemanden, er erschreckt. Nach genug Schreck hat eine Einheit keine Motivation mehr und **gibt den Sport auf** (sie verlässt das Feld). Verbindlich für alle Texte im Spiel (und ab dem nächsten Schritt auch für den Code), Herleitung in `docs/superpowers/specs/2026-12-17-friendly-language-design.md`:
+Sportlich statt kriegerisch: ein Golfball verletzt niemanden, er erschreckt. Nach genug Schreck hat eine Einheit keine Motivation mehr und **gibt den Sport auf** (sie verlässt das Feld). Verbindlich für alle Texte im Spiel (auch für den Code: `play`, `fright`, `motivation`, `power`/`calm`, `tackle`, `marking`, `rival`, `takeOver`, `retired`/`soaked`; `tests/language.test.js` wacht darüber), Herleitung in `docs/superpowers/specs/2026-12-17-friendly-language-design.md`:
 
 | Begriff | statt |
 |---|---|
