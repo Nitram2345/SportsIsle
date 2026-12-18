@@ -7,7 +7,7 @@ import { distance, hexesInRange, neighbors } from './hex.js';
 import { apply, productionOptions, idleFacilities } from './game.js';
 import { reachable, moveCost } from './movement.js';
 import { playTargets, fright, hitChance, healTargets } from './combat.js';
-import { ramTargets } from './ram.js';
+import { tackleTargets } from './tackle.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from './transport.js';
 import { mergeTargets, promoteTargets } from './merge.js';
 
@@ -146,9 +146,9 @@ function candidates(c, u, moves = true) {
     }
   }
   if (fresh) {
-    for (const [id, path] of Object.entries(ramTargets(state, u.id))) {
+    for (const [id, path] of Object.entries(tackleTargets(state, u.id))) {
       const t = state.units[id], dmg = fright(state, u, t), max = maxMotivation(t);
-      out.push({ score: dmg + (dmg >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'ram', unitId: u.id, path } });
+      out.push({ score: dmg + (dmg >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'tackle', unitId: u.id, path } });
     }
   }
   for (const id of healTargets(state, u.id)) {
@@ -227,7 +227,7 @@ export function nextAction(state, pid) {
   const open = c.own.filter(u => !notes.done.includes(u.id) && !u.building && !u.mergeLock)
     .sort((a, b) => unitNo(a.id) - unitNo(b.id));
   let pick = null;
-  // coordinated: the best strike (play, daze, ram, heal, merge) of all units first, then walk;
+  // coordinated: the best strike (play, daze, tackle, heal, merge) of all units first, then walk;
   // moves are scored one unit at a time, so a turn stays O(units) in path searches
   if (c.level.coordinated)
     for (const u of open) for (const x of candidates(c, u, false)) if (!pick || x.score > pick.score) pick = x;

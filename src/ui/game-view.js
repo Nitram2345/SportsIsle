@@ -2,7 +2,7 @@
 import { apply, idleUnits, idleFacilities, roadTurns, productionOptions } from '../logic/game.js';
 import { reachable } from '../logic/movement.js';
 import { playTargets, healTargets, hitChance } from '../logic/combat.js';
-import { ramTargets } from '../logic/ram.js';
+import { tackleTargets } from '../logic/tackle.js';
 import { boardTargets, unloadTargets, cargoOf, seats } from '../logic/transport.js';
 import { mergeTargets, promoteTargets } from '../logic/merge.js';
 import { visibleUnits, visibleTiles, knownOwner, effective, maxMotivation, bonus } from '../logic/vision.js';
@@ -22,7 +22,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 const $ = id => document.getElementById(id);
 
 export function startGameView(initial, { renderer, canvas, show, onExit }) {
-  let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', rams = {}, busy = false, merging = false, skippedQueue = [];
+  let state = initial, sel = null, pending = null, detach = null, eliminatedNote = '', tackles = {}, busy = false, merging = false, skippedQueue = [];
   // computer turns: shown from the view of the human who holds the device (null = spectate, no fog)
   // UNKNOWN: started/resumed in a computer's turn with several humans – nobody's map may show
   const UNKNOWN = -1;
@@ -77,7 +77,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (e.type === 'secondServe') out.push('🎾 Fehler – 2. Aufschlag');
       if (e.type === 'miss') out.push('Daneben!');
       if (e.type === 'counter') out.push('🥋 Konter!');
-      if (e.type === 'ram') out.push('🏉 Tackling!');
+      if (e.type === 'tackle') out.push('🏉 Tackling!');
       if (e.type === 'healed') out.push(`➕ Behandelt: +${e.amount} 🔋`);
       if (e.type === 'whistle') out.push('📣 Pfiff! Gegner angeschlagen');
       if (e.type === 'boarded') out.push('🛟 Eingestiegen');
@@ -126,7 +126,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
 
   // ---------- selection ----------
   function select(kind, id) {
-    sel = kind ? { kind, id } : null; pending = null; rams = {}; merging = false;
+    sel = kind ? { kind, id } : null; pending = null; tackles = {}; merging = false;
     view.reach = []; view.targets = []; view.heals = []; view.boards = []; view.unloads = []; view.follows = []; view.chances = {}; view.selected = null; view.path = null; view.pathColor = null;
     if (kind === 'unit') {
       const u = state.units[id];
@@ -135,8 +135,8 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
         if (!u.hasPlayed && !u.playsUsed && u.movesLeft > 0) view.reach = Object.keys(reachable(state, id));
         if (!u.hasMoved && !u.hasPlayed) view.targets = playTargets(state, id);
         if (UNITS[u.type].hit) view.chances = Object.fromEntries(view.targets.map(t => [t, Math.round(hitChance(u, state.units[t]) * 100)]));
-        rams = ramTargets(state, id);
-        view.targets = [...view.targets, ...Object.keys(rams)];
+        tackles = tackleTargets(state, id);
+        view.targets = [...view.targets, ...Object.keys(tackles)];
         view.heals = healTargets(state, id);
         view.boards = boardTargets(state, id);       // carriers to climb aboard (green)
         view.unloads = unloadTargets(state, id);     // tiles where the cargo can step off (green)
@@ -165,7 +165,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (cfg.multiMove) line.textContent += ' · 🔁 kann mehrmals ziehen';
       if (cfg.zoc) line.textContent += ' · 🧱 Manndeckung: Gegner, die ein Nachbarfeld betreten, müssen anhalten';
       if (cfg.counter) line.textContent += ' · 🥋 kontert';
-      if (cfg.ram) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
+      if (cfg.tackle) line.textContent += ' · 🏉 Tackling (mind. 2 Felder Anlauf)';
       if (cfg.hit) line.textContent += ' · 🎯 trifft ' + cfg.hit.map(h => Math.round(h * 100) + '%').join('/') + (cfg.hit.length > 1 ? ' (1/2/3 Felder)' : '') + (cfg.secondServe ? `, 2. Aufschlag ${Math.round(cfg.secondServe * 100)}%` : '') + (cfg.closeBonus ? ` · direkt daneben +${Math.round(cfg.closeBonus * 100)}% Schreck` : '');
       if (mine && state.follow?.unitId === u.id) line.textContent += ' · gelbes Feld antippen zum Nachlaufen (freiwillig)';
       if (cfg.splash) line.textContent += ' · 💥 Kugel trifft auch den Gegner dahinter (halbe Kraft)';
@@ -187,7 +187,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (mine && boardTargets(state, u.id).length) line.textContent += ' · grünen Rettungsschwimmer antippen zum Einsteigen';
       if (u.dazedNow || u.dazed) line.textContent += u.dazedNow ? ' · 🤕 angeschlagen: kein Anspielen, halbe Bewegung' : ' · 🤕 nächste Runde angeschlagen';
       if (u.retreatTo && mine) line.textContent += ' · nur zurück möglich';
-      if (mine && pending) { const b = document.createElement('b'); b.textContent = rams && Object.values(rams).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Tackling' : 'Nochmal tippen zum Bewegen'; div.append(b); }
+      if (mine && pending) { const b = document.createElement('b'); b.textContent = tackles && Object.values(tackles).some(p => p[p.length - 1] === pending) ? 'Nochmal tippen zum Tackling' : 'Nochmal tippen zum Bewegen'; div.append(b); }
       // merge (canoes) / promote (ranked units): button arms the mode, then tap a green partner
       if ((cfg.mergeInto || cfg.ranked) && mine) {
         const kind = cfg.mergeInto ? 'merge' : 'promote';
@@ -284,15 +284,15 @@ export function startGameView(initial, { renderer, canvas, show, onExit }) {
       if (ev) select('unit', me.id);
       return;
     }
-    if (mine && seenUnit && rams[seenUnit.id]) {
-      // ram: first tap shows the run-up, second tap charges
+    if (mine && seenUnit && tackles[seenUnit.id]) {
+      // tackle: first tap shows the run-up, second tap charges
       if (pending !== k) {
-        pending = k; view.path = rams[seenUnit.id]; view.pathColor = '#ff3b30';
+        pending = k; view.path = tackles[seenUnit.id]; view.pathColor = '#ff3b30';
         info(); redraw(); toast('Nochmal tippen zum Tackling');
         return;
       }
       $('toast').classList.remove('show');
-      const ev = act({ type: 'ram', unitId: me.id, path: rams[seenUnit.id] });
+      const ev = act({ type: 'tackle', unitId: me.id, path: tackles[seenUnit.id] });
       if (ev && state.winner === null) select(state.units[me.id] ? 'unit' : null, me.id);
       return;
     }

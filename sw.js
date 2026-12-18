@@ -17,7 +17,7 @@ const SHELL = [
   'src/logic/map.js',
   'src/logic/merge.js',
   'src/logic/movement.js',
-  'src/logic/ram.js',
+  'src/logic/tackle.js',
   'src/logic/rng.js',
   'src/logic/transport.js',
   'src/logic/vision.js',

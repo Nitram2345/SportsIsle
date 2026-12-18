@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { UNITS, BUILDINGS } from '../src/config.js';
 import { apply } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { ramTargets } from '../src/logic/ram.js';
+import { tackleTargets } from '../src/logic/tackle.js';
 import { mergeTargets } from '../src/logic/merge.js';
 import { canPlace } from '../src/logic/map.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
@@ -20,7 +20,7 @@ test('config: canoe levels, boathouse', () => {
   assert.deepEqual(LEVELS.map(t => UNITS[t].power), [3, 4, 6, 8]);
   assert.deepEqual(LEVELS.map(t => UNITS[t].calm), [2, 2, 2, 2]);
   assert.deepEqual(LEVELS.map(t => UNITS[t].mergeInto ?? null), ['canoe2', 'canoe4', 'canoe8', null]);
-  for (const t of LEVELS) assert.ok(UNITS[t].boat && UNITS[t].ram, t);
+  for (const t of LEVELS) assert.ok(UNITS[t].boat && UNITS[t].tackle, t);
   assert.deepEqual(BUILDINGS.boathouse.produces, ['canoe1']);
   assert.ok(canPlace({ terrain: 'beach' }, 'boathouse') && canPlace({ terrain: 'shallow' }, 'boathouse'));
   assert.ok(!canPlace({ terrain: 'grass' }, 'boathouse'));
@@ -87,27 +87,27 @@ test('no merge: different sizes, not adjacent, after acting, enemy, other units'
   const tennis = place(s, 'tennis', 0, '2,0'); assert.deepEqual(mergeTargets(s, tennis.id), []);
 });
 
-// ---------- ram (like rugby) ----------
-test('canoe rams a unit in deep water: pushed one tile on, canoe takes its place', () => {
+// ---------- tackle (like rugby) ----------
+test('canoe tackles a unit in deep water: pushed one tile on, canoe takes its place', () => {
   const s = setup(['WWWWWW']); const c = place(s, 'canoe1', 0, '0,0'); const t = place(s, 'swimmer', 1, '3,0');
-  assert.deepEqual(ramTargets(s, c.id)[t.id], ['1,0', '2,0', '3,0']);
-  const n = act(s, { type: 'ram', unitId: c.id, path: ['1,0', '2,0', '3,0'] });
+  assert.deepEqual(tackleTargets(s, c.id)[t.id], ['1,0', '2,0', '3,0']);
+  const n = act(s, { type: 'tackle', unitId: c.id, path: ['1,0', '2,0', '3,0'] });
   assert.equal(n.units[c.id].at, '3,0'); assert.equal(n.units[t.id].at, '4,0');
   assert.ok(n.units[t.id].motivation < UNITS.swimmer.motivation);
 });
-test('canoe rams a unit on the shore: target pushed inland, canoe stays on the water', () => {
+test('canoe tackles a unit on the shore: target pushed inland, canoe stays on the water', () => {
   const s = setup(['UUUGGG']); const c = place(s, 'canoe1', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
-  assert.ok(ramTargets(s, c.id)[t.id]);
-  const r = apply(s, { type: 'ram', unitId: c.id, path: ['1,0', '2,0', '3,0'] });
+  assert.ok(tackleTargets(s, c.id)[t.id]);
+  const r = apply(s, { type: 'tackle', unitId: c.id, path: ['1,0', '2,0', '3,0'] });
   assert.equal(r.state.units[t.id].at, '4,0'); assert.equal(r.state.units[c.id].at, '2,0');
   assert.ok(r.events.some(e => e.type === 'pushed' && e.took === false));
 });
 test('canoe needs a run-up of 2 tiles', () => {
   const s = setup(['WWWWWW']); const c = place(s, 'canoe1', 0, '2,0'); place(s, 'swimmer', 1, '3,0');
-  assert.throws(() => act(s, { type: 'ram', unitId: c.id, path: ['3,0'] }), /Anlauf/);
+  assert.throws(() => act(s, { type: 'tackle', unitId: c.id, path: ['3,0'] }), /Anlauf/);
 });
-test('canoe cannot ram units inland (not next to water)', () => {
+test('canoe cannot tackle units inland (not next to water)', () => {
   const s = setup(['UUUGGG']); const c = place(s, 'canoe1', 0, '0,0'); const t = place(s, 'tennis', 1, '4,0');
   place(s, 'jogger', 0, '5,0');   // spotter
-  assert.equal(ramTargets(s, c.id)[t.id], undefined);
+  assert.equal(tackleTargets(s, c.id)[t.id], undefined);
 });

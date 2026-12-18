@@ -79,7 +79,7 @@ for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // ignoresZoc – walks through zones of control.
 // dazeOnHit  – after taking a fright: next own turn half movement and no play.
 // counter    – strikes back once when played from an adjacent tile and survives.
-// ram        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
+// tackle        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
 //              and takes its place; if it cannot give way, stops in front of it.
 // climb      – hills, hilly forest and mountains cost 1 move; on a mountain: sight +2 and
 //              nothing blocks its throws; playing downhill: power +1, range +1.
@@ -108,7 +108,7 @@ UNITS.hockey.zoc = true;
 UNITS.soccer.zoc = true;
 UNITS.soccer.dazeOnHit = true;
 UNITS.karate.counter = true;
-UNITS.rugby.ram = true;
+UNITS.rugby.tackle = true;
 UNITS.rugby.ignoresZoc = true;
 UNITS.climber.climb = true;
 UNITS.swimmer.swim = true;
@@ -130,7 +130,7 @@ BUILDINGS.boathouse.onlyOn = ['beach', 'shallow'];
 
 // Canoes: only the 1er is built; two equal canoes merge into the next size.
 // Each step: move +1, motivation and power x1.4 (from the 1er, rounded per level), calm unchanged.
-UNITS.canoe1.boat = true; UNITS.canoe1.ram = true; UNITS.canoe1.scout = true;
+UNITS.canoe1.boat = true; UNITS.canoe1.tackle = true; UNITS.canoe1.scout = true;
 for (const [from, to, n, step] of [['canoe1', 'canoe2', 2, 1], ['canoe2', 'canoe4', 4, 2], ['canoe4', 'canoe8', 8, 3]]) {
   const a = UNITS[from], base = UNITS.canoe1;
   UNITS[to] = { ...a, name: `${n}er-Kanu`, motivation: Math.round(base.motivation * 1.4 ** step), power: Math.round(base.power * 1.4 ** step), move: base.move + step, svg: `units/${to}.svg` };

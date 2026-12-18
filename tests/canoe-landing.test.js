@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../src/logic/game.js';
 import { reachable } from '../src/logic/movement.js';
-import { ramTargets } from '../src/logic/ram.js';
+import { tackleTargets } from '../src/logic/tackle.js';
 import { gameFrom, place, exploreAll } from './helpers.js';
 
 // row 0: W W G G G G / row 1: W W W G G G – 2,0 is at the water, 4,0 is one tile inland
@@ -39,11 +39,11 @@ test('next turn the canoe sails back from the facility onto the water', () => {
   const r = reachable(s, c.id);
   assert.ok(r['1,0'] && r['2,1']); assert.equal(r['3,0'], undefined);   // back to water, not inland
 });
-test('a canoe ramming a unit off a shore facility takes the tile and captures it', () => {
+test('a canoe tackling a unit off a shore facility takes the tile and captures it', () => {
   let s = setup(); s.facilities['2,0'].owner = 1;
   const c = place(s, 'canoe1', 0, '0,0'); const t = place(s, 'tennis', 1, '2,0');
-  assert.ok(ramTargets(s, c.id)[t.id]);
-  s = apply(s, { type: 'ram', unitId: c.id, path: ramTargets(s, c.id)[t.id] }).state;
+  assert.ok(tackleTargets(s, c.id)[t.id]);
+  s = apply(s, { type: 'tackle', unitId: c.id, path: tackleTargets(s, c.id)[t.id] }).state;
   assert.equal(s.units[c.id].at, '2,0'); assert.equal(s.facilities['2,0'].owner, 0);
 });
 test('other units are unaffected (swimmer still pays land cost; walkers ignore the rule)', () => {

@@ -5,7 +5,7 @@ import { random } from './rng.js';
 import { effective, updateMemory, bonus, maxMotivation } from './vision.js';
 import { doMove, moveCost } from './movement.js';
 import { doPlay, doHeal } from './combat.js';
-import { doRam } from './ram.js';
+import { doTackle } from './tackle.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
@@ -264,9 +264,9 @@ export function apply(state, action) {
       capture(s, action.to, c.owner, events);
       break;
     }
-    case 'ram': {
+    case 'tackle': {
       const u = getUnit(s, action.unitId);
-      doRam(s, u, action.path, events);
+      doTackle(s, u, action.path, events);
       if (s.units[u.id]) capture(s, u.at, u.owner, events);
       break;
     }

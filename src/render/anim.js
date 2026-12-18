@@ -94,9 +94,9 @@ export function buildAnim(before, after, action, events, { size, reduced = false
       if (e) { strike(action.unitId, before.units[action.unitId].at, at(e.unitId)); pop(e.unitId, at(e.unitId), `+${e.amount}`, GREEN); }
       break;
     }
-    case 'ram': {
+    case 'tackle': {
       const id = action.unitId, run = action.path.slice(0, -1), targetAt = action.path[action.path.length - 1];
-      const targetId = events.find(e => e.type === 'ram')?.targetId;
+      const targetId = events.find(e => e.type === 'tackle')?.targetId;
       glide(id, [before.units[id].at, ...run]);
       const pushed = events.find(e => e.type === 'pushed');
       const from = P(run[run.length - 1]), to = P(targetAt);

@@ -66,18 +66,18 @@ test('heal shows a green plus number on the patient', () => {
   assert.ok(texts.some(x => x.text === '+3' && x.color === '#34c759'));
 });
 
-// ---------- ram ----------
-test('ram: rugby runs up and takes the tile, the target slides one tile on', () => {
+// ---------- tackle ----------
+test('tackle: rugby runs up and takes the tile, the target slides one tile on', () => {
   const s = setup(['GGGGGGGG', 'WWWWWWWW']); s.tiles['1,1'].terrain = 'grass'; place(s, 'jogger', 0, '1,1');
   const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
-  const { anim } = run(s, { type: 'ram', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
+  const { anim } = run(s, { type: 'tackle', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
   const end = anim.frame(anim.duration);
   close(end.pos[r.id], px('3,0'), 'rugby'); close(end.pos[t.id], px('4,0'), 'target');
 });
-test('ram blocked: rugby bumps and ends in front of the target', () => {
+test('tackle blocked: rugby bumps and ends in front of the target', () => {
   const s = setup(['GGGGW', 'WWWWW']); s.tiles['1,1'].terrain = 'grass'; place(s, 'jogger', 0, '1,1');
   const r = place(s, 'rugby', 0, '0,0'); const t = place(s, 'tennis', 1, '3,0');
-  const { anim } = run(s, { type: 'ram', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
+  const { anim } = run(s, { type: 'tackle', unitId: r.id, path: ['1,0', '2,0', '3,0'] });
   const end = anim.frame(anim.duration);
   close(end.pos[r.id], px('2,0'), 'rugby'); close(end.pos[t.id] ?? px('3,0'), px('3,0'), 'target stays');
 });
