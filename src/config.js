@@ -75,11 +75,11 @@ export const UNITS = {
 for (const [id, v] of Object.entries(UNITS)) v.svg = `units/${id}.svg`;
 // Special abilities:
 // multiMove  – leftover move points can be used for further moves in the same turn.
-// marking        – rivals entering a neighbouring tile must stop there (man-marking).
+// marking    – rivals entering a neighbouring tile must stop there (man-marking).
 // ignoresMarking – walks through markings.
 // dazeOnHit  – after taking a fright: next own turn half movement and no play.
 // counter    – strikes back once when played from an adjacent tile and survives.
-// tackle        – plays by charging (>= 2 tiles run-up): pushes the target one tile on
+// tackle     – plays by charging (>= 2 tiles run-up): pushes the target one tile on
 //              and takes its place; if it cannot give way, stops in front of it.
 // climb      – hills, hilly forest and mountains cost 1 move; on a mountain: sight +2 and
 //              nothing blocks its throws; playing downhill: power +1, range +1.

@@ -129,6 +129,7 @@ function play(state) {
 
 $('btn-continue').onclick = () => {
   const s = loadGame();
+  if (s?.version === 1) { clearGame(); $('start-msg').textContent = 'Der Spielstand stammt aus einer älteren Version und wurde verworfen.'; show('start'); return; }
   if (s?.version !== 2 || !s.players || !s.units) { clearGame(); $('start-msg').textContent = 'Der Spielstand war beschädigt und wurde verworfen.'; show('start'); return; }
   play(s);
 };

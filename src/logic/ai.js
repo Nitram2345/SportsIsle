@@ -138,8 +138,8 @@ function candidates(c, u, moves = true) {
         score = effective(t, 'power');
         if (level.coordinated && c.own.some(o => o.id !== u.id && !o.hasMoved && !o.hasPlayed && !c.notes.done.includes(o.id) && c.targetsOf(o.id).includes(id))) score += 3;
       } else {
-        const dmg = fright(state, u, t);
-        score = dmg * hitChance(u, t) + (dmg >= t.motivation ? max : 0);
+        const scare = fright(state, u, t);
+        score = scare * hitChance(u, t) + (scare >= t.motivation ? max : 0);
       }
       score += level.focus * (1 - t.motivation / max) * 5;
       out.push({ score, action: { type: 'play', unitId: u.id, targetId: id } });
@@ -147,8 +147,8 @@ function candidates(c, u, moves = true) {
   }
   if (fresh) {
     for (const [id, path] of Object.entries(tackleTargets(state, u.id))) {
-      const t = state.units[id], dmg = fright(state, u, t), max = maxMotivation(t);
-      out.push({ score: dmg + (dmg >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'tackle', unitId: u.id, path } });
+      const t = state.units[id], scare = fright(state, u, t), max = maxMotivation(t);
+      out.push({ score: scare + (scare >= t.motivation ? max : 0) + level.focus * (1 - t.motivation / max) * 5, action: { type: 'tackle', unitId: u.id, path } });
     }
   }
   for (const id of healTargets(state, u.id)) {

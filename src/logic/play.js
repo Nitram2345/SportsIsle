@@ -119,7 +119,7 @@ export function doHeal(state, unit, targetId, events) {
   else unit.playsUsed = (unit.playsUsed ?? 0) + 1;   // started treating: no more moving
 }
 
-// Active calm: survivor with counter strikes back at an adjacent actor (free, once).
+// Fighting back: survivor with counter strikes back at an adjacent actor (free, once).
 export function counterStrike(state, actor, target, events) {
   if (state.units[target.id] && state.units[actor.id] && UNITS[target.type].counter && distance(actor.at, target.at) === 1) {
     events.push({ type: 'counter', unitId: target.id, targetId: actor.id });

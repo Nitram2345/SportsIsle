@@ -1,4 +1,4 @@
-// Follow-up after an play: optional free step(s), shape set by UNITS.follow (see config).
+// Follow-up after a play: optional free step(s), shape set by UNITS.follow (see config).
 // Directions use the real angle between tile centres, not the grid axes.
 import { UNITS, TERRAIN } from '../config.js';
 import { neighbors, parseKey, hexToPixel, distance } from './hex.js';
