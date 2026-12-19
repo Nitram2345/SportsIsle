@@ -153,13 +153,13 @@ async function openCampaign() {
   const row = (label, stars, open, fn) => {
     const b = document.createElement('button'); b.className = 'btn alt'; b.disabled = !open; b.onclick = fn;
     b.innerHTML = '<span></span><span></span>'; b.firstChild.textContent = label;
-    b.lastChild.textContent = open ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒';
+    b.lastChild.textContent = !open ? '🔒' : stars === null ? '' : '★'.repeat(stars) + '☆'.repeat(3 - stars);
     return b;
   };
   $('campaign-next').hidden = next < 0;
   $('campaign-next').onclick = () => playLevel(campaign[next].json, { campaignIndex: next });
   $('campaign-list').replaceChildren(...campaign.map((c, i) => row(`${i + 1}. ${c.level.title}`, status[i].stars, status[i].open, () => playLevel(c.json, { campaignIndex: i }))));
-  $('campaign-own').replaceChildren(...listLocalLevels().map(j => row(j.level?.title || j.name, progress[loadLevelSafe(j)?.key] ?? 0, true, () => playLevel(j, { campaignIndex: null }))));
+  $('campaign-own').replaceChildren(...listLocalLevels().map(j => row(j.level?.title || j.name, null, true, () => playLevel(j, { campaignIndex: null }))));
   $('campaign-own').previousElementSibling.hidden = !$('campaign-own').children.length;
 }
 const loadLevelSafe = j => { try { return loadLevel(j).level; } catch { return null; } };

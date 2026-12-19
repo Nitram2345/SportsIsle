@@ -51,3 +51,14 @@ test('newLevel: defaults for the editor, intro still missing', async () => {
   assert.deepEqual(l, { title: 'Insel', intro: '', slots: [null, 'amateur'], units: null, maxRank: 0, goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hashOverwrite: null });
   assert.ok(validateLevel(map, l).some(e => /Einleitung/.test(e)));
 });
+
+test('validateLevel: retire needs a computer rival', () => {
+  const { map, level } = loadLevel(sample());
+  level.goal = { type: 'retire', tiles: [] };
+  assert.ok(validateLevel(map, level).some(e => /Computer-Gegner/.test(e)));
+});
+test('hash: omitted optional fields hash like their editor defaults', () => {
+  const f = sample(), { units, maxRank, stars, rounds, ...bare } = f.level;
+  const full = { ...f, level: { ...f.level, units: units ?? null, maxRank: maxRank ?? 3 } };
+  assert.equal(levelHash({ ...f, level: { ...bare, stars, rounds } }), levelHash(full));
+});

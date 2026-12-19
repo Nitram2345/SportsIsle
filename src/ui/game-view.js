@@ -339,13 +339,22 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
   }
 
   // ---------- turn flow ----------
+  // centre on all own units and facilities; the first time, zoom out (not below 0.5) until they fit
+  let fitted = false;
   function focusCurrent() {
     const pid = state.current;
-    const u = Object.values(state.units).find(x => x.owner === pid);
-    const at = u?.at ?? Object.keys(state.facilities).find(k => state.facilities[k].owner === pid);
-    if (!at) return;
-    const [c, r] = parseKey(at), p = hexToPixel(c, r, HEX_SIZE);
-    centerOn(camera, p.x, p.y, canvas.clientWidth, canvas.clientHeight);
+    const keys = [...Object.values(state.units).filter(x => x.owner === pid).map(x => x.at),
+      ...Object.keys(state.facilities).filter(k => state.facilities[k].owner === pid)];
+    if (!keys.length) return;
+    const ps = keys.map(k => { const [c, r] = parseKey(k); return hexToPixel(c, r, HEX_SIZE); });
+    const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    if (!fitted) {
+      fitted = true;
+      const pad = HEX_SIZE * 4, fit = Math.min(canvas.clientWidth / (x1 - x0 + pad), (canvas.clientHeight - 180) / (y1 - y0 + pad));
+      camera.zoom = Math.max(0.5, Math.min(camera.zoom, fit));
+    }
+    centerOn(camera, (x0 + x1) / 2, (y0 + y1) / 2, canvas.clientWidth, canvas.clientHeight);
   }
 
   function handoff() {

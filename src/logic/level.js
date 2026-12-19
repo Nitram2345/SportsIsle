@@ -19,7 +19,9 @@ function cyrb53(str) {
 
 // Progress key source: map + level rules, without texts, id, name, author, hash, hashOverwrite.
 export function levelHash(f) {
-  const { title, intro, ...rules } = f.level ?? {};
+  // defaults filled in, so a hand-written file without optional fields hashes like its editor round trip
+  const { title, intro, ...rest } = f.level ?? {};
+  const rules = { ...rest, units: rest.units ?? null, maxRank: rest.maxRank ?? 3, rounds: rest.rounds ?? null, stars: rest.stars ?? null };
   const { width, height, terrain, roads, buildings, specials, starts } = f;
   return cyrb53(canon({ width, height, terrain, roads, buildings, specials, starts, level: rules }));
 }
@@ -74,6 +76,7 @@ export function validateLevel(map, level) {
       else if (tiles.length < n) errs.push('Zu wenige Zielfelder für alle Einheiten.');
     } else {
       for (const k of tiles) if (!BUILDINGS[map.tiles[k]?.building]?.takeable) errs.push(`Zielfeld ${k} ist keine Sportstätte.`);
+      if (goal.type === 'takeOver') for (const k of tiles) if (human?.facilities.includes(k)) errs.push(`Zielfeld ${k}: Diese Sportstätte gehört dem Menschen schon am Anfang.`);
       if (goal.type === 'hold') {
         for (const k of tiles) if (!human?.facilities.includes(k)) errs.push(`Zielfeld ${k}: Die Sportstätte muss am Anfang dem Menschen gehören.`);
         if (!Number.isInteger(goal.until) || goal.until < 1) errs.push('Durchhalten braucht eine Runde (bis Runde ...).');
@@ -81,6 +84,7 @@ export function validateLevel(map, level) {
       }
     }
   }
+  if (goal.type === 'retire' && !level.slots.some(s => s !== null)) errs.push('Für dieses Ziel braucht es mindestens einen Computer-Gegner.');
   if (goal.type !== 'retire' && !level.rounds) errs.push('Das Level braucht ein Limit für die Runden.');
   if (level.stars) {
     const [three, two] = level.stars;
