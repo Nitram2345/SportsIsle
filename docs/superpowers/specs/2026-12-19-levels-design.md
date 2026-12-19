@@ -62,6 +62,8 @@ The work is split into steps. **This document covers step 1 (level format, level
 - Rules in the logic (approach A).
 - `reach`: the level editor decides who has to reach the flag: **all start units** of the human, or **only the torch bearer**. Either way the level is lost if one of these units gives up on the way.
 - **Torch bearer:** a new unit, a jogger at the National rank with its own look (torch in hand). It cannot be produced, only placed by the author, and it can play like a jogger.
+- **Order and progress:** the level number is the position in `levels/index.json`. New levels can be inserted anywhere later. Players catch up on new levels and solved ones stay solved. That's why progress is keyed by a **hash of the level**, not by number or id.
+- **Hash only over what matters for play** (option a): map, starting line-up, opponents, allowed units, maxRank, goal, rounds, star thresholds. Not included: title, intro, author, name, id, `hash`, `hashOverwrite`. The hash value is stored in the file under `"hash"`. An optional field `"hashOverwrite"` lets the author fix a hash, so a level can be changed without players having to replay it.
 - Getting levels into the game: the user exports the level from the editor and hands over the file. Claude puts it into `levels/`, adds it to `levels/index.json` and the `sw.js` SHELL, and commits. To fix things later, the editor with `?debug` can open bundled levels. A level keeps its `id` (stars hang on it).
 
 ## Design
@@ -81,7 +83,9 @@ Same fields as a map file (`format`, `id`, `name`, `author`, `width`, `height`, 
   "goal": { "type": "reach", "who": "all", "tiles": [[9, 4], [9, 5]] },
   "rounds": 12,
   "stars": [6, 9]
-}
+},
+"hash": "3f9a1c07b2e4d",
+"hashOverwrite": null
 ```
 
 - `kind` is missing or `"map"` for map files, `"level"` for levels. `format` stays 1, since map files don't change.
@@ -90,6 +94,9 @@ Same fields as a map file (`format`, `id`, `name`, `author`, `width`, `height`, 
 - Facilities are not limited by a list. Facilities that are not available simply aren't placed on the map. This is my call, because placing them on the map already says everything.
 - `maxRank` (0–3): highest rank reachable through production, promotion or merging (also the canoe size through merging; see builder). Missing = 3.
 - `goal`, see goal types. `rounds`: round limit (optional; missing = no limit, which the editor only allows for `retire`). `stars: [three, two]`: winning by round ≤ `three` gives 3 stars, ≤ `two` gives 2 stars, otherwise 1. Missing = every win gives 3 stars. A `hold` level has no star thresholds (you can only win at the end of round `until`), so it always gives 3 stars and the editor hides the star fields. My call.
+- `hash`: computed by `levelHash(file)` (`src/logic/level.js`), synchronous and deterministic. Canonical JSON (sorted keys) over `width`, `height`, `terrain`, `roads`, `buildings`, `specials`, `starts` and `level` without `title`/`intro`, then a 53-bit string hash (cyrb53) as hex. My call: no async crypto in the pure logic, and collisions don't matter at a few hundred levels. The editor writes `hash` on every save/export. A test checks that every bundled level's stored `hash` matches the computed one (catches hand edits).
+- `hashOverwrite` (optional, string): if set, it counts as the level's progress key instead of `hash`. Typical use: the author changes the map slightly and enters the old hash as `hashOverwrite`, so players keep their stars. Never part of the hash calculation.
+- **Progress key** of a level = `hashOverwrite ?? levelHash(file)` (computed at load time, so it doesn't depend on a stored value that might be wrong).
 - The player names in the level are fixed: the human is "Du", computers get the name of their level (e.g. "Club Spieler"). Colours are the first `PLAYER_COLORS` in order. My call.
 
 ### Goal types (table in `src/logic/level.js`)
@@ -133,7 +140,7 @@ Win: event `levelWon { stars }`. Loss: event `levelLost { reason }`, where `reas
 - "Neue Map" asks: **Map or level**. Levels are created in level mode. An existing map can be turned into a level ("Als Level speichern" creates a copy with `kind: "level"`). Never the other way around.
 - In level mode there is an extra tool group **"Level"**:
   - **Ziel-Felder**: tapping toggles a tile as a goal tile (flag drawn on the map).
-  - **Level-Einstellungen** (panel): title, intro (text field), goal type, `until` for `hold`, round limit, star thresholds, `maxRank`, checkboxes for allowed units (grouped like the facility menu), and per start point human/computer level.
+  - **Level-Einstellungen** (panel): shows the current hash (read only) and a field for `hashOverwrite` (author mode, with the hint "nur ausfüllen, wenn Spieler ihren Fortschritt behalten sollen"); title, intro (text field), goal type, `until` for `hold`, round limit, star thresholds, `maxRank`, checkboxes for allowed units (grouped like the facility menu), and per start point human/computer level.
 - Goal tiles are drawn with a flag in the editor **and** in the game (renderer, only when `state.level` is set), so children can see the goal.
 - Test play in level mode starts the level directly (intro → game). No "Neues Spiel" screen.
 - Storage: own levels go into a separate store `si.levels` (like `si.maps`), so they never show up as maps. Export/import: a file with `kind: "level"` opens in level mode, a map file in map mode. When a level with the same `id` is imported, the editor asks "Vorhandenes Level ersetzen?" (yes = keep the id, no = new id), instead of renaming silently.
@@ -146,13 +153,14 @@ Win: event `levelWon { stars }`. Loss: event `levelLost { reason }`, where `reas
 - Level list screen:
   - one row per level: number, title, stars (☆/★), lock 🔒 if not yet unlocked
   - below that, a section **"Eigene Levels"** with levels from `si.levels`, always unlocked and with no stars saved (my call: nice for testing, no extra effort)
-  - unlocking: level 1 is always open, level n opens once n−1 has ≥ 1 star
+  - unlocking: a level is open if it is solved (≥ 1 star) or its predecessor is solved; level 1 is always open. Example: level 5 is inserted later and the player is at 12 → 5 (catch up) and 13 are open, 6–12 stay solved.
+  - At the top, the button **"Weiter"** jumps to the first unsolved level in order.
   - tap → intro dialog (title, intro, goal as a short line plus "Los geht's") → game
 - During the game, the HUD shows the goal in a short form (e.g. "🏁 Ziel: alle zur Fahne · Runde 4/12"). Tapping "Ziel" shows the intro again. My call on how exactly it looks.
 - End screen:
   - win: "Geschafft!" with 1–3 stars, buttons "Weiter" (next level, if any), "Nochmal", "Levelauswahl"
   - loss: reason in one sentence ("Die Runden sind um." / "Alle deine Spieler haben aufgegeben." / "Deine Sportstätte wurde übernommen." / "Ein Spieler hat unterwegs aufgegeben."), buttons "Nochmal", "Levelauswahl"
-- Progress: `si.progress = { [levelId]: bestStars }`, only bundled levels, the best result counts. It is also saved when a level that was continued via "Weiter" ends (the state knows `level.id`).
+- Progress: `si.progress = { [progressKey]: bestStars }`, only bundled levels, the best result counts. It is also saved when a level that was continued via "Weiter" ends (the state stores the progress key in `state.level.key`).
 - Multiplayer: in "Neues Spiel", levels with ≥ 1 star and ≥ 2 starts appear in the map list as "⭐ <title>". They play like a map: map, starting line-up and `units`/`maxRank` apply, the goal is the classic one (all rivals give up), and human/computer is chosen as usual. State without a goal: `state.level = { units, maxRank }` without `goal`, so `checkLevel` doesn't apply.
 
 ### Sample levels
