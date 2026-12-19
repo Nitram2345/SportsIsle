@@ -181,6 +181,9 @@ export const RANK_BONUS = {
   lifeguard: [{}, { range: 1 }, { carry: 1 }, { range: 1, hurtAdjacent: 1 }],   // carry: extra seats
 };
 
+// Torch bearer: a jogger at National rank values, placed by level authors only (no facility produces it).
+UNITS.torchbearer = { ...UNITS.jogger, name: 'Fackelträger', motivation: Math.round(UNITS.jogger.motivation * RANK_FACTOR ** 2), power: Math.round(UNITS.jogger.power * RANK_FACTOR ** 2), ranked: false, svg: 'units/torchbearer.svg' };
+
 // Computer players. randomness: share of decisions taken at random; idleChance: a unit just stays;
 // mergeChance: merge/promote an adjacent partner; memory: remembers rivals seen earlier;
 // mapKnown: knows all terrain; follow: uses follow-up steps; danger: weight of threat on a tile;

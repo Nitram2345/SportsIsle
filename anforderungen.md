@@ -140,6 +140,7 @@ Alle Einheiten gibt es in männlicher, weiblicher und diverser Darstellung mit z
 | Tennisspieler | Tennisanlage | 10 | 5 | 2 | 3 | 2 | 2 | 2 | Berg, Hügel, Gebäude | |
 | Hockeyspieler | Hockeyplatz | 10 | 7 | 2 | 3 | 2 | 3 | 2 (im Wald 1) | Wald, Hügel, Dünen, Berg, Gebäude | 🧱 Manndeckung |
 | Jogger | Park | 6 | 1 | 1 | 6 | 4 | 2 | 1 | – | 🔁 mehrmals ziehen; Tritt nur vor dem ersten Schritt; 🛤️ Wege anlegen |
+| Fackelträger | – (nur Level-Autor) | 12 | 2 | 1 | 6 | 4 | 2 | 1 | – | Jogger auf Rang National, nur vom Level-Autor gesetzt, nicht produzierbar |
 | Fußballer | Fußballplatz | 10 | 5 | 2 | 4 | 2 | 2 | 2 | Berg, Hügel, Gebäude | 🧱 Manndeckung; 🤕 angeschlagen nach Treffer |
 | Karateka | Dojo | 12 | 5 | 4 | 2 | 2 | 3 | 1 | – | 🥋 Konter |
 | Rugbyspieler | Rugbyplatz | 12 | 4 | 4 | 3 | 2 | 3 | – | – | 🏉 Tackling; ignoriert Manndeckungen |

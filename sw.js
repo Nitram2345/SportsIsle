@@ -47,6 +47,7 @@ const SHELL = [
   'units/swimmer.svg',
   'units/tabletennis.svg',
   'units/tennis.svg',
+  'units/torchbearer.svg',
   'facilities/boathouse.svg',
   'facilities/dojo.svg',
   'facilities/golf.svg',
