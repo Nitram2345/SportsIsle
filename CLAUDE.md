@@ -45,6 +45,7 @@ A data-driven, turn-based strategy game (TBS) for mobile (PWA) on a hex grid, co
     - [ ] Units: Golfer, Tennis, Hockey, Jogger; facilities produce units
     - [ ] Map editor, map files, bundled maps
     - [ ] PWA manifest & service worker
+    - [ ] Single-player levels and campaign
 - [ ] **Phase 2: Expansion**
     - [ ] Building facilities / economy
     - [ ] More units and abilities (Heal, Repair, Buffs, AOE)

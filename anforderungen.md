@@ -250,6 +250,12 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 - **Verloren:** `out` (der Mensch hat aufgegeben), `lostUnit` (eine Einheit bei `reach` hat aufgegeben), `lostFacility` (bei `hold` übernimmt ein Gegner), `rounds` (erst zu Beginn der Runde `rounds`+1).
 - Nur bei `retire` beendet der klassische Sieg das Spiel; sonst zählt allein das Ziel.
 
+### Kampagne
+- **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json` (erster-lauf, erster-sieg, uebernahme, fackellauf). Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste.
+- **Freischalten:** Ein Level ist offen, wenn alle Level davor mindestens einen Stern haben; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
+- **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
+- **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
+
 ## 9. Bedienung (Spiel)
 
 - Tippen wählt aus, Wischen verschiebt, zwei Finger zoomen (Maus: Ziehen, Mausrad).
