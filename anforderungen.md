@@ -239,6 +239,15 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 ### Map-Editor
 Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Sonderfeld, Startpunkt), Startaufstellung je Startpunkt, Sportstätten einem Start zuordnen. Seichtes Wasser wird automatisch gezogen. Export als Datei, Import über Dateiauswahl (fehlerhafte Dateien werden mit Meldung abgelehnt), Testspiel. Eigene Maps werden lokal gespeichert, neue/importierte Maps bekommen eine eindeutige ID.
 
+## 8a. Levels (Einzelspieler)
+
+Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prüft `apply()` das Ziel (`src/logic/goals.js`). Danach steht `state.result` und weitere Aktionen werden abgelehnt.
+
+- **Ziele:** `retire` (alle anderen geben auf), `reach` (alle Start-Einheiten oder nur der Fackelträger stehen auf Zielfeldern; Passagiere zählen auf dem Feld ihres Trägers; zusammengelegte Einheiten werden weiterverfolgt), `takeOver` (alle Ziel-Sportstätten gehören dem Menschen), `hold` (nach Runde `until` gehören sie ihm noch).
+- **Sterne:** Sieg bis Runde `stars[0]` = 3 Sterne, bis `stars[1]` = 2, sonst 1; ohne `stars` und bei `hold` immer 3. Ein Sieg in der letzten Runde zählt.
+- **Verloren:** `out` (der Mensch hat aufgegeben), `lostUnit` (eine Einheit bei `reach` hat aufgegeben), `lostFacility` (bei `hold` übernimmt ein Gegner), `rounds` (erst zu Beginn der Runde `rounds`+1).
+- Nur bei `retire` beendet der klassische Sieg das Spiel; sonst zählt allein das Ziel.
+
 ## 9. Bedienung (Spiel)
 
 - Tippen wählt aus, Wischen verschiebt, zwei Finger zoomen (Maus: Ziehen, Mausrad).

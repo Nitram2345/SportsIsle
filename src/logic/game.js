@@ -9,6 +9,7 @@ import { doTackle } from './tackle.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
+import { checkLevel } from './goals.js';
 
 const pick = (state, list) => list[Math.floor(random(state) * list.length)];
 
@@ -232,8 +233,8 @@ function endTurn(state, events) {
 const getUnit = (s, id) => s.units[id] ?? (() => { throw new Error('Einheit nicht gefunden.'); })();
 
 export function apply(state, action) {
-  if (state.winner !== null) throw new Error('Das Spiel ist vorbei.');
-  const s = structuredClone(state), events = [];
+  if (state.winner !== null || state.result) throw new Error('Das Spiel ist vorbei.');
+  const s = structuredClone(state), events = [], round = state.round;
   // a follow-up offer is good for the very next action only
   const follow = s.follow; s.follow = null;
   switch (action?.type) {
@@ -281,6 +282,7 @@ export function apply(state, action) {
     default: throw new Error(`Unbekannte Aktion: ${action?.type}`);
   }
   checkElimination(s, events);
+  checkLevel(s, events, round);
   return { state: s, events };
 }
 
@@ -292,7 +294,7 @@ export function checkElimination(state, events) {
     if (!hasUnit && !hasFacility) { p.alive = false; events.push({ type: 'eliminated', player: pid }); }
   });
   const alive = state.players.map((p, i) => p.alive ? i : -1).filter(i => i >= 0);
-  if (alive.length === 1 && state.winner === null) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
+  if (alive.length === 1 && state.winner === null && (!state.level?.goal || state.level.goal.type === 'retire')) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
 }
 
 // Own units of the current player that have neither moved nor played yet ("next unit").
