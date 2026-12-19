@@ -32,13 +32,20 @@ async function loadIndex() {
 }
 async function allMaps() {
   if (!bundled.length) await loadIndex();
+  await loadCampaign();
+  const progress = loadProgress();
+  // solved bundled levels with 2+ starts are also playable as multiplayer maps (classic goal)
+  const solved = campaign.filter(c => progress[c.level.key] > 0 && c.json.starts.length >= 2)
+    .map(c => ({ id: 'level:' + c.level.key, name: '⭐ ' + c.level.title, source: 'level', json: c.json, players: { min: 2, max: c.json.starts.length }, width: c.json.width, height: c.json.height }));
   return [
     ...bundled.map(e => ({ id: e.id, name: e.name, source: 'bundled', file: e.file, players: e.players, width: e.width, height: e.height })),
+    ...solved,
     ...listLocalMaps().map(j => ({ id: 'local:' + j.id, name: j.name + ' (eigene)', source: 'local', json: j, players: { min: 2, max: j.starts.length }, width: j.width, height: j.height })),
   ];
 }
 async function fetchMap(entry) {
-  const json = entry.source === 'local' ? entry.json : await (await fetch('maps/' + entry.file)).json();
+  const json = entry.source === 'local' || entry.source === 'level' ? entry.json : await (await fetch('maps/' + entry.file)).json();
+  ng.level = entry.source === 'level' ? loadLevel(json).level : null;
   return loadMap(json);
 }
 
@@ -122,7 +129,7 @@ $('new-start').onclick = () => {
   if (!ng.map) return;
   const players = [...$('new-players').querySelectorAll('.player-row')].map((r, i) => ({ name: r.querySelector('input').value.trim() || `Spieler ${i + 1}`, color: r.querySelector('.color').value, ai: r.querySelector('.ai').value || null }));
   if (new Set(players.map(p => p.color)).size !== players.length) { alert('Jeder Spieler braucht eine eigene Farbe.'); return; }
-  try { play(createGame(ng.map, players, { seed: ng.seed, startSlots: ng.slots })); }
+  try { play(createGame(ng.map, players, { seed: ng.seed, startSlots: ng.slots, ...(ng.level && { level: { units: ng.level.units, maxRank: ng.level.maxRank } }) })); }
   catch (err) { $('new-map-info').textContent = err.message; }
 };
 
