@@ -14,6 +14,7 @@ const SHELL = [
   'src/logic/follow.js',
   'src/logic/game.js',
   'src/logic/hex.js',
+  'src/logic/level.js',
   'src/logic/map.js',
   'src/logic/merge.js',
   'src/logic/movement.js',
