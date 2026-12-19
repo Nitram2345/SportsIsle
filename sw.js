@@ -12,6 +12,7 @@ const SHELL = [
   'src/logic/ai.js',
   'src/logic/play.js',
   'src/logic/follow.js',
+  'src/logic/campaign.js',
   'src/logic/game.js',
   'src/logic/goals.js',
   'src/logic/hex.js',
