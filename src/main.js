@@ -7,7 +7,7 @@ import { createRenderer } from './render/renderer.js';
 import { preloadSvgs } from './render/sprites.js';
 import { startGameView } from './ui/game-view.js';
 import { loadGame, clearGame, listLocalMaps, saveLocalMap, listLocalLevels, loadProgress, saveStars } from './storage.js';
-import { loadLevel, levelGame } from './logic/level.js';
+import { loadLevel, levelGame, saveLevel, isLevelFile } from './logic/level.js';
 import { levelStatus, firstUnsolved } from './logic/campaign.js';
 
 const $ = id => document.getElementById(id);
@@ -197,6 +197,12 @@ $('import-file').onchange = async e => {
   if (!file) return;
   try {
     const json = JSON.parse(await file.text());
+    if (isLevelFile(json)) {
+      const ed = await loadEditor();
+      const { map, level } = ed.prepareLevelImport(json);
+      $('start-msg').textContent = `Level „${level.title || map.meta.name}" importiert.`;
+      return openEditor(map, level);
+    }
     const map = loadMap(json);
     map.meta.id = uniqueMapId(map.meta.id, listLocalMaps().map(m => m.id));
     saveLocalMap(saveMap(map));
@@ -207,13 +213,16 @@ $('import-file').onchange = async e => {
 };
 
 let editorModule = null;
-async function openEditor(map = null) {
-  editorModule ??= await import('./ui/editor-view.js').catch(() => null);
+const loadEditor = async () => editorModule ??= await import('./ui/editor-view.js');
+async function openEditor(map = null, level = null) {
+  await loadEditor().catch(() => null);
   if (!editorModule) { $('start-msg').textContent = 'Editor kommt bald.'; show('start'); return; }
   editorModule.startEditorView(map, {
-    renderer, canvas, show,
+    renderer, canvas, show, level,
     onExit: () => show('start'),
-    onTestPlay: m => { saveLocalMap(editorModule.toJson(m)); ng.preselect = 'local:' + m.meta.id; show('new'); },
+    onTestPlay: (m, lv) => {
+      if (lv) return playLevel(saveLevel(m, lv), { campaignIndex: null, back: ['Zurück zum Editor', () => openEditor(m, lv)] });
+      saveLocalMap(editorModule.toJson(m)); ng.preselect = 'local:' + m.meta.id; show('new'); },
   });
 }
 const openEditorWith = map => openEditor(map);

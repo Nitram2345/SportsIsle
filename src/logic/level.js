@@ -98,3 +98,8 @@ export const levelPlayers = level => level.slots.map((id, i) => id === null
 
 export const levelGame = (map, level, seed) =>
   createGame(map, levelPlayers(level), { seed, startSlots: map.starts.map((_, i) => i), level });
+
+export const newLevel = map => ({
+  title: map.meta.name, intro: '', slots: map.starts.map((_, i) => i === 0 ? null : 'amateur'), units: null, maxRank: 0,
+  goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hashOverwrite: null,
+});

@@ -41,3 +41,13 @@ test('validateLevel: one human, known ids, goal tiles, rounds and stars', () => 
 test('levelPlayers: human is "Du", computers named by level', () => {
   assert.deepEqual(levelPlayers({ slots: [null, 'club'] }).map(p => [p.name, p.ai]), [['Du', null], ['Club Spieler', 'club']]);
 });
+
+test('newLevel: defaults for the editor, intro still missing', async () => {
+  const { newLevel } = await import('../src/logic/level.js');
+  const { createEmptyMap } = await import('../src/logic/map.js');
+  const map = createEmptyMap({ id: 'x', name: 'Insel', width: 6, height: 6 });
+  map.starts.push({ at: '0,0', units: ['jogger'], facilities: [] }, { at: '5,5', units: ['jogger'], facilities: [] });
+  const l = newLevel(map);
+  assert.deepEqual(l, { title: 'Insel', intro: '', slots: [null, 'amateur'], units: null, maxRank: 0, goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hashOverwrite: null });
+  assert.ok(validateLevel(map, l).some(e => /Einleitung/.test(e)));
+});
