@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../src/logic/game.js';
 import { loadLevel, levelGame } from '../src/logic/level.js';
-import { starsFor } from '../src/logic/goals.js';
+import { starsFor, goalLine } from '../src/logic/goals.js';
 import { neighbors } from '../src/logic/hex.js';
 import { sample, place, exploreAll } from './helpers.js';
 
@@ -157,4 +157,13 @@ test('after the result no action is accepted', () => {
   const { state } = move(s, g.id, '3,0');
   assert.ok(state.result.won);
   assert.throws(() => apply(state, { type: 'endTurn' }), /vorbei/);
+});
+
+test('goalLine texts', () => {
+  const L = (goal, rounds = null) => ({ goal, rounds });
+  assert.equal(goalLine(L({ type: 'retire' }), 1), '🏁 Alle anderen sollen aufgeben');
+  assert.equal(goalLine(L({ type: 'reach' }, 10), 3), '🏁 Alle zur Fahne · Runde 3/10');
+  assert.equal(goalLine(L({ type: 'reach', who: 'torch' }), 1), '🏁 Fackel zur Fahne');
+  assert.equal(goalLine(L({ type: 'takeOver' }), 1), '🏁 Sportstätte übernehmen');
+  assert.equal(goalLine(L({ type: 'hold', until: 8 }, 8), 2), '🏁 Sportstätte halten bis Runde 8 · Runde 2/8');
 });

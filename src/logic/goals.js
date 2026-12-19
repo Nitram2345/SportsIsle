@@ -39,3 +39,12 @@ export function checkLevel(state, events, round = state.round) {
     state.result = { won: true, stars }; events.push({ type: 'levelWon', stars });
   } else if (L.rounds && state.round > L.rounds) lose('rounds');
 }
+
+const GOAL_TEXT = {
+  retire: () => 'Alle anderen sollen aufgeben',
+  reach: g => g.who === 'torch' ? 'Fackel zur Fahne' : 'Alle zur Fahne',
+  takeOver: () => 'Sportstätte übernehmen',
+  hold: g => `Sportstätte halten bis Runde ${g.until}`,
+};
+// HUD / intro line; level is the runtime level or state.level
+export const goalLine = (level, round) => `🏁 ${GOAL_TEXT[level.goal.type](level.goal)}` + (level.rounds ? ` · Runde ${round}/${level.rounds}` : '');
