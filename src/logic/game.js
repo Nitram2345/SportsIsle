@@ -24,13 +24,14 @@ export function spawnUnit(state, type, owner, at) {
   return unit;
 }
 
-export function createGame(map, players, { seed, startSlots }) {
+// level (optional): runtime level from loadLevel (goal game) or { units, maxRank } (multiplayer rules only).
+export function createGame(map, players, { seed, startSlots, level = null }) {
   // only what would corrupt the state; full playability check is validateMap (UI)
   for (const slot of startSlots) for (const k of map.starts[slot].facilities)
     if (!BUILDINGS[map.tiles[k]?.building]?.takeable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
   const { width, height } = map.meta;
   const state = {
-    version: 2, rng: seed | 0, mapId: map.meta.id, width, height,
+    version: 3, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
     players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null })),
     current: 0, round: 1, winner: null,
@@ -45,6 +46,12 @@ export function createGame(map, players, { seed, startSlots }) {
     const free = freeTilesNear(state, s.at, s.units.length);
     s.units.forEach((type, i) => { if (free[i]) spawnUnit(state, type, pid, free[i]); });
   });
+  if (level?.goal) {
+    const human = startSlots.indexOf(level.slots.indexOf(null)), { goal } = level;
+    const mine = Object.values(state.units).filter(u => u.owner === human);
+    const escort = goal.type !== 'reach' ? [] : (goal.who === 'torch' ? mine.filter(u => u.type === 'torchbearer') : mine).map(u => u.id);
+    state.level = { key: level.key, title: level.title, intro: level.intro, goal: structuredClone(goal), rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, human, escort };
+  } else if (level) state.level = { units: level.units ?? null, maxRank: level.maxRank ?? 3 };
   startTurn(state, 0, []);
   return state;
 }
@@ -145,8 +152,9 @@ export function productionTime(state, pid, unitType, rank = 0) {
 // (true in old saves = 1); canoes: unlocked[pid][canoeN] = true after the first manual merge.
 const unlockedRank = (state, pid, type) => { const v = state.unlocked?.[pid]?.[type]; return v === true ? 1 : v ?? 0; };
 export const canProduceRank = (state, pid, unitType, rank = 0) =>
-  rank === 0 ? (!UNITS[unitType]?.paddlers || UNITS[unitType].paddlers === 1 || !!state.unlocked?.[pid]?.[unitType])
-    : !!UNITS[unitType]?.ranked && rank <= unlockedRank(state, pid, unitType);
+  (!state.level?.units || state.level.units.includes(unitType)) && rank <= (state.level?.maxRank ?? 3) &&
+  (rank === 0 ? (!UNITS[unitType]?.paddlers || UNITS[unitType].paddlers === 1 || !!state.unlocked?.[pid]?.[unitType])
+    : !!UNITS[unitType]?.ranked && rank <= unlockedRank(state, pid, unitType));
 
 // What a facility can build for this player right now: [{ unitType, rank, time }].
 export function productionOptions(state, pid, at) {

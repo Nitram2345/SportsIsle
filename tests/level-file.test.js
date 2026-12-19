@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isLevelFile, levelHash, loadLevel, saveLevel, validateLevel, levelPlayers } from '../src/logic/level.js';
-
-export const sample = () => ({
-  format: 1, kind: 'level', id: 'test', name: 'Test', author: 'a', width: 6, height: 4,
-  players: { min: 2, max: 1 },
-  terrain: ['GGGGGG', 'GGGGGG', 'GGGGGG', 'GGGGGG'], roads: [], buildings: [], specials: [],
-  starts: [{ at: [0, 0], units: ['golfer', 'jogger'], facilities: [] }],
-  level: { title: 'Test', intro: 'Lauf zur Fahne.', slots: [null], goal: { type: 'reach', who: 'all', tiles: [[5, 3], [4, 3]] }, rounds: 10, stars: [4, 7] },
-});
+import { sample } from './helpers.js';
 
 test('hash ignores texts, id, hash and hashOverwrite, but not the map', () => {
   const a = sample(), h = levelHash(a);

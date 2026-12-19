@@ -23,7 +23,7 @@ export function mergeTargets(state, unitId) {
 
 export function promoteTargets(state, unitId) {
   const u = state.units[unitId];
-  if (!mine(state, u) || !UNITS[u.type].ranked || (u.rank ?? 0) >= RANKS.length - 1) return [];
+  if (!mine(state, u) || !UNITS[u.type].ranked || (u.rank ?? 0) >= Math.min(RANKS.length - 1, state.level?.maxRank ?? 3)) return [];
   // carriers: all passengers of both must fit into the promoted unit
   const fits = o => cargoOf(u).length + cargoOf(o).length <= (UNITS[u.type].carry ? seats({ ...o, rank: (o.rank ?? 0) + 1 }) : 0);
   return partners(state, u, o => o.type === u.type && (o.rank ?? 0) === (u.rank ?? 0) && fits(o));
