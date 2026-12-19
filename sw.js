@@ -67,6 +67,7 @@ const SHELL = [
   'facilities/tennis.svg',
   'facilities/tower.svg',
   'maps/index.json',
+  'levels/index.json',
 ];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -75,6 +76,8 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   // bundled maps listed in maps/index.json
   const index = await (await cache.match('maps/index.json')).json();
   await cache.addAll(index.map(m => 'maps/' + m.file));
+  const levels = await (await cache.match('levels/index.json')).json();
+  await cache.addAll(levels.map(l => 'levels/' + l.file));
   await self.skipWaiting();
 })()));
 

@@ -1,0 +1,66 @@
+{
+ "format": 1,
+ "id": "erster-lauf",
+ "name": "Der erste Lauf",
+ "author": "Sports Isle",
+ "width": 10,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGLGGGGG",
+  "GGGGLGGGGG",
+  "GGGGLGGGGG",
+  "GGGGLGGGGG",
+  "GGGGGGFGGG",
+  "GGGFGGFGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    1
+   ],
+   "units": [
+    "golfer",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der erste Lauf",
+  "intro": "Bring beide Spieler zu den Fahnen am Rand. Der See ist im Weg – geh außen herum!",
+  "slots": [
+   null
+  ],
+  "units": null,
+  "maxRank": 3,
+  "goal": {
+   "type": "reach",
+   "tiles": [
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     3
+    ]
+   ],
+   "who": "all"
+  },
+  "rounds": 10,
+  "stars": [
+   4,
+   6
+  ]
+ },
+ "hash": "1d9563c0ce9034"
+}

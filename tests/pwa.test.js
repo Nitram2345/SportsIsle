@@ -8,7 +8,7 @@ const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isD
 test('service worker caches every app file', () => {
   const sw = readFileSync('sw.js', 'utf8');
   const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
-  const files = ['index.html', 'style.css', 'manifest.json', ...['src', 'units', 'facilities', 'icons'].flatMap(walk), 'maps/index.json'];
+  const files = ['index.html', 'style.css', 'manifest.json', ...['src', 'units', 'facilities', 'icons'].flatMap(walk), 'maps/index.json', 'levels/index.json'];
   for (const f of files) assert.ok(shell.includes(f), `missing in SHELL: ${f}`);
   for (const f of shell) if (f !== './') assert.ok(files.includes(f), `SHELL lists unknown file: ${f}`);
 });
