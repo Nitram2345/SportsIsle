@@ -64,7 +64,7 @@ The work is split into steps. **This document covers step 1 (level format, level
 - **Torch bearer:** a new unit, a jogger at the National rank with its own look (torch in hand). It cannot be produced, only placed by the author, and it can play like a jogger.
 - **Order and progress:** the level number is the position in `levels/index.json`. New levels can be inserted anywhere later. Players catch up on new levels and solved ones stay solved. That's why progress is keyed by a **hash of the level**, not by number or id.
 - **Hash only over what matters for play** (option a): map, starting line-up, opponents, allowed units, maxRank, goal, rounds, star thresholds. Not included: title, intro, author, name, id, `hash`, `hashOverwrite`. The hash value is stored in the file under `"hash"`. An optional field `"hashOverwrite"` lets the author fix a hash, so a level can be changed without players having to replay it.
-- Getting levels into the game: the user exports the level from the editor and hands over the file. Claude puts it into `levels/`, adds it to `levels/index.json` and the `sw.js` SHELL, and commits. To fix things later, the editor with `?debug` can open bundled levels. A level keeps its `id` (stars hang on it).
+- Getting levels into the game: the user exports the level from the editor and hands over the file. Claude puts it into `levels/`, adds it to `levels/index.json` and the `sw.js` SHELL, and commits. To fix things later, the editor with `?debug` can open bundled levels. A level keeps its `id` (file name, editor); progress hangs on the hash.
 
 ## Design
 
