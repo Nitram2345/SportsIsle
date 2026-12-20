@@ -137,6 +137,6 @@ test('discovery stop keeps leftover points for every unit type', () => {
   const u = move(s, t.id, ['1,0', '2,0', '3,0']).state.units[t.id];
   assert.equal(u.at, '2,0'); assert.equal(u.movesLeft, 1);
 });
-test('config: multiMove only on jogger', () => {
-  assert.deepEqual(Object.entries(UNITS).filter(([, u]) => u.multiMove).map(([id]) => id), ['jogger']);
+test('config: multiMove only on jogger and torch bearer', () => {
+  assert.deepEqual(Object.entries(UNITS).filter(([, u]) => u.multiMove).map(([id]) => id), ['jogger', 'torchbearer']);
 });

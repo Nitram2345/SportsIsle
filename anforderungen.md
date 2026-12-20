@@ -140,6 +140,7 @@ Alle Einheiten gibt es in männlicher, weiblicher und diverser Darstellung mit z
 | Tennisspieler | Tennisanlage | 10 | 5 | 2 | 3 | 2 | 2 | 2 | Berg, Hügel, Gebäude | |
 | Hockeyspieler | Hockeyplatz | 10 | 7 | 2 | 3 | 2 | 3 | 2 (im Wald 1) | Wald, Hügel, Dünen, Berg, Gebäude | 🧱 Manndeckung |
 | Jogger | Park | 6 | 1 | 1 | 6 | 4 | 2 | 1 | – | 🔁 mehrmals ziehen; Tritt nur vor dem ersten Schritt; 🛤️ Wege anlegen |
+| Fackelträger | – (nur Level-Autor) | 12 | 2 | 1 | 6 | 4 | 2 | 1 | – | Jogger auf Rang National, nur vom Level-Autor gesetzt, nicht produzierbar |
 | Fußballer | Fußballplatz | 10 | 5 | 2 | 4 | 2 | 2 | 2 | Berg, Hügel, Gebäude | 🧱 Manndeckung; 🤕 angeschlagen nach Treffer |
 | Karateka | Dojo | 12 | 5 | 4 | 2 | 2 | 3 | 1 | – | 🥋 Konter |
 | Rugbyspieler | Rugbyplatz | 12 | 4 | 4 | 3 | 2 | 3 | – | – | 🏉 Tackling; ignoriert Manndeckungen |
@@ -237,6 +238,23 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 
 ### Map-Editor
 Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Sonderfeld, Startpunkt), Startaufstellung je Startpunkt, Sportstätten einem Start zuordnen. Seichtes Wasser wird automatisch gezogen. Export als Datei, Import über Dateiauswahl (fehlerhafte Dateien werden mit Meldung abgelehnt), Testspiel. Eigene Maps werden lokal gespeichert, neue/importierte Maps bekommen eine eindeutige ID.
+
+**Level-Modus:** „Neue Map“ fragt Map oder Level; eine Map lässt sich über das Menü als Level speichern (Kopie mit neuer ID, nie umgekehrt). Im Level-Modus gibt es die Werkzeuge „Ziel-Felder“ (Tippen setzt/entfernt eine 🚩) und „Level“ (Panel): Kennung (Hash, nur lesbar) und „Eigene Kennung“ (`hashOverwrite`, nur ausfüllen, wenn Spieler ihren Fortschritt behalten sollen), Titel, Einleitung (höchstens 200 Zeichen), Ziel (Aufgeben / Ankommen / Übernehmen / Durchhalten), Runden, Sterne, höchste Stufe, erlaubte Einheiten, Mensch/Computer je Startpunkt. Neue Level starten mit Stufe Freizeit und Ziel „Alle zum Aufgeben bringen“. Levels werden getrennt von Maps in `si.levels` gespeichert. Testspiel prüft das Level („Das Level ist noch nicht spielbar“) und startet es direkt, am Ende gibt es „Zurück zum Editor“. Export/Import: Level-Dateien (`kind: "level"`) öffnen den Level-Editor, auch über das Startmenü; gibt es die ID schon, fragt „Vorhandenes Level ersetzen?“ (ja = ID behalten, nein = neue ID). Mit `?debug` öffnet „Mitgeliefertes Level öffnen“ ein mitgeliefertes Level im Editor.
+
+## 8a. Levels (Einzelspieler)
+
+Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prüft `apply()` das Ziel (`src/logic/goals.js`). Danach steht `state.result` und weitere Aktionen werden abgelehnt.
+
+- **Ziele:** `retire` (alle anderen geben auf), `reach` (alle Start-Einheiten oder nur der Fackelträger stehen auf Zielfeldern; Passagiere zählen auf dem Feld ihres Trägers; zusammengelegte Einheiten werden weiterverfolgt), `takeOver` (alle Ziel-Sportstätten gehören dem Menschen), `hold` (nach Runde `until` gehören sie ihm noch).
+- **Sterne:** Sieg bis Runde `stars[0]` = 3 Sterne, bis `stars[1]` = 2, sonst 1; ohne `stars` und bei `hold` immer 3. Ein Sieg in der letzten Runde zählt.
+- **Verloren:** `out` (der Mensch hat aufgegeben), `lostUnit` (eine Einheit bei `reach` hat aufgegeben), `lostFacility` (bei `hold` übernimmt ein Gegner), `rounds` (erst zu Beginn der Runde `rounds`+1).
+- Nur bei `retire` beendet der klassische Sieg das Spiel; sonst zählt allein das Ziel.
+
+### Kampagne
+- **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json` (erster-lauf, erster-sieg, uebernahme, fackellauf). Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste.
+- **Freischalten:** Ein Level ist offen, wenn alle Level davor mindestens einen Stern haben; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
+- **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
+- **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
 
 ## 9. Bedienung (Spiel)
 

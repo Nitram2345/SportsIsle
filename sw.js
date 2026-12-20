@@ -1,5 +1,5 @@
 // Offline cache. ponytail: SHELL is maintained by hand; tests/pwa.test.js fails when it drifts. Bump CACHE on every release.
-const CACHE = 'si-v2';
+const CACHE = 'si-v3';
 const SHELL = [
   './',
   'index.html',
@@ -12,8 +12,11 @@ const SHELL = [
   'src/logic/ai.js',
   'src/logic/play.js',
   'src/logic/follow.js',
+  'src/logic/campaign.js',
   'src/logic/game.js',
+  'src/logic/goals.js',
   'src/logic/hex.js',
+  'src/logic/level.js',
   'src/logic/map.js',
   'src/logic/merge.js',
   'src/logic/movement.js',
@@ -47,6 +50,7 @@ const SHELL = [
   'units/swimmer.svg',
   'units/tabletennis.svg',
   'units/tennis.svg',
+  'units/torchbearer.svg',
   'facilities/boathouse.svg',
   'facilities/dojo.svg',
   'facilities/golf.svg',
@@ -63,6 +67,7 @@ const SHELL = [
   'facilities/tennis.svg',
   'facilities/tower.svg',
   'maps/index.json',
+  'levels/index.json',
 ];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -71,6 +76,8 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   // bundled maps listed in maps/index.json
   const index = await (await cache.match('maps/index.json')).json();
   await cache.addAll(index.map(m => 'maps/' + m.file));
+  const levels = await (await cache.match('levels/index.json')).json();
+  await cache.addAll(levels.map(l => 'levels/' + l.file));
   await self.skipWaiting();
 })()));
 

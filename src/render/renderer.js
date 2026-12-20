@@ -180,6 +180,10 @@ export function createRenderer(canvas) {
       }
     }
 
+    // level goal flags
+    ctx.font = `${Math.round(HEX_SIZE * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const k of view.goalTiles ?? view.state?.level?.goal?.tiles ?? []) { const { x, y } = px(k); ctx.fillText('🚩', x, y); }
+
     // editor: start points
     (view.starts ?? []).forEach((s, i) => {
       const { x, y } = px(s.at);

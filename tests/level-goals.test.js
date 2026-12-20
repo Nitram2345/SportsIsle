@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { apply } from '../src/logic/game.js';
+import { loadLevel, levelGame } from '../src/logic/level.js';
+import { starsFor, goalLine } from '../src/logic/goals.js';
+import { neighbors } from '../src/logic/hex.js';
+import { sample, place, exploreAll } from './helpers.js';
+
+// Level game from the sample file, patched by `patch` (level block fields, starts, ...).
+function lv({ goal, slots = [null], starts, units, rounds = 10, stars = [4, 7] } = {}) {
+  const f = sample();
+  f.level = { ...f.level, slots, rounds, stars, ...(goal && { goal }) };
+  if (starts) f.starts = starts;
+  if (units) f.starts[0].units = units;
+  const { map, level } = loadLevel(f), s = levelGame(map, level, 1);
+  for (let i = 0; i < slots.length; i++) exploreAll(s, i);
+  return s;
+}
+const act = (s, a) => apply(s, a);
+const end = s => apply(s, { type: 'endTurn' }).state;
+const move = (s, id, ...path) => apply(s, { type: 'move', unitId: id, path });
+const unit = (s, type, owner = 0) => Object.values(s.units).find(u => u.type === type && u.owner === owner);
+const types = events => events.map(e => e.type);
+const twoStarts = units => [{ at: [0, 0], units, facilities: [] }, { at: [5, 0], units: [], facilities: [] }];
+
+test('reach: won with stars when all escort units stand on goal tiles', () => {
+  let s = lv(); const g = unit(s, 'golfer'), j = unit(s, 'jogger');
+  g.at = '4,2'; j.at = '5,2';
+  let r = move(s, g.id, '4,3');
+  assert.equal(r.state.result ?? null, null); assert.ok(!types(r.events).includes('levelWon'));
+  r = move(r.state, j.id, '5,3');
+  assert.ok(r.events.some(e => e.type === 'levelWon' && e.stars === 3));
+  assert.deepEqual(r.state.result, { won: true, stars: 3 });
+});
+
+test('reach: a passenger on a carrier counts on the carrier tile', () => {
+  let s = lv({ units: ['lifeguard', 'jogger', 'golfer'] });
+  const l = unit(s, 'lifeguard'), j = unit(s, 'jogger'), g = unit(s, 'golfer');
+  l.at = '5,3'; g.at = '4,3'; j.at = neighbors('5,3', 6, 4).find(k => k !== '4,3');
+  assert.equal(s.level.escort.length, 3);
+  const r = act(s, { type: 'board', unitId: j.id, carrierId: l.id });
+  assert.equal(r.state.units[j.id], undefined);                       // passenger left state.units
+  assert.ok(r.events.some(e => e.type === 'levelWon'), 'cargo counts, not lost');
+  assert.ok(!r.events.some(e => e.type === 'levelLost'));
+});
+
+test('reach: a merged escort canoe is followed, not lost', () => {
+  const mk = goal => { const s = lv({ goal, units: ['canoe1', 'canoe1'] }); const [a, b] = Object.values(s.units); b.at = '2,1'; a.at = neighbors('2,1', 6, 4)[0]; return { s, a, b }; };
+  // goal elsewhere: the merge neither loses nor wins, the escort follows the partner id
+  let { s, a, b } = mk({ type: 'reach', who: 'all', tiles: [[5, 3]] });
+  const r = act(s, { type: 'merge', unitId: a.id, withId: b.id });
+  assert.ok(types(r.events).includes('merged')); assert.ok(!types(r.events).includes('levelLost'));
+  assert.equal(r.state.result ?? null, null); assert.deepEqual(r.state.level.escort, [b.id]);
+  // goal on the merged canoe's tile: won
+  ({ s, a, b } = mk({ type: 'reach', who: 'all', tiles: [[2, 1]] }));
+  const w = act(s, { type: 'merge', unitId: a.id, withId: b.id });
+  assert.ok(types(w.events).includes('levelWon'));
+});
+
+test('reach: a promoted escort unit is followed too', () => {
+  const s = lv({ goal: { type: 'reach', who: 'all', tiles: [[5, 3]] }, units: ['jogger', 'jogger'] });
+  s.level.maxRank = 3;
+  const [a, b] = Object.values(s.units); b.at = '2,1'; a.at = neighbors('2,1', 6, 4)[0];
+  const r = act(s, { type: 'promote', unitId: a.id, withId: b.id });
+  assert.ok(types(r.events).includes('promoted')); assert.equal(r.state.result ?? null, null);
+  assert.deepEqual(r.state.level.escort, [b.id]);
+});
+
+test('reach: escort unit retires -> lost lostUnit', () => {
+  let s = lv({ slots: [null, 'amateur'], starts: twoStarts(['golfer', 'jogger']) });
+  const j = unit(s, 'jogger'), g = unit(s, 'golfer');
+  j.at = '3,1'; j.motivation = 1; g.at = '0,3';
+  const rival = place(s, 'karate', 1, '3,2');
+  s = end(s);                                   // computer's turn
+  const r = act(s, { type: 'play', unitId: rival.id, targetId: j.id });
+  assert.ok(types(r.events).includes('retired'));
+  assert.ok(r.events.some(e => e.type === 'levelLost' && e.reason === 'lostUnit'));
+  assert.deepEqual(r.state.result, { won: false, reason: 'lostUnit' });
+});
+
+test('single human level is not won by the classic check', () => {
+  const { map, level } = loadLevel(sample()); const s = levelGame(map, level, 1);
+  const r = apply(s, { type: 'endTurn' });
+  assert.equal(r.state.winner, null); assert.equal(r.state.result ?? null, null); assert.equal(r.state.round, 2);
+});
+
+test('round limit: win in the last round counts, loss at start of round rounds+1', () => {
+  // rounds 2, stars [1,2]: round 2 is the last one
+  let s = lv({ rounds: 2, stars: [1, 2] });
+  const g = unit(s, 'golfer'), j = unit(s, 'jogger');
+  g.at = '4,2'; j.at = '5,2';
+  s = end(s); assert.equal(s.round, 2); assert.equal(s.result ?? null, null);
+  let r = move(s, g.id, '4,3'); r = move(r.state, j.id, '5,3');
+  assert.ok(r.events.some(e => e.type === 'levelWon' && e.stars === 2));
+  // same game, nothing done: the end of round 2 loses
+  const e = apply(s, { type: 'endTurn' });
+  assert.equal(e.state.round, 3);
+  assert.ok(e.events.some(x => x.type === 'levelLost' && x.reason === 'rounds'));
+  assert.deepEqual(e.state.result, { won: false, reason: 'rounds' });
+});
+
+test('starsFor thresholds', () => {
+  const l = { stars: [4, 7] };
+  assert.deepEqual([3, 4, 5, 7, 8].map(r => starsFor(l, r)), [3, 3, 2, 2, 1]);
+  assert.equal(starsFor({ stars: null }, 99), 3);
+});
+
+test('takeOver: owning all goal facilities wins', () => {
+  const s = lv({ goal: { type: 'takeOver', tiles: [[3, 0]] } });
+  s.tiles['3,0'].building = 'golf'; s.facilities['3,0'] = { type: 'golf', owner: null, producing: null, progress: 0, needed: 0 };
+  const g = unit(s, 'golfer'); g.at = '2,0';
+  const r = move(s, g.id, '3,0');
+  assert.equal(r.state.facilities['3,0'].owner, 0);
+  assert.ok(r.events.some(e => e.type === 'levelWon'));
+});
+
+test('hold: rival takeover loses at once', () => {
+  let s = lv({ goal: { type: 'hold', until: 3, tiles: [[3, 0]] }, slots: [null, 'amateur'], starts: twoStarts(['golfer']) });
+  s.tiles['3,0'].building = 'golf'; s.facilities['3,0'] = { type: 'golf', owner: 0, producing: null, progress: 0, needed: 0 };
+  const rival = place(s, 'golfer', 1, '3,1');
+  s = end(s);
+  const r = move(s, rival.id, '3,0');
+  assert.ok(r.events.some(e => e.type === 'levelLost' && e.reason === 'lostFacility'));
+});
+
+test('hold: holding past round until wins with 3 stars', () => {
+  let s = lv({ goal: { type: 'hold', until: 2, tiles: [[3, 0]] }, stars: null });
+  s.tiles['3,0'].building = 'golf'; s.facilities['3,0'] = { type: 'golf', owner: 0, producing: null, progress: 0, needed: 0 };
+  s = end(s); assert.equal(s.round, 2); assert.equal(s.result ?? null, null);   // round `until` still running
+  const r = apply(s, { type: 'endTurn' });
+  assert.ok(r.events.some(e => e.type === 'levelWon' && e.stars === 3));
+});
+
+test('retire: last rival gives up -> levelWon (not just winner)', () => {
+  const s = lv({ goal: { type: 'retire', tiles: [] }, slots: [null, 'amateur'], starts: twoStarts(['karate']), rounds: null, stars: null });
+  const g = unit(s, 'karate'); g.at = '3,1';
+  const rival = place(s, 'jogger', 1, '3,2'); rival.motivation = 1;
+  const r = act(s, { type: 'play', unitId: g.id, targetId: rival.id });
+  assert.ok(types(r.events).includes('won'));
+  assert.ok(r.events.some(e => e.type === 'levelWon' && e.stars === 3));
+  assert.deepEqual(r.state.result, { won: true, stars: 3 });
+});
+
+test('human out -> levelLost out', () => {
+  let s = lv({ slots: [null, 'amateur'], starts: twoStarts(['jogger']) });
+  const j = unit(s, 'jogger'); j.at = '3,1'; j.motivation = 1;
+  const rival = place(s, 'karate', 1, '3,2');
+  s = end(s);
+  const r = act(s, { type: 'play', unitId: rival.id, targetId: j.id });
+  assert.ok(r.events.some(e => e.type === 'levelLost' && e.reason === 'out'));
+});
+
+test('after the result no action is accepted', () => {
+  const s = lv({ goal: { type: 'takeOver', tiles: [[3, 0]] } });
+  s.tiles['3,0'].building = 'golf'; s.facilities['3,0'] = { type: 'golf', owner: null, producing: null, progress: 0, needed: 0 };
+  const g = unit(s, 'golfer'); g.at = '2,0';
+  const { state } = move(s, g.id, '3,0');
+  assert.ok(state.result.won);
+  assert.throws(() => apply(state, { type: 'endTurn' }), /vorbei/);
+});
+
+test('goalLine texts', () => {
+  const L = (goal, rounds = null) => ({ goal, rounds });
+  assert.equal(goalLine(L({ type: 'retire' }), 1), '🏁 Alle anderen sollen aufgeben');
+  assert.equal(goalLine(L({ type: 'reach' }, 10), 3), '🏁 Alle zur Fahne · Runde 3/10');
+  assert.equal(goalLine(L({ type: 'reach', who: 'torch' }), 1), '🏁 Fackel zur Fahne');
+  assert.equal(goalLine(L({ type: 'takeOver' }), 1), '🏁 Sportstätte übernehmen');
+  assert.equal(goalLine(L({ type: 'hold', until: 8 }, 8), 2), '🏁 Sportstätte halten bis Runde 8 · Runde 2/8');
+});

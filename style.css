@@ -80,3 +80,18 @@ dialog { border: 0; border-radius: 16px; padding: 18px; min-width: 260px; }
 dialog::backdrop { background: rgba(0,0,0,.5); }
 #menu-body { display: flex; flex-direction: column; gap: 10px; }
 #menu-body .btn { min-width: 0; }
+
+.goal[hidden] { display: none; }
+.goal { display: block; font-size: 12px; font-weight: 600; color: #1d3a5c; }
+#menu-body h3 { margin: 0 0 8px; }
+#menu-body p { margin: 0 0 10px; max-width: 300px; }
+
+.levels { display: flex; flex-direction: column; gap: 8px; width: min(360px, 100%); }
+.levels .btn { display: flex; justify-content: space-between; text-align: left; }
+.levels .btn:disabled { opacity: .45; }
+.menu h3 { margin: 8px 0 0; }
+
+.ed-panel.lv { max-height: 60vh; overflow-y: auto; width: min(420px, 94vw); box-sizing: border-box; }
+.ed-panel label { display: block; margin: 6px 0; }
+.ed-panel.lv input[type=text], .ed-panel.lv textarea, .ed-panel.lv select { width: 100%; box-sizing: border-box; font: inherit; }
+.ed-panel.lv input[type=number] { width: 5em; font: inherit; }

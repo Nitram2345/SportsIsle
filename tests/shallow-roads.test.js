@@ -68,10 +68,10 @@ test('bundled maps: every sea/lake tile next to land is shallow, no stray shallo
 });
 
 // ---------- jogger builds roads ----------
-test('config: road build turns by terrain; only the jogger builds', () => {
+test('config: road build turns by terrain; only the jogger and torch bearer build', () => {
   assert.deepEqual(['mountain', 'hill', 'hillforest', 'hillgrass', 'dunes', 'forest', 'grass', 'steppe', 'moor'].map(t => TERRAIN[t].roadTurns), [7, 4, 4, 4, 4, 3, 2, 2, 2]);
   assert.equal(TERRAIN.shallow.roadTurns, null); assert.equal(TERRAIN.sea.roadTurns, null);
-  assert.deepEqual(Object.entries(UNITS).filter(([, u]) => u.roadBuild).map(([id]) => id), ['jogger']);
+  assert.deepEqual(Object.entries(UNITS).filter(([, u]) => u.roadBuild).map(([id]) => id), ['jogger', 'torchbearer']);
 });
 test('jogger builds a road on its tile: grass takes 2 turns, locked meanwhile', () => {
   let s = setup(['GGGGGGGG']); const j = place(s, 'jogger', 0, '1,0'); foe(s, '7,0');

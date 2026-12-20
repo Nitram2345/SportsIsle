@@ -1,0 +1,108 @@
+{
+ "format": 1,
+ "id": "uebernahme",
+ "name": "Die Übernahme",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGLGGGGGGG",
+  "GGGGGGLGGGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGFGGGGGGGGG",
+  "GGGGGGLGGGGGGG",
+  "GGGGGGLGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "type": "park"
+  },
+  {
+   "at": [
+    7,
+    2
+   ],
+   "type": "park"
+  },
+  {
+   "at": [
+    12,
+    3
+   ],
+   "type": "tennis"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    2,
+    2
+   ],
+   "units": [
+    "golfer",
+    "tennis"
+   ],
+   "facilities": [
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "at": [
+    11,
+    3
+   ],
+   "units": [
+    "tennis"
+   ],
+   "facilities": [
+    [
+     12,
+     3
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Die Übernahme",
+  "intro": "Geh zum Park in der Mitte. Stehst du darauf, gehört er dir. Pass auf den Tennisspieler auf!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "jogger",
+   "golfer",
+   "tennis"
+  ],
+  "maxRank": 0,
+  "goal": {
+   "type": "takeOver",
+   "tiles": [
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  "rounds": 12,
+  "stars": [
+   5,
+   8
+  ]
+ },
+ "hash": "1c85b8285fce92"
+}

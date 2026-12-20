@@ -18,11 +18,21 @@
 
   <section data-screen="start" class="screen menu">
     <h1>Sports<br>Isle</h1>
+    <button class="btn" data-go="campaign">Einzelspieler</button>
     <button class="btn" data-go="new">Neues Spiel</button>
     <button class="btn" id="btn-continue" hidden>Spiel fortsetzen</button>
     <button class="btn alt" data-go="editor">Map-Editor</button>
     <label class="btn alt">Map importieren<input type="file" id="import-file" accept=".json,application/json" hidden></label>
     <p class="msg" id="start-msg"></p>
+  </section>
+
+  <section data-screen="campaign" class="screen menu wide">
+    <h2>Einzelspieler</h2>
+    <button class="btn" id="campaign-next">Weiter</button>
+    <div id="campaign-list" class="levels"></div>
+    <h3>Eigene Levels</h3>
+    <div id="campaign-own" class="levels"></div>
+    <button class="btn alt" data-go="start">Zurück</button>
   </section>
 
   <section data-screen="new" class="screen menu wide">
@@ -48,7 +58,7 @@
 
   <section data-screen="game" class="screen hud">
     <header class="bar top">
-      <span><span class="dot" id="hud-dot"></span><b id="hud-name"></b> · Runde <span id="hud-round"></span></span>
+      <span><span class="dot" id="hud-dot"></span><b id="hud-name"></b> · Runde <span id="hud-round"></span><small class="goal" id="hud-goal" hidden></small></span>
       <button class="btn small" id="hud-next">Nächste</button>
       <span class="done" id="hud-done" hidden>✓ Alles erledigt</span>
       <button class="icon" id="hud-menu" aria-label="Menü">☰</button>
@@ -64,6 +74,12 @@
     <h2>🏆 Sieg!</h2>
     <p class="big" id="victory-name"></p>
     <button class="btn" data-go="start">Zum Start</button>
+  </section>
+
+  <section data-screen="level-end" class="screen menu">
+    <h2 id="level-end-title"></h2>
+    <p class="big" id="level-end-text"></p>
+    <div class="row" id="level-end-buttons"></div>
   </section>
 
   <section data-screen="editor" class="screen hud editor">
