@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "id": "20-finale",
+ "name": "Das Finale",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 8,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGGGGG",
+  "GGGGFFGGGGGGGG",
+  "GGGGGGGGGFGGGG",
+  "GGFGGGGGGGGGGG",
+  "GGGGGGLLGGGGGG",
+  "GGGGGGLLGGFGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    1,
+    3
+   ],
+   "type": "golf"
+  },
+  {
+   "at": [
+    13,
+    4
+   ],
+   "type": "tennis"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    2,
+    3
+   ],
+   "units": [
+    "jogger",
+    "golfer",
+    "tennis"
+   ],
+   "facilities": [
+    [
+     1,
+     3
+    ]
+   ]
+  },
+  {
+   "at": [
+    12,
+    4
+   ],
+   "units": [
+    "jogger",
+    "jogger",
+    "golfer",
+    "tennis"
+   ],
+   "facilities": [
+    [
+     13,
+     4
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Das Finale",
+  "intro": "Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm zum Schluss ihre Tennisanlage.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "golfer",
+   "jogger"
+  ],
+  "maxRank": 0,
+  "goal": {
+   "type": "retire",
+   "tiles": []
+  },
+  "rounds": 20,
+  "stars": [
+   10,
+   15
+  ]
+ },
+ "hash": "1056ab8a7d290d"
+}

@@ -72,6 +72,31 @@ const LEVELS = [
     rows: grid(10, 6, { '6,1': 'F', '6,4': 'F', '5,3': 'F' }), buildings: [{ at: [3, 2], type: 'park' }],
     intro: 'Der Park gehört dir. Halte ihn bis Runde 6! Nimmt ein Gegner ihn ein, ist das Level verloren.',
     slots: [null, 'amateur'], units: [], goal: { type: 'hold', tiles: [[3, 2]], until: 6 }, rounds: 8, stars: null },
+  { id: '15-zweiter-aufschlag', title: 'Der zweite Aufschlag', starts: [S([1, 2], ['tennis', 'tennis']), S([8, 3], ['jogger', 'jogger'])],
+    rows: ['GGGGGGGGGG', 'GGGGGGGGGG', 'GGGFGGGGGG', 'GGGGGGFGGG', 'GGGGGGGGGG', 'GGGGGGGGGG'],
+    intro: 'Der Tennisspieler ist zäh. Verfehlt er den Ball, bekommt er einen zweiten Aufschlag. Spiele beide Jogger an!',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 16, stars: [8, 12] },
+  { id: '16-tennis-und-golf', title: 'Tennis und Golf', starts: [S([1, 2], ['tennis', 'golfer']), S([9, 3], ['jogger', 'jogger', 'golfer'])],
+    rows: ['GGGGGGGGGGG', 'GGGGGGGGGGG', 'GGGFGGGGGGG', 'GGGGGGFGGGG', 'GGGGGGGGGGG', 'GGGGGGGGGGG'],
+    intro: 'Der Tennisspieler ist zäh und steht vorne. Der Golfer spielt von hinten. Zusammen seid ihr stark!',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 18, stars: [9, 14] },
+  { id: '17-tennisanlage', title: 'Die Tennisanlage', starts: [S([1, 2], ['tennis', 'golfer', 'jogger']), S([11, 2], ['jogger', 'jogger'], [[11, 2]])],
+    rows: grid(12, 5, { '5,1': 'F', '6,3': 'F', '7,2': 'F' }), buildings: [{ at: [11, 2], type: 'tennis' }],
+    intro: 'Der Gegner hat eine Tennisanlage. Übernimm sie, indem du dich daraufstellst. Spiele zuerst die Wächter an.',
+    slots: [null, 'amateur'], units: [], goal: { type: 'takeOver', tiles: [[11, 2]] }, rounds: 7, stars: [3, 5] },
+  { id: '18-fackeltraeger', title: 'Der Fackelträger', starts: [S([0, 3], ['torchbearer', 'golfer'])],
+    rows: ['GGGGGGGGGGGG', 'GGGGFFGGGGGG', 'GGGGLLLGGGGG', 'GGGGLLLLGGGG', 'GGGGGLLGGGGG', 'GGGGGGGGFGGG', 'GGGGGGGGGGGG'],
+    intro: 'Der Fackelträger ist stark und schnell. Nur er muss die Fackel zur Fahne bringen. Der Golfer darf mitlaufen.',
+    slots: [null], units: [], goal: { type: 'reach', who: 'torch', tiles: [[11, 3]] }, rounds: 7, stars: [3, 5] },
+  { id: '19-mit-begleitung', title: 'Mit Begleitung', starts: [S([0, 3], ['torchbearer', 'golfer', 'golfer']), S([8, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: ['GGGGGGGGGGGG', 'GGGGFFGGGGGG', 'GGGGGGGGGGGG', 'GGGGGGGGGGGG', 'GGGFGGGGGGGG', 'GGGGGGGGFGGG', 'GGGGGGGGGGGG'],
+    intro: 'Der Fackelträger muss zur Fahne. Deine Golfer begleiten ihn und spielen Gegner an. Gibt der Fackelträger auf, ist das Level verloren.',
+    slots: [null, 'amateur'], units: [], goal: { type: 'reach', who: 'torch', tiles: [[11, 3]] }, rounds: 9, stars: [3, 5] },
+  { id: '20-finale', title: 'Das Finale', starts: [S([2, 3], ['jogger', 'golfer', 'tennis'], [[1, 3]]), S([12, 4], ['jogger', 'jogger', 'golfer', 'tennis'], [[13, 4]])],
+    rows: ['GGGGGGGGGGGGGG', 'GGGGFFGGGGGGGG', 'GGGGGGGGGFGGGG', 'GGFGGGGGGGGGGG', 'GGGGGGLLGGGGGG', 'GGGGGGLLGGFGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
+    buildings: [{ at: [1, 3], type: 'golf' }, { at: [13, 4], type: 'tennis' }], bot: { guard: 0 },
+    intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm zum Schluss ihre Tennisanlage.',
+    slots: [null, 'amateur'], units: ['golfer', 'jogger'], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
 ];
 
 // ---- file building --------------------------------------------------------------------------
@@ -114,6 +139,9 @@ function rivalTargets(s, me, d) {
   for (const u of Object.values(s.units)) if (u.owner !== me && vis.has(u.at)) memo[u.id] = u.at;
   const known = Object.values(memo);
   if (known.length) return known;
+  // a player is out only without units AND facilities: then go for the rival's facilities
+  const theirs = Object.entries(s.facilities).filter(([k, f]) => f.owner !== null && f.owner !== me && s.explored[me][k]).map(([k]) => k);
+  if (theirs.length) return theirs;
   // nobody known: go look where nobody has looked for the longest time (never seen first)
   for (const k of vis) seenAt[k] = s.round;
   const out = Object.keys(s.tiles).filter(k => !vis.has(k)), oldest = Math.min(...out.map(k => seenAt[k] ?? 0));
