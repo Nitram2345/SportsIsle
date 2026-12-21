@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "id": "04-mehrmals-laufen",
+ "name": "Schritt für Schritt",
+ "author": "Sports Isle",
+ "width": 9,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGG",
+  "GGLLLLLLL",
+  "GGGGGGGGG",
+  "LLLLLLLGG",
+  "GGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    4
+   ],
+   "units": [
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Schritt für Schritt",
+  "intro": "Der Jogger darf mehrmals laufen, bis seine Schritte aufgebraucht sind. Du hast nur wenige Runden. Lauf zur Fahne!",
+  "slots": [
+   null
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "reach",
+   "tiles": [
+    [
+     0,
+     0
+    ]
+   ],
+   "who": "all"
+  },
+  "rounds": 5,
+  "stars": [
+   3,
+   4
+  ]
+ },
+ "hash": "1884b171c9aea7"
+}
