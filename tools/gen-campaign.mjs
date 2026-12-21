@@ -12,7 +12,7 @@ import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 
 // ---- level descriptions ---------------------------------------------------------------------
 // rows: terrain chars (G grass, F forest, H hill, L lake ...); start: [c,r]; goal.tiles: [c,r];
-// bot: { noProduce } - the bot never produces (shows the level is winnable without).
+// bot: { noProduce, guard } (guard: index of the unit that stays on the first own facility) - the bot never produces (shows the level is winnable without).
 const S = (at, units, facilities = []) => ({ at, units, facilities });
 const grid = (w, h, over = {}, base = 'G') => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => over[`${c},${r}`] ?? base).join(''));
 const LEVELS = [
@@ -35,6 +35,43 @@ const LEVELS = [
     rows: ['GGGGGGGGGGGGGG', 'GGGGGGLLGGGGGG', 'GGGGGLLLLGGGGG', 'GGGGGLLLLLGGGG', 'GGGGGGLLLGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
     intro: 'Im Nebel siehst du nicht alles. Lauf los, dann wird die Karte heller. Such den Weg zur Fahne!',
     slots: [null], units: [], goal: { type: 'reach', who: 'all', tiles: [[13, 3]] }, rounds: 7, stars: [3, 5] },
+  { id: '06-golfer-laufen', title: 'Der Golfer', starts: [S([0, 2], ['golfer', 'jogger'])],
+    rows: ['GGGGGGGGGG', 'GGGFGGGGGG', 'GGGGGFGGGG', 'GGFGGGGGGG', 'GGGGGGGFGG'],
+    intro: 'Der Golfer läuft langsamer als der Jogger. Er braucht mehr Runden. Bring beide zur Fahne!',
+    slots: [null], units: [], goal: { type: 'reach', who: 'all', tiles: [[9, 2], [9, 3]] }, rounds: 8, stars: [4, 6] },
+  { id: '07-erster-schlag', title: 'Der erste Schlag', starts: [S([1, 2], ['golfer']), S([6, 2], ['jogger'])],
+    rows: ['GGGGGGGG', 'GGGGGGGG', 'GGGFGGGG', 'GGGGGFGG', 'GGGGGGGG'],
+    intro: 'Der Golfer kann den Jogger anspielen. Tippe auf den Golfer und dann auf den Jogger. Ist seine Motivation weg, gibt er auf.',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 12, stars: [3, 5] },
+  { id: '08-weit-weg', title: 'Von weit weg', starts: [S([1, 2], ['golfer']), S([8, 2], ['jogger', 'jogger'])],
+    rows: ['GGGGGGGGGG', 'GGGGGGGGGG', 'GGGFGGGGGG', 'GGGGGGFGGG', 'GGGGGGGGGG'],
+    intro: 'Der Golfer spielt aus der Ferne. Bleib auf Abstand und spiele die Jogger an, bevor sie nah sind.',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 16, stars: [6, 9] },
+  { id: '09-nicht-jeder-treffer', title: 'Nicht jeder Schlag trifft', starts: [S([1, 2], ['golfer', 'golfer']), S([8, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: ['GGGGGGGGGG', 'GGGGGGGGGG', 'GGGFGGGGGG', 'GGGGGGFGGG', 'GGGGGGGGGG', 'GGGGGGGGGG'],
+    intro: 'Nicht jeder Schlag trifft. Je weiter das Ziel weg ist, desto öfter geht er daneben. Spiele alle Jogger an!',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 14, stars: [6, 9] },
+  { id: '10-jogger-erkundet', title: 'Erst erkunden', starts: [S([0, 4], ['jogger', 'golfer', 'golfer']), S([13, 3], ['jogger', 'jogger'])],
+    rows: ['GGGGGFFGGGGGGG', 'GGGGFFFGGGGGGG', 'GGGGGGGGGFGGGG', 'GGFFGGGGGGGGGG', 'GGFGGGGGGLLGGG', 'GGGGGGGGGLLGGG', 'GGGGGGGFGGGGGG', 'GGGGGGGGGGGGGG'],
+    intro: 'Der Jogger sieht weit und findet die Gegner. Der Golfer spielt sie dann an. Schicke erst den Jogger los!',
+    slots: [null, 'amateur'], units: [], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [9, 14] },
+  { id: '11-sportstaette-uebernehmen', title: 'Der freie Park', starts: [S([0, 2], ['jogger'])],
+    rows: grid(10, 5, { '3,1': 'F', '4,3': 'F', '5,1': 'F' }), buildings: [{ at: [7, 2], type: 'park' }],
+    intro: 'Dieser Park gehört noch niemandem. Stelle dich auf den Park, dann gehört er dir. Das heißt übernehmen.',
+    slots: [null], units: [], goal: { type: 'takeOver', tiles: [[7, 2]] }, rounds: 5, stars: [2, 3] },
+  { id: '12-neue-jogger', title: 'Neue Jogger', starts: [S([0, 3], ['jogger', 'jogger'])],
+    rows: ['GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGLLLLGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
+    buildings: [{ at: [6, 1], type: 'park' }], bot: { noProduce: true },
+    intro: 'Ein Park stellt neue Jogger her. Übernimm ihn und wähle Jogger. Der neue Jogger erkundet für dich. Beide Läufer müssen zur Fahne.',
+    slots: [null], units: ['jogger'], goal: { type: 'reach', who: 'all', tiles: [[13, 3], [13, 4]] }, rounds: 7, stars: [3, 5] },
+  { id: '13-golfplatz', title: 'Der Golfplatz', starts: [S([1, 2], ['jogger', 'golfer'], [[1, 2]]), S([10, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(12, 6, { '5,1': 'F', '6,4': 'F', '7,2': 'F' }), buildings: [{ at: [1, 2], type: 'golf' }], bot: { guard: 0 },
+    intro: 'Der Golfplatz stellt neue Golfer her. Wähle ihn aus und tippe auf Golfer. Nach ein paar Runden kommt Hilfe.',
+    slots: [null, 'amateur'], units: ['golfer'], goal: { type: 'retire', tiles: [] }, rounds: 12, stars: [6, 9] },
+  { id: '14-durchhalten', title: 'Durchhalten', starts: [S([4, 3], ['golfer', 'golfer'], [[3, 2]]), S([9, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(10, 6, { '6,1': 'F', '6,4': 'F', '5,3': 'F' }), buildings: [{ at: [3, 2], type: 'park' }],
+    intro: 'Der Park gehört dir. Halte ihn bis Runde 6! Nimmt ein Gegner ihn ein, ist das Level verloren.',
+    slots: [null, 'amateur'], units: [], goal: { type: 'hold', tiles: [[3, 2]], until: 6 }, rounds: 8, stars: null },
 ];
 
 // ---- file building --------------------------------------------------------------------------
@@ -69,13 +106,27 @@ function field(s, unit, sources) {
   return dist;
 }
 
+// what the bot remembers: rival id -> last seen tile (a child remembers where it saw somebody)
+let memo = {}, seenAt = {};
+function rivalTargets(s, me, d) {
+  const vis = visibleTiles(s, me);
+  for (const [id, at] of Object.entries(memo)) if (vis.has(at) || !s.units[id]) delete memo[id];
+  for (const u of Object.values(s.units)) if (u.owner !== me && vis.has(u.at)) memo[u.id] = u.at;
+  const known = Object.values(memo);
+  if (known.length) return known;
+  // nobody known: go look where nobody has looked for the longest time (never seen first)
+  for (const k of vis) seenAt[k] = s.round;
+  const out = Object.keys(s.tiles).filter(k => !vis.has(k)), oldest = Math.min(...out.map(k => seenAt[k] ?? 0));
+  return out.filter(k => (seenAt[k] ?? 0) === oldest);
+}
+
 function humanTurn(s, d) {
   const me = s.level.human, goal = s.level.goal, own = () => Object.values(s.units).filter(u => u.owner === me).map(u => u.id).sort();
   if (!d.bot?.noProduce) for (const at of idleFacilities(s)) {
     const opts = productionOptions(s, me, at).filter(o => o.rank === 0).sort((a, b) => ['golfer', 'tennis', 'jogger'].indexOf(a.unitType) - ['golfer', 'tennis', 'jogger'].indexOf(b.unitType));
     if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: 0 }).state;
   }
-  const goalTiles = goal.tiles, rivalStarts = d.starts.slice(1).map(x => x.at.join(','));
+  const goalTiles = goal.tiles;
   own().forEach((id, i) => {
     for (let step = 0; step < 6 && !s.result; step++) {
       const u = s.units[id]; if (!u) return;
@@ -85,12 +136,12 @@ function humanTurn(s, d) {
         s = apply(s, { type: 'play', unitId: id, targetId: seen[0].id }).state; return;
       }
       let src;
-      if (goal.type === 'retire') {
-        const rivals = Object.values(s.units).filter(x => x.owner !== me && visibleNow(s, me, x.at)).map(x => x.at);
-        src = rivals.length ? rivals : rivalStarts;
+      if (d.bot?.guard === i) { rivalTargets(s, me, d); src = [d.starts[0].facilities[0].join(',')]; }
+      else if (goal.type === 'retire') {
+        src = rivalTargets(s, me, d);
       } else if (goal.type === 'hold') {
         // the first unit guards the facility, the others go for rivals they can see
-        const rivals = Object.values(s.units).filter(x => x.owner !== me && visibleNow(s, me, x.at)).map(x => x.at);
+        rivalTargets(s, me, d); const rivals = Object.values(memo);
         src = i === 0 || !rivals.length ? goalTiles : rivals;
       } else src = [goalTiles[i % goalTiles.length]];
       const dist = field(s, u, src), r = reachable(s, id);
@@ -102,7 +153,6 @@ function humanTurn(s, d) {
   return s.result ? s : apply(s, { type: 'endTurn' }).state;
 }
 import { visibleTiles } from '../src/logic/vision.js';
-const visibleNow = (s, pid, k) => visibleTiles(s, pid).has(k);
 
 function aiTurn(s, pid) {
   for (let i = 0; i < 300 && s.current === pid && !s.result; i++) {
@@ -114,10 +164,12 @@ function aiTurn(s, pid) {
 
 // returns { round, stars } of a win or { lost: reason }; nearest = closest distance an opponent got to the goal tile
 function simulate(d, built, seed) {
+  memo = {}; seenAt = {};
   let s = levelGame(built.map, { ...built.level, rounds: 60 }, seed), nearest = 99;
   for (let guard = 0; guard < 400 && !s.result; guard++) {
     const before = s.round;
     s = s.current === s.level.human ? humanTurn(s, d) : aiTurn(s, s.current);
+    if (process.env.TRACE == seed) console.log(before, s.current, Object.values(s.units).map(u => `${u.id}${u.type[0]}${u.owner}@${u.at}:${u.motivation}`).join(' '));
     if (s.result) return { ...s.result, round: before, nearest };
     for (const u of Object.values(s.units)) if (u.owner !== s.level.human) for (const k of s.level.goal.tiles) nearest = Math.min(nearest, distance(u.at, k));
   }

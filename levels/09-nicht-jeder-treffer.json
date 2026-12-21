@@ -1,0 +1,69 @@
+{
+ "format": 1,
+ "id": "09-nicht-jeder-treffer",
+ "name": "Nicht jeder Schlag trifft",
+ "author": "Sports Isle",
+ "width": 10,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGFGGGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG",
+  "GGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "golfer",
+    "golfer"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    8,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Nicht jeder Schlag trifft",
+  "intro": "Nicht jeder Schlag trifft. Je weiter das Ziel weg ist, desto öfter geht er daneben. Spiele alle Jogger an!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "retire",
+   "tiles": []
+  },
+  "rounds": 14,
+  "stars": [
+   6,
+   9
+  ]
+ },
+ "hash": "12b7720b21c021"
+}

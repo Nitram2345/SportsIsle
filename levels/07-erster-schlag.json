@@ -1,0 +1,65 @@
+{
+ "format": 1,
+ "id": "07-erster-schlag",
+ "name": "Der erste Schlag",
+ "author": "Sports Isle",
+ "width": 8,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGG",
+  "GGGGGGGG",
+  "GGGFGGGG",
+  "GGGGGFGG",
+  "GGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "golfer"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der erste Schlag",
+  "intro": "Der Golfer kann den Jogger anspielen. Tippe auf den Golfer und dann auf den Jogger. Ist seine Motivation weg, gibt er auf.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "retire",
+   "tiles": []
+  },
+  "rounds": 12,
+  "stars": [
+   3,
+   5
+  ]
+ },
+ "hash": "9052e7b6ae11f"
+}
