@@ -251,10 +251,40 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 - Nur bei `retire` beendet der klassische Sieg das Spiel; sonst zählt allein das Ziel.
 
 ### Kampagne
-- **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json` (erster-lauf, erster-sieg, uebernahme, fackellauf). Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste.
-- **Freischalten:** Ein Level ist offen, wenn alle Level davor mindestens einen Stern haben; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
+- **Zielgruppe:** Kinder ab 7–8 Jahren, die lesen können. Sehr langsam steigern: pro Level höchstens eine neue Einheit oder Regel; Einleitung kurz (höchstens 200 Zeichen). Ränge erst ab etwa Level 20. Langfristig etwa 10 Level je Einheitentyp (~140–170). Weg-Rätsel ohne Gegner gibt es, aber selten.
+- **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json`; die Position ist die Levelnummer. Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste. Darunter „Eigene Levels“ (aus dem Editor, immer offen, ohne Sterne).
+- **Aktueller Stand:** 4 Beispiel-Level (erster-lauf, erster-sieg, uebernahme, fackellauf). Sie werden durch die Level 1–20 ersetzt (in Arbeit, siehe unten).
+- **Freischalten:** Level 1 ist immer offen; jedes weitere ist offen, wenn es selbst oder sein Vorgänger mindestens einen Stern hat; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
 - **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
 - **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
+- **Woher die Level kommen:** Die Level 1–20 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor. Level ab 21 entstehen im Map-Editor (Level-Modus), werden exportiert und ins Projekt übernommen.
+
+### Kampagne Level 1–20 (in Arbeit)
+
+Überall Gegner „Einfacher Amateur“, keine Ränge; Einheiten nur Jogger, Golfer, Tennis, Fackelträger.
+
+| Block | Level | Neu | Ziel |
+|---|---|---|---|
+| Jogger | 1 | Tippen und laufen | Ankommen, gerade Strecke |
+| | 2 | Wald und Hügel kosten mehr | Ankommen, Umweg lohnt |
+| | 3 | Straße: schneller laufen | Ankommen |
+| | 4 | Mehrmals ziehen | Ankommen, knappes Rundenlimit |
+| | 5 | Nebel | Ankommen auf versteckter Fahne |
+| Golfer | 6 | Golfer laufen lassen | Ankommen mit Golfer und Jogger |
+| | 7 | Anspielen, erster Schreck | 1 Golfer gegen 1 Jogger, alle aufgeben lassen |
+| | 8 | Reichweite | gegen 2 Jogger |
+| | 9 | Treffer-Chance | gegen 3 Jogger |
+| | 10 | Jogger erkundet, Golfer spielt | gemischt, alle aufgeben lassen |
+| Sportstätten | 11 | Sportstätte übernehmen | freien Park übernehmen |
+| | 12 | Produzieren: neue Jogger | Ankommen, Park am Weg hilft (Übernahme freiwillig) |
+| | 13 | Golfplatz produziert Golfer | alle aufgeben lassen |
+| | 14 | Durchhalten | eigene Sportstätte 6 Runden halten |
+| Tennis | 15 | Tennis: zweiter Aufschlag | alle aufgeben lassen |
+| | 16 | Tennis und Golfer zusammen | alle aufgeben lassen |
+| | 17 | Gegnerische Tennisanlage übernehmen | Übernehmen |
+| Mix | 18 | Fackelträger | Fackel zur Fahne, ohne Gegner |
+| | 19 | Fackelträger mit Begleitschutz | Fackel zur Fahne, gegen Amateur |
+| | 20 | Abschluss | alles Gelernte, gegen Amateur |
 
 ## 9. Bedienung (Spiel)
 
@@ -297,3 +327,5 @@ Kurz und schnell, Eingaben sind während einer Animation gesperrt. Die Spiellogi
 - Weitere Einheiten (Ideen: Trainer, Radfahrer, Schiedsrichter).
 - Startpunkte beim neuen Spiel von Hand wählen; eigene Maps löschen.
 - Computer-Gegner: Wege bauen; Übersetzen auch als Abkürzung.
+- Levels: Abläufe (Wegpunkte nacheinander, Wellen halten); mehrere Ziele hintereinander.
+- Kampagne über Level 20 hinaus (Wasser, Manndeckung, weitere Einheiten, Ränge).
