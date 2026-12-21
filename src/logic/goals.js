@@ -1,5 +1,6 @@
 // Level goals: win/loss checks after every action. Table-driven; new goal types extend GOALS.
 import { cargoOf } from './transport.js';
+import { RULES } from '../config.js';
 
 // 3 stars up to stars[0], 2 up to stars[1], else 1; no thresholds = always 3.
 export const starsFor = (level, round) => !level.stars || round <= level.stars[0] ? 3 : round <= level.stars[1] ? 2 : 1;
@@ -8,7 +9,15 @@ const owns = (state, tiles, who) => tiles.every(k => state.facilities[k]?.owner 
 
 // won(state, ctx) -> bool; lost(state, ctx) -> reason | null. ctx = { human, goal, escort, at } (at: unit id -> tile, cargo included)
 export const GOALS = {
-  retire: { won: (s, c) => s.players.every((p, i) => i === c.human || !p.alive) },
+  retire: {
+    won: (s, c) => s.players.every((p, i) => i === c.human || !p.alive),
+    // opponent gives up when the human clearly dominates facilities and units
+    concede: (s, c) => {
+      const fac = Object.values(s.facilities), units = Object.values(s.units).flatMap(u => [u, ...cargoOf(u)]);
+      return (!fac.length || fac.filter(f => f.owner === c.human).length / fac.length > RULES.concede.facilities) &&
+        units.filter(u => u.owner === c.human).length / units.length > RULES.concede.units;
+    },
+  },
   reach: {
     won: (s, c) => c.escort.length > 0 && c.escort.every(id => c.goal.tiles.includes(c.at[id])),
     lost: (s, c) => c.escort.some(id => !(id in c.at)) ? 'lostUnit' : null,
@@ -34,9 +43,10 @@ export function checkLevel(state, events, round = state.round) {
   if (!state.players[L.human].alive) return lose('out');
   const reason = g.lost?.(state, ctx);
   if (reason) return lose(reason);
-  if (g.won(state, ctx)) {
-    const stars = L.goal.type === 'hold' ? 3 : starsFor(L, round);
-    state.result = { won: true, stars }; events.push({ type: 'levelWon', stars });
+  const conceded = !g.won(state, ctx) && g.concede?.(state, ctx);
+  if (conceded || g.won(state, ctx)) {
+    const stars = L.goal.type === 'hold' ? 3 : starsFor(L, round), reason = conceded ? 'concede' : undefined;
+    state.result = { won: true, stars, ...(reason && { reason }) }; events.push({ type: 'levelWon', stars, ...(reason && { reason }) });
   } else if (L.rounds && state.round > L.rounds) lose('rounds');
 }
 

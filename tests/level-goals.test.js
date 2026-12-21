@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../src/logic/game.js';
 import { loadLevel, levelGame } from '../src/logic/level.js';
-import { starsFor, goalLine } from '../src/logic/goals.js';
+import { starsFor, goalLine, checkLevel } from '../src/logic/goals.js';
 import { neighbors } from '../src/logic/hex.js';
 import { sample, place, exploreAll } from './helpers.js';
 
@@ -166,4 +166,33 @@ test('goalLine texts', () => {
   assert.equal(goalLine(L({ type: 'reach', who: 'torch' }), 1), '🏁 Fackel zur Fahne');
   assert.equal(goalLine(L({ type: 'takeOver' }), 1), '🏁 Sportstätte übernehmen');
   assert.equal(goalLine(L({ type: 'hold', until: 8 }, 8), 2), '🏁 Sportstätte halten bis Runde 8 · Runde 2/8');
+});
+
+// concession: retire level, human (owner 0) vs one opponent; state patched directly
+function concede({ mine, theirs, fac = [] }) {
+  const s = lv({ goal: { type: 'retire', tiles: [] }, slots: [null, 'amateur'], starts: twoStarts(['jogger']) });
+  s.units = {}; s.facilities = {};
+  const add = (n, owner) => { for (let i = 0; i < n; i++) s.units[`${owner}-${i}`] = { id: `${owner}-${i}`, type: 'jogger', owner, at: `${i},${owner}` }; };
+  add(mine, 0); add(theirs, 1);
+  fac.forEach((owner, i) => { s.facilities[`f${i}`] = { type: 'park', owner }; });
+  const ev = []; checkLevel(s, ev); return { s, ev };
+}
+test('concede: retire level is won with more than 75% facilities and 90% units', () => {
+  const { s, ev } = concede({ mine: 19, theirs: 1, fac: [0, 0, 0, 1, 0, 0, 0, 0] });
+  assert.deepEqual(s.result, { won: true, stars: 3, reason: 'concede' });
+  assert.ok(ev.some(e => e.type === 'levelWon' && e.reason === 'concede'));
+});
+test('concede: not at exactly 75% facilities or 90% units', () => {
+  assert.equal(concede({ mine: 19, theirs: 1, fac: [0, 0, 0, 1] }).s.result ?? null, null);
+  assert.equal(concede({ mine: 9, theirs: 1, fac: [0, 0, 0, 0] }).s.result ?? null, null);
+});
+test('concede: no facilities on the map counts units only', () => {
+  assert.equal(concede({ mine: 19, theirs: 1 }).s.result?.reason, 'concede');
+});
+test('concede: other goals are not affected', () => {
+  for (const goal of [{ type: 'takeOver', tiles: [[5, 0]] }, { type: 'hold', tiles: [[0, 0]], until: 9 }, { type: 'reach', who: 'all', tiles: [[5, 3]] }]) {
+    const s = lv({ goal, slots: [null, 'amateur'], starts: twoStarts(['jogger']) });
+    s.units = { a: { id: 'a', type: 'jogger', owner: 0, at: '1,1' } }; s.facilities = {};
+    checkLevel(s, []); assert.notEqual(s.result?.reason, 'concede');
+  }
 });
