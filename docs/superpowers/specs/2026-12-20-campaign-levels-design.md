@@ -47,7 +47,8 @@ Note on level 12: "take over, then reach" can't be expressed as a single goal to
 
 - **Chosen:** a generator script. Each level is described in code (terrain rows, buildings, starts, level block) and written via `saveLevel`, so `hash` is correct. A simulation then plays every level automatically (a simple greedy bot for the human plus the real AI for the opponent, several seeds). The star thresholds come from the simulated win rounds: 3 stars ≈ bot round, 2 stars ≈ +50 %, round limit ≈ double.
 - Rejected: clicking through the editor with browser automation (slow, expensive, same result), and hand-writing JSON (typos, the hash has to be calculated separately).
-- The generator script is checked in (`tools/gen-campaign.mjs`), so levels stay reproducible and easy to adjust. My call: unlike `.superpowers/` (throwaway), this script is part of the project tooling. It isn't loaded by the app, so it doesn't go into the SW SHELL.
+- **The script is the source of levels 1–20 (decided by the user, option b):** `tools/gen-campaign.mjs` is checked in. Changes to these levels are made only in the script and then regenerated; the editor is for new levels. We keep working interactively on the levels for now; whether the editor becomes the source later will be decided then. The script isn't loaded by the app (not in the SW SHELL).
+- Usage: `node tools/gen-campaign.mjs` (all levels) or `node tools/gen-campaign.mjs <id>` (one level). It writes `levels/<id>.json` and `levels/index.json`, simulates each level and stops with an error if a level is not won within its round limit. It prints the suggested star thresholds.
 
 ## Constraints
 
