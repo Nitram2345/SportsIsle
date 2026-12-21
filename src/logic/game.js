@@ -51,7 +51,7 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
     const human = startSlots.indexOf(level.slots.indexOf(null)), { goal } = level;
     const mine = Object.values(state.units).filter(u => u.owner === human);
     const escort = goal.type !== 'reach' ? [] : (goal.who === 'torch' ? mine.filter(u => u.type === 'torchbearer') : mine).map(u => u.id);
-    state.level = { key: level.key, title: level.title, intro: level.intro, goal: structuredClone(goal), rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, human, escort };
+    state.level = { key: level.key, title: level.title, intro: level.intro, goal: structuredClone(goal), rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, hideFlags: !!level.hideFlags, human, escort };
   } else if (level) state.level = { units: level.units ?? null, maxRank: level.maxRank ?? 3 };
   startTurn(state, 0, []);
   return state;

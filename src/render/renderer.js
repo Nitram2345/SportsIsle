@@ -182,7 +182,8 @@ export function createRenderer(canvas) {
 
     // level goal flags
     ctx.font = `${Math.round(HEX_SIZE * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const k of view.goalTiles ?? view.state?.level?.goal?.tiles ?? []) { const { x, y } = px(k); ctx.fillText('🚩', x, y); }
+    const st = view.state, hide = st?.level?.hideFlags && !view.goalTiles; // editor (goalTiles) always shows them
+    for (const k of view.goalTiles ?? st?.level?.goal?.tiles ?? []) { if (hide && !st.explored[st.level.human]?.[k]) continue; const { x, y } = px(k); ctx.fillText('🚩', x, y); }
 
     // editor: start points
     (view.starts ?? []).forEach((s, i) => {

@@ -21,7 +21,7 @@ function cyrb53(str) {
 export function levelHash(f) {
   // defaults filled in, so a hand-written file without optional fields hashes like its editor round trip
   const { title, intro, ...rest } = f.level ?? {};
-  const rules = { ...rest, units: rest.units ?? null, maxRank: rest.maxRank ?? 3, rounds: rest.rounds ?? null, stars: rest.stars ?? null };
+  const rules = { ...rest, units: rest.units ?? null, maxRank: rest.maxRank ?? 3, rounds: rest.rounds ?? null, stars: rest.stars ?? null, hideFlags: rest.hideFlags ?? false };
   const { width, height, terrain, roads, buildings, specials, starts } = f;
   return cyrb53(canon({ width, height, terrain, roads, buildings, specials, starts, level: rules }));
 }
@@ -35,7 +35,7 @@ export function loadLevel(f) {
   const hashOverwrite = f.hashOverwrite ?? null;
   const level = {
     title: l.title ?? '', intro: l.intro ?? '', slots: [...(l.slots ?? [])], units: l.units ? [...l.units] : null,
-    maxRank: l.maxRank ?? 3, goal, rounds: l.rounds ?? null, stars: l.stars ? [...l.stars] : null,
+    maxRank: l.maxRank ?? 3, goal, rounds: l.rounds ?? null, stars: l.stars ? [...l.stars] : null, hideFlags: l.hideFlags ?? false,
     hashOverwrite, key: hashOverwrite ?? levelHash(f),
   };
   return { map, level };
@@ -49,7 +49,7 @@ export function saveLevel(map, level) {
   if (level.goal.until !== undefined) goal.until = level.goal.until;
   f.level = {
     title: level.title, intro: level.intro, slots: [...level.slots], units: level.units ? [...level.units] : null,
-    maxRank: level.maxRank, goal, rounds: level.rounds, stars: level.stars ? [...level.stars] : null,
+    maxRank: level.maxRank, goal, rounds: level.rounds, stars: level.stars ? [...level.stars] : null, hideFlags: level.hideFlags ?? false,
   };
   f.hash = levelHash(f);
   if (level.hashOverwrite) f.hashOverwrite = level.hashOverwrite;
@@ -105,5 +105,5 @@ export const levelGame = (map, level, seed) =>
 
 export const newLevel = map => ({
   title: map.meta.name, intro: '', slots: map.starts.map((_, i) => i === 0 ? null : 'amateur'), units: null, maxRank: 0,
-  goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hashOverwrite: null,
+  goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hideFlags: false, hashOverwrite: null,
 });
