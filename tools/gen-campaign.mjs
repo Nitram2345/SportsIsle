@@ -59,7 +59,7 @@ const LEVELS = [
     rows: grid(10, 5, { '3,1': 'F', '4,3': 'F', '5,1': 'F' }), buildings: [{ at: [7, 2], type: 'park' }],
     intro: 'Dieser Park gehört noch niemandem. Stelle dich auf den Park, dann gehört er dir. Das heißt übernehmen.',
     slots: [null], units: [], goal: { type: 'takeOver', tiles: [[7, 2]] }, rounds: 5, stars: [2, 3] },
-  { id: '12-neue-jogger', title: 'Neue Jogger', starts: [S([0, 3], ['jogger', 'jogger'])],
+  { id: '12-neue-jogger', hideFlags: true, title: 'Neue Jogger', starts: [S([0, 3], ['jogger', 'jogger'])],
     rows: ['GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGLLLLGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
     buildings: [{ at: [6, 1], type: 'park' }], bot: { noProduce: true },
     intro: 'Ein Park stellt neue Jogger her. Übernimm ihn und wähle Jogger. Der neue Jogger erkundet für dich. Beide Läufer müssen zur Fahne.',
@@ -84,18 +84,18 @@ const LEVELS = [
     rows: grid(12, 5, { '5,1': 'F', '6,3': 'F', '7,2': 'F' }), buildings: [{ at: [11, 2], type: 'tennis' }],
     intro: 'Der Gegner hat eine Tennisanlage. Übernimm sie, indem du dich daraufstellst. Spiele zuerst die Wächter an.',
     slots: [null, 'amateur'], units: [], goal: { type: 'takeOver', tiles: [[11, 2]] }, rounds: 7, stars: [3, 5] },
-  { id: '18-fackeltraeger', title: 'Der Fackelträger', starts: [S([0, 3], ['torchbearer', 'golfer'])],
+  { id: '18-fackeltraeger', hideFlags: true, title: 'Der Fackelträger', starts: [S([0, 3], ['torchbearer', 'golfer'])],
     rows: ['GGGGGGGGGGGG', 'GGGGFFGGGGGG', 'GGGGLLLGGGGG', 'GGGGLLLLGGGG', 'GGGGGLLGGGGG', 'GGGGGGGGFGGG', 'GGGGGGGGGGGG'],
     intro: 'Der Fackelträger ist stark und schnell. Nur er muss die Fackel zur Fahne bringen. Der Golfer darf mitlaufen.',
     slots: [null], units: [], goal: { type: 'reach', who: 'torch', tiles: [[11, 3]] }, rounds: 7, stars: [3, 5] },
-  { id: '19-mit-begleitung', title: 'Mit Begleitung', starts: [S([0, 3], ['torchbearer', 'golfer', 'golfer']), S([8, 3], ['jogger', 'jogger', 'jogger'])],
+  { id: '19-mit-begleitung', hideFlags: true, title: 'Mit Begleitung', starts: [S([0, 3], ['torchbearer', 'golfer', 'golfer']), S([8, 3], ['jogger', 'jogger', 'jogger'])],
     rows: ['GGGGGGGGGGGG', 'GGGGFFGGGGGG', 'GGGGGGGGGGGG', 'GGGGGGGGGGGG', 'GGGFGGGGGGGG', 'GGGGGGGGFGGG', 'GGGGGGGGGGGG'],
     intro: 'Der Fackelträger muss zur Fahne. Deine Golfer begleiten ihn und spielen Gegner an. Gibt der Fackelträger auf, ist das Level verloren.',
     slots: [null, 'amateur'], units: [], goal: { type: 'reach', who: 'torch', tiles: [[11, 3]] }, rounds: 9, stars: [3, 5] },
   { id: '20-finale', title: 'Das Finale', starts: [S([2, 3], ['jogger', 'golfer', 'tennis'], [[1, 3]]), S([12, 4], ['jogger', 'jogger', 'golfer', 'tennis'], [[13, 4]])],
     rows: ['GGGGGGGGGGGGGG', 'GGGGFFGGGGGGGG', 'GGGGGGGGGFGGGG', 'GGFGGGGGGGGGGG', 'GGGGGGLLGGGGGG', 'GGGGGGLLGGFGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
     buildings: [{ at: [1, 3], type: 'golf' }, { at: [13, 4], type: 'tennis' }], bot: { guard: 0 },
-    intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm zum Schluss ihre Tennisanlage.',
+    intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Zeig, dass du es besser kannst!',
     slots: [null, 'amateur'], units: ['golfer', 'jogger'], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
 ];
 
@@ -106,7 +106,7 @@ function build(d) {
     format: 1, kind: 'level', id: d.id, name: d.title, author: 'Sports Isle', width: w, height: h,
     players: { min: 1, max: d.starts.length }, terrain: d.rows, roads: d.roads ?? [],
     buildings: d.buildings ?? [], specials: [], starts: d.starts,
-    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goal: d.goal, rounds: d.rounds, stars: d.stars },
+    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goal: d.goal, rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
   };
   const { map, level } = loadLevel(f);
   const errs = validateLevel(map, level);

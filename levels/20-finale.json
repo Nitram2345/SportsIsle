@@ -77,7 +77,7 @@
  "kind": "level",
  "level": {
   "title": "Das Finale",
-  "intro": "Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm zum Schluss ihre Tennisanlage.",
+  "intro": "Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Zeig, dass du es besser kannst!",
   "slots": [
    null,
    "amateur"
@@ -95,7 +95,8 @@
   "stars": [
    10,
    15
-  ]
+  ],
+  "hideFlags": false
  },
- "hash": "1056ab8a7d290d"
+ "hash": "1b573750b27f6d"
 }

@@ -79,7 +79,8 @@
    "until": 6
   },
   "rounds": 8,
-  "stars": null
+  "stars": null,
+  "hideFlags": false
  },
- "hash": "156f7e73c7b45c"
+ "hash": "1d86db8f8e7fee"
 }
