@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "14-durchhalten",
+ "name": "Durchhalten",
+ "author": "Sports Isle",
+ "width": 10,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG",
+  "GGGGGFGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    3,
+    2
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    4,
+    3
+   ],
+   "units": [
+    "golfer",
+    "golfer"
+   ],
+   "facilities": [
+    [
+     3,
+     2
+    ]
+   ]
+  },
+  {
+   "at": [
+    9,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Durchhalten",
+  "intro": "Der Park gehört dir. Halte ihn bis Runde 6! Nimmt ein Gegner ihn ein, ist das Level verloren.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "hold",
+   "tiles": [
+    [
+     3,
+     2
+    ]
+   ],
+   "until": 6
+  },
+  "rounds": 8,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "1d86db8f8e7fee"
+}

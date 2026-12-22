@@ -1,0 +1,69 @@
+{
+ "format": 1,
+ "id": "15-zweiter-aufschlag",
+ "name": "Der zweite Aufschlag",
+ "author": "Sports Isle",
+ "width": 10,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGFGGGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG",
+  "GGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "tennis",
+    "tennis"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    8,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der zweite Aufschlag",
+  "intro": "Der Tennisspieler ist zäh. Verfehlt er den Ball, bekommt er einen zweiten Aufschlag. Spiele beide Jogger an!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "retire",
+   "tiles": []
+  },
+  "rounds": 16,
+  "stars": [
+   8,
+   12
+  ],
+  "hideFlags": false
+ },
+ "hash": "8cd386441ed0b"
+}

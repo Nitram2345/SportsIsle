@@ -1,0 +1,78 @@
+{
+ "format": 1,
+ "id": "12-neue-jogger",
+ "name": "Neue Jogger",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 7,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGLLGGGGG",
+  "GGGGGGLLLLGGGG",
+  "GGGGGGGLLGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    6,
+    1
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Neue Jogger",
+  "intro": "Ein Park stellt neue Jogger her. Übernimm ihn und wähle Jogger. Der neue Jogger erkundet für dich. Beide Läufer müssen zur Fahne.",
+  "slots": [
+   null
+  ],
+  "units": [
+   "jogger"
+  ],
+  "maxRank": 0,
+  "goal": {
+   "type": "reach",
+   "tiles": [
+    [
+     13,
+     3
+    ],
+    [
+     13,
+     4
+    ]
+   ],
+   "who": "all"
+  },
+  "rounds": 7,
+  "stars": [
+   3,
+   5
+  ],
+  "hideFlags": true
+ },
+ "hash": "1254f6e1fc51a0"
+}

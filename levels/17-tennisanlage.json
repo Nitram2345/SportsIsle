@@ -1,0 +1,87 @@
+{
+ "format": 1,
+ "id": "17-tennisanlage",
+ "name": "Die Tennisanlage",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGGG",
+  "GGGGGFGGGGGG",
+  "GGGGGGGFGGGG",
+  "GGGGGGFGGGGG",
+  "GGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    11,
+    2
+   ],
+   "type": "tennis"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "tennis",
+    "golfer",
+    "jogger"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    11,
+    2
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": [
+    [
+     11,
+     2
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Die Tennisanlage",
+  "intro": "Der Gegner hat eine Tennisanlage. Übernimm sie, indem du dich daraufstellst. Spiele zuerst die Wächter an.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "takeOver",
+   "tiles": [
+    [
+     11,
+     2
+    ]
+   ]
+  },
+  "rounds": 7,
+  "stars": [
+   3,
+   5
+  ],
+  "hideFlags": false
+ },
+ "hash": "66e1323b5f242"
+}

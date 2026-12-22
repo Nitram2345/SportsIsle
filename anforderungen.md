@@ -239,9 +239,11 @@ Tennis, Fußball, Golf, Karate, Schwimmer, Hockey, Rugby, Bergsteiger, Tischtenn
 ### Map-Editor
 Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Sonderfeld, Startpunkt), Startaufstellung je Startpunkt, Sportstätten einem Start zuordnen. Seichtes Wasser wird automatisch gezogen. Export als Datei, Import über Dateiauswahl (fehlerhafte Dateien werden mit Meldung abgelehnt), Testspiel. Eigene Maps werden lokal gespeichert, neue/importierte Maps bekommen eine eindeutige ID.
 
-**Level-Modus:** „Neue Map“ fragt Map oder Level; eine Map lässt sich über das Menü als Level speichern (Kopie mit neuer ID, nie umgekehrt). Im Level-Modus gibt es die Werkzeuge „Ziel-Felder“ (Tippen setzt/entfernt eine 🚩) und „Level“ (Panel): Kennung (Hash, nur lesbar) und „Eigene Kennung“ (`hashOverwrite`, nur ausfüllen, wenn Spieler ihren Fortschritt behalten sollen), Titel, Einleitung (höchstens 200 Zeichen), Ziel (Aufgeben / Ankommen / Übernehmen / Durchhalten), Runden, Sterne, höchste Stufe, erlaubte Einheiten, Mensch/Computer je Startpunkt. Neue Level starten mit Stufe Freizeit und Ziel „Alle zum Aufgeben bringen“. Levels werden getrennt von Maps in `si.levels` gespeichert. Testspiel prüft das Level („Das Level ist noch nicht spielbar“) und startet es direkt, am Ende gibt es „Zurück zum Editor“. Export/Import: Level-Dateien (`kind: "level"`) öffnen den Level-Editor, auch über das Startmenü; gibt es die ID schon, fragt „Vorhandenes Level ersetzen?“ (ja = ID behalten, nein = neue ID). Mit `?debug` öffnet „Mitgeliefertes Level öffnen“ ein mitgeliefertes Level im Editor.
+**Level-Modus:** „Neue Map“ fragt Map oder Level; eine Map lässt sich über das Menü als Level speichern (Kopie mit neuer ID, nie umgekehrt). Im Level-Modus gibt es die Werkzeuge „Ziel-Felder“ (Tippen setzt/entfernt eine 🚩) und „Level“ (Panel): Kennung (Hash, nur lesbar) und „Eigene Kennung“ (`hashOverwrite`, nur ausfüllen, wenn Spieler ihren Fortschritt behalten sollen), Titel, Einleitung (höchstens 200 Zeichen), Ziel (Aufgeben / Ankommen / Übernehmen / Durchhalten), Runden, Sterne, höchste Stufe, erlaubte Einheiten, Mensch/Computer je Startpunkt. Neue Level starten mit Stufe Freizeit und Ziel „Alle zum Aufgeben bringen“. Levels werden getrennt von Maps in `si.levels` gespeichert. Das Häkchen „Zielfahnen im Nebel verstecken“ (`hideFlags`, Teil der Regeln und des Hashs, Standard aus): Dann ist die 🚩 im Spiel erst sichtbar, wenn das Feld erkundet ist (Level 12, 18, 19); der Editor zeigt sie immer. Testspiel prüft das Level („Das Level ist noch nicht spielbar“) und startet es direkt, am Ende gibt es „Zurück zum Editor“. Export/Import: Level-Dateien (`kind: "level"`) öffnen den Level-Editor, auch über das Startmenü; gibt es die ID schon, fragt „Vorhandenes Level ersetzen?“ (ja = ID behalten, nein = neue ID). Mit `?debug` öffnet „Mitgeliefertes Level öffnen“ ein mitgeliefertes Level im Editor.
 
 ## 8a. Levels (Einzelspieler)
+
+**Aufgeben des Gegners:** In Levels mit Ziel „Alle zum Aufgeben bringen“ ist das Level auch gewonnen, wenn dem Menschen mehr als 75 % aller übernehmbaren Sportstätten (ohne Sportstätten zählt die Bedingung als erfüllt) und mehr als 90 % aller Einheiten (inkl. Mitfahrer) gehören (`RULES.concede`). Sterne wie üblich nach Runde; der Endbildschirm zeigt „Dein Gegner gibt auf.“
 
 Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prüft `apply()` das Ziel (`src/logic/goals.js`). Danach steht `state.result` und weitere Aktionen werden abgelehnt.
 
@@ -253,38 +255,42 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 ### Kampagne
 - **Zielgruppe:** Kinder ab 7–8 Jahren, die lesen können. Sehr langsam steigern: pro Level höchstens eine neue Einheit oder Regel; Einleitung kurz (höchstens 200 Zeichen). Ränge erst ab etwa Level 20. Langfristig etwa 10 Level je Einheitentyp (~140–170). Weg-Rätsel ohne Gegner gibt es, aber selten.
 - **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json`; die Position ist die Levelnummer. Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste. Darunter „Eigene Levels“ (aus dem Editor, immer offen, ohne Sterne).
-- **Aktueller Stand:** 4 Beispiel-Level (erster-lauf, erster-sieg, uebernahme, fackellauf). Sie werden durch die Level 1–20 ersetzt (in Arbeit, siehe unten).
+- **Aktueller Stand:** 20 mitgelieferte Level (`01-loslaufen` bis `20-finale`, siehe unten).
 - **Freischalten:** Level 1 ist immer offen; jedes weitere ist offen, wenn es selbst oder sein Vorgänger mindestens einen Stern hat; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
 - **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
 - **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
 - **Woher die Level kommen:** Die Level 1–20 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor. Level ab 21 entstehen im Map-Editor (Level-Modus), werden exportiert und ins Projekt übernommen.
 
-### Kampagne Level 1–20 (in Arbeit)
+### Kampagne Level 1–20
 
-Überall Gegner „Einfacher Amateur“, keine Ränge; Einheiten nur Jogger, Golfer, Tennis, Fackelträger.
+Überall Gegner „Einfacher Amateur“, keine Ränge; Einheiten nur Jogger, Golfer, Tennis, Fackelträger. Alle Level sind klein (8×5 bis 14×8). Die erlaubten Einheiten (`units`) sind nur die, die das Level braucht (meist keine Produktion). Titel und Einleitung (höchstens 200 Zeichen) stehen im Skript; Sterne und Rundenlimit kommen aus der Simulation (Skript schlägt vor, Werte stehen von Hand in `LEVELS`).
 
-| Block | Level | Neu | Ziel |
-|---|---|---|---|
-| Jogger | 1 | Tippen und laufen | Ankommen, gerade Strecke |
-| | 2 | Wald und Hügel kosten mehr | Ankommen, Umweg lohnt |
-| | 3 | Straße: schneller laufen | Ankommen |
-| | 4 | Mehrmals ziehen | Ankommen, knappes Rundenlimit |
-| | 5 | Nebel | Ankommen auf versteckter Fahne |
-| Golfer | 6 | Golfer laufen lassen | Ankommen mit Golfer und Jogger |
-| | 7 | Anspielen, erster Schreck | 1 Golfer gegen 1 Jogger, alle aufgeben lassen |
-| | 8 | Reichweite | gegen 2 Jogger |
-| | 9 | Treffer-Chance | gegen 3 Jogger |
-| | 10 | Jogger erkundet, Golfer spielt | gemischt, alle aufgeben lassen |
-| Sportstätten | 11 | Sportstätte übernehmen | freien Park übernehmen |
-| | 12 | Produzieren: neue Jogger | Ankommen, Park am Weg hilft (Übernahme freiwillig) |
-| | 13 | Golfplatz produziert Golfer | alle aufgeben lassen |
-| | 14 | Durchhalten | eigene Sportstätte 6 Runden halten |
-| Tennis | 15 | Tennis: zweiter Aufschlag | alle aufgeben lassen |
-| | 16 | Tennis und Golfer zusammen | alle aufgeben lassen |
-| | 17 | Gegnerische Tennisanlage übernehmen | Übernehmen |
-| Mix | 18 | Fackelträger | Fackel zur Fahne, ohne Gegner |
-| | 19 | Fackelträger mit Begleitschutz | Fackel zur Fahne, gegen Amateur |
-| | 20 | Abschluss | alles Gelernte, gegen Amateur |
+| Block | Nr. | Datei | Titel | Neu | Ziel |
+|---|---|---|---|---|---|
+| Jogger | 01 | 01-loslaufen | Loslaufen | Tippen und laufen | Ankommen, gerade Strecke |
+|  | 02 | 02-wald-und-huegel | Der Umweg lohnt sich | Wald und Hügel kosten mehr | Ankommen, Umweg lohnt |
+|  | 03 | 03-die-strasse | Die Straße | Straße: schneller laufen | Ankommen |
+|  | 04 | 04-mehrmals-laufen | Schritt für Schritt | Mehrmals ziehen | Ankommen, knappes Rundenlimit |
+|  | 05 | 05-im-nebel | Im Nebel | Nebel | Ankommen (Fahne liegt im Dunkeln) |
+| Golfer | 06 | 06-golfer-laufen | Der Golfer | Golfer laufen lassen | Ankommen mit Golfer und Jogger |
+|  | 07 | 07-erster-schlag | Der erste Schlag | Anspielen, erster Schreck | 1 Golfer gegen 1 Jogger, aufgeben lassen |
+|  | 08 | 08-weit-weg | Von weit weg | Reichweite | 1 Golfer gegen 2 Jogger |
+|  | 09 | 09-nicht-jeder-treffer | Nicht jeder Schlag trifft | Treffer-Chance | 2 Golfer gegen 3 Jogger |
+|  | 10 | 10-jogger-erkundet | Erst erkunden | Jogger erkundet, Golfer spielt | Jogger + 2 Golfer gegen 2 Jogger, Nebel |
+| Sportstätten | 11 | 11-sportstaette-uebernehmen | Der freie Park | Sportstätte übernehmen | freien Park übernehmen |
+|  | 12 | 12-neue-jogger | Neue Jogger | Produzieren: neue Jogger | Ankommen; Park am Weg hilft (Übernahme freiwillig) |
+|  | 13 | 13-golfplatz | Der Golfplatz | Golfplatz produziert Golfer | aufgeben lassen |
+|  | 14 | 14-durchhalten | Durchhalten | Durchhalten | eigenen Park bis Runde 6 halten |
+| Tennis | 15 | 15-zweiter-aufschlag | Der zweite Aufschlag | Tennis: zweiter Aufschlag | aufgeben lassen |
+|  | 16 | 16-tennis-und-golf | Tennis und Golf | Tennis und Golfer zusammen | aufgeben lassen |
+|  | 17 | 17-tennisanlage | Die Tennisanlage | Gegnerische Tennisanlage übernehmen | Übernehmen (Wächter auf der Anlage) |
+| Mix | 18 | 18-fackeltraeger | Der Fackelträger | Fackelträger | Fackel zur Fahne, ohne Gegner |
+|  | 19 | 19-mit-begleitung | Mit Begleitung | Fackelträger mit Begleitschutz | Fackel zur Fahne, gegen Amateur |
+|  | 20 | 20-finale | Das Finale | alles Gelernte | aufgeben lassen (auch die gegnerische Tennisanlage übernehmen) |
+
+Bei „aufgeben lassen“ scheidet ein Gegner erst aus, wenn er weder Einheiten noch Sportstätten hat (Level 20: Tennisanlage übernehmen). Level 12 ist ohne Übernahme des Parks gewinnbar; in Level 14 kommen die Gegner bis an die Sportstätte heran.
+
+**Skript `tools/gen-campaign.mjs`:** Quelle der Level 1–20. `node tools/gen-campaign.mjs` erzeugt alle Dateien und `levels/index.json`, `node tools/gen-campaign.mjs <id>` nur ein Level (Index immer komplett). Es spielt jedes Level mit einem einfachen Läufer-Bot (Mensch, kennt nur das Erkundete) und der echten Computer-Spieler-KI (Gegner) mit 8 Zufallszahlen (`SEEDS=40` für mehr, `TRACE=<seed>` zeigt den Verlauf), gibt Median und schlechtesten Fall der Gewinnrunde samt vorgeschlagener Sterne/Limits aus und endet mit Fehler, wenn ein Level ungültig oder nicht im Rundenlimit zu gewinnen ist. Das Skript wird von der App nicht geladen.
 
 ## 9. Bedienung (Spiel)
 

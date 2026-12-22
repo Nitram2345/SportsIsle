@@ -1,21 +1,20 @@
 {
  "format": 1,
- "id": "erster-lauf",
- "name": "Der erste Lauf",
+ "id": "01-loslaufen",
+ "name": "Loslaufen",
  "author": "Sports Isle",
  "width": 10,
- "height": 6,
+ "height": 5,
  "players": {
   "min": 1,
   "max": 1
  },
  "terrain": [
-  "GGGGLGGGGG",
-  "GGGGLGGGGG",
-  "GGGGLGGGGG",
-  "GGGGLGGGGG",
-  "GGGGGGFGGG",
-  "GGGFGGFGGG"
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGGGGGGGG"
  ],
  "roads": [],
  "buildings": [],
@@ -24,10 +23,9 @@
   {
    "at": [
     0,
-    1
+    2
    ],
    "units": [
-    "golfer",
     "jogger"
    ],
    "facilities": []
@@ -35,32 +33,29 @@
  ],
  "kind": "level",
  "level": {
-  "title": "Der erste Lauf",
-  "intro": "Bring beide Spieler zu den Fahnen am Rand. Der See ist im Weg – geh außen herum!",
+  "title": "Loslaufen",
+  "intro": "Tippe auf den Jogger und dann auf ein Feld. So läuft er los. Bring ihn bis zur Fahne!",
   "slots": [
    null
   ],
-  "units": null,
-  "maxRank": 3,
+  "units": [],
+  "maxRank": 0,
   "goal": {
    "type": "reach",
    "tiles": [
     [
      9,
      2
-    ],
-    [
-     9,
-     3
     ]
    ],
    "who": "all"
   },
-  "rounds": 10,
+  "rounds": 5,
   "stars": [
-   4,
-   6
-  ]
+   2,
+   3
+  ],
+  "hideFlags": false
  },
- "hash": "1d9563c0ce9034"
+ "hash": "be501a73f6ec5"
 }

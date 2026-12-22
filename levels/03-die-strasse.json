@@ -1,0 +1,110 @@
+{
+ "format": 1,
+ "id": "03-die-strasse",
+ "name": "Die Straße",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GHHHHHHHHHHG",
+  "GHHHHHHHHHHG",
+  "GGGGGGGGGGGG",
+  "GHHHHHHHHHHG",
+  "GHHHHHHHHHHG"
+ ],
+ "roads": [
+  [
+   0,
+   2
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   7,
+   2
+  ],
+  [
+   8,
+   2
+  ],
+  [
+   9,
+   2
+  ],
+  [
+   10,
+   2
+  ],
+  [
+   11,
+   2
+  ]
+ ],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    2
+   ],
+   "units": [
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Die Straße",
+  "intro": "Auf der Straße läufst du schneller. Folge der Straße bis zur Fahne!",
+  "slots": [
+   null
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "reach",
+   "tiles": [
+    [
+     11,
+     2
+    ]
+   ],
+   "who": "all"
+  },
+  "rounds": 5,
+  "stars": [
+   2,
+   3
+  ],
+  "hideFlags": false
+ },
+ "hash": "1bf33b807243b8"
+}

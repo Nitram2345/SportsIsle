@@ -1,0 +1,63 @@
+{
+ "format": 1,
+ "id": "05-im-nebel",
+ "name": "Im Nebel",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 7,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGGG",
+  "GGGGGGLLGGGGGG",
+  "GGGGGLLLLGGGGG",
+  "GGGGGLLLLLGGGG",
+  "GGGGGGLLLGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    3
+   ],
+   "units": [
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Im Nebel",
+  "intro": "Im Nebel siehst du nicht alles. Lauf los, dann wird die Karte heller. Such den Weg zur Fahne!",
+  "slots": [
+   null
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goal": {
+   "type": "reach",
+   "tiles": [
+    [
+     13,
+     3
+    ]
+   ],
+   "who": "all"
+  },
+  "rounds": 7,
+  "stars": [
+   3,
+   5
+  ],
+  "hideFlags": false
+ },
+ "hash": "11a4d40236365d"
+}

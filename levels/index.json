@@ -1,14 +1,62 @@
 [
  {
-  "file": "erster-lauf.json"
+  "file": "01-loslaufen.json"
  },
  {
-  "file": "erster-sieg.json"
+  "file": "02-wald-und-huegel.json"
  },
  {
-  "file": "uebernahme.json"
+  "file": "03-die-strasse.json"
  },
  {
-  "file": "fackellauf.json"
+  "file": "04-mehrmals-laufen.json"
+ },
+ {
+  "file": "05-im-nebel.json"
+ },
+ {
+  "file": "06-golfer-laufen.json"
+ },
+ {
+  "file": "07-erster-schlag.json"
+ },
+ {
+  "file": "08-weit-weg.json"
+ },
+ {
+  "file": "09-nicht-jeder-treffer.json"
+ },
+ {
+  "file": "10-jogger-erkundet.json"
+ },
+ {
+  "file": "11-sportstaette-uebernehmen.json"
+ },
+ {
+  "file": "12-neue-jogger.json"
+ },
+ {
+  "file": "13-golfplatz.json"
+ },
+ {
+  "file": "14-durchhalten.json"
+ },
+ {
+  "file": "15-zweiter-aufschlag.json"
+ },
+ {
+  "file": "16-tennis-und-golf.json"
+ },
+ {
+  "file": "17-tennisanlage.json"
+ },
+ {
+  "file": "18-fackeltraeger.json"
+ },
+ {
+  "file": "19-mit-begleitung.json"
+ },
+ {
+  "file": "20-finale.json"
  }
 ]

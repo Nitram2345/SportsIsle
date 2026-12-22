@@ -230,6 +230,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
       <label>Runden (leer = ohne Limit) <input type="number" id="lv-rounds" min="1"></label>
       <div id="lv-stars-row"><label>★★★ bis Runde <input type="number" id="lv-s3" min="1"></label>
         <label>★★ bis Runde <input type="number" id="lv-s2" min="1"></label></div>
+      <label><input type="checkbox" id="lv-hide"> Zielfahnen im Nebel verstecken</label>
       <label>Höchste Stufe ${sel('lv-rank', RANKS.map((r, i) => [i, r.short]), level.maxRank)}</label>
       <div><b>Erlaubte Einheiten:</b><div class="chips" id="lv-units"></div></div>
       <div><b>Startpunkte:</b><div id="lv-slots"></div></div>
@@ -258,6 +259,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     $$('lv-rounds').oninput = upd(() => { level.rounds = num('lv-rounds'); });
     const stars = upd(() => { const a = num('lv-s3'), b = num('lv-s2'); level.stars = a && b ? [a, b] : null; });
     $$('lv-s3').oninput = stars; $$('lv-s2').oninput = stars;
+    $$('lv-hide').checked = !!level.hideFlags; $$('lv-hide').onchange = upd(() => { level.hideFlags = $$('lv-hide').checked; });
     $$('lv-rank').onchange = upd(() => { level.maxRank = Number($$('lv-rank').value); });
     const types = Object.keys(UNITS).filter(u => u !== 'torchbearer');
     const unitChips = () => {

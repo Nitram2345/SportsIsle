@@ -1,21 +1,20 @@
 {
  "format": 1,
- "id": "erster-sieg",
- "name": "Der erste Sieg",
+ "id": "08-weit-weg",
+ "name": "Von weit weg",
  "author": "Sports Isle",
- "width": 8,
- "height": 6,
+ "width": 10,
+ "height": 5,
  "players": {
   "min": 1,
   "max": 2
  },
  "terrain": [
-  "GGGGGGGG",
-  "GGGGFGGG",
-  "GGGFGGGG",
-  "GGGGGGGG",
-  "GGGGFGGG",
-  "GGGGGGGG"
+  "GGGGGGGGGG",
+  "GGGGGGGGGG",
+  "GGGFGGGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG"
  ],
  "roads": [],
  "buildings": [],
@@ -27,45 +26,42 @@
     2
    ],
    "units": [
-    "golfer",
-    "tennis"
+    "golfer"
    ],
    "facilities": []
   },
   {
    "at": [
-    6,
-    3
+    8,
+    2
    ],
    "units": [
-    "golfer",
-    "tennis"
+    "jogger",
+    "jogger"
    ],
    "facilities": []
   }
  ],
  "kind": "level",
  "level": {
-  "title": "Der erste Sieg",
-  "intro": "Spiele die Gegner an, bis sie aufgeben. Der Golfer spielt weit, der Tennisspieler ist zäh.",
+  "title": "Von weit weg",
+  "intro": "Der Golfer spielt aus der Ferne. Bleib auf Abstand und spiele die Jogger an, bevor sie nah sind.",
   "slots": [
    null,
    "amateur"
   ],
-  "units": [
-   "golfer",
-   "tennis"
-  ],
+  "units": [],
   "maxRank": 0,
   "goal": {
    "type": "retire",
    "tiles": []
   },
-  "rounds": 15,
+  "rounds": 16,
   "stars": [
-   8,
-   12
-  ]
+   6,
+   9
+  ],
+  "hideFlags": false
  },
- "hash": "71c6a00b5e47e"
+ "hash": "11bc80cab2abbc"
 }

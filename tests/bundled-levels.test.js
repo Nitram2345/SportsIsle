@@ -13,3 +13,9 @@ test('every bundled level loads, validates, and its stored hash matches', () => 
     assert.equal(f.hash, levelHash(f), `${e.file}: hash is stale`);
   }
 });
+
+test('the campaign has exactly 20 levels with ids 01-… to 20-…', () => {
+  const index = JSON.parse(readFileSync('levels/index.json', 'utf8'));
+  assert.equal(index.length, 20);
+  index.forEach((e, i) => assert.ok(e.file.startsWith(String(i + 1).padStart(2, '0') + '-'), e.file));
+});

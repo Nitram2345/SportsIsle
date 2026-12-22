@@ -185,7 +185,7 @@ function levelEnd(result, level, opts) {
   if (json) buttons.push(['Nochmal', () => playLevel(json, { campaignIndex, back: opts.back }), true]);
   buttons.push([...back.slice(0, 2), true]);
   $('level-end-title').textContent = result.won ? 'Geschafft!' : 'Nicht geschafft';
-  $('level-end-text').textContent = result.won ? '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars) : LOSS_TEXT[result.reason];
+  $('level-end-text').textContent = result.won ? '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars) + (result.reason === 'concede' ? '\nDein Gegner gibt auf.' : '') : LOSS_TEXT[result.reason];
   $('level-end-buttons').replaceChildren(...buttons.map(([label, fn, alt]) => { const b = document.createElement('button'); b.className = 'btn' + (alt ? ' alt' : ''); b.textContent = label; b.onclick = fn; return b; }));
   show('level-end');
 }

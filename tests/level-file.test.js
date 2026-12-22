@@ -48,7 +48,7 @@ test('newLevel: defaults for the editor, intro still missing', async () => {
   const map = createEmptyMap({ id: 'x', name: 'Insel', width: 6, height: 6 });
   map.starts.push({ at: '0,0', units: ['jogger'], facilities: [] }, { at: '5,5', units: ['jogger'], facilities: [] });
   const l = newLevel(map);
-  assert.deepEqual(l, { title: 'Insel', intro: '', slots: [null, 'amateur'], units: null, maxRank: 0, goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hashOverwrite: null });
+  assert.deepEqual(l, { title: 'Insel', intro: '', slots: [null, 'amateur'], units: null, maxRank: 0, goal: { type: 'retire', tiles: [] }, rounds: null, stars: null, hideFlags: false, hashOverwrite: null });
   assert.ok(validateLevel(map, l).some(e => /Einleitung/.test(e)));
 });
 
@@ -61,4 +61,13 @@ test('hash: omitted optional fields hash like their editor defaults', () => {
   const f = sample(), { units, maxRank, stars, rounds, ...bare } = f.level;
   const full = { ...f, level: { ...f.level, units: units ?? null, maxRank: maxRank ?? 3 } };
   assert.equal(levelHash({ ...f, level: { ...bare, stars, rounds } }), levelHash(full));
+});
+test('hideFlags survives the round trip and counts for the hash (missing = false)', () => {
+  const a = sample(), h = levelHash(a);
+  assert.equal(levelHash({ ...a, level: { ...a.level, hideFlags: false } }), h);
+  assert.notEqual(levelHash({ ...a, level: { ...a.level, hideFlags: true } }), h);
+  assert.equal(loadLevel(a).level.hideFlags, false);
+  const { map, level } = loadLevel({ ...a, level: { ...a.level, hideFlags: true } });
+  assert.equal(level.hideFlags, true);
+  assert.equal(saveLevel(map, level).level.hideFlags, true);
 });
