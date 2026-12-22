@@ -95,7 +95,7 @@ const LEVELS = [
   { id: '20-finale', title: 'Das Finale', starts: [S([2, 3], ['jogger', 'golfer', 'tennis'], [[1, 3]]), S([12, 4], ['jogger', 'jogger', 'golfer', 'tennis'], [[13, 4]])],
     rows: ['GGGGGGGGGGGGGG', 'GGGGFFGGGGGGGG', 'GGGGGGGGGFGGGG', 'GGFGGGGGGGGGGG', 'GGGGGGLLGGGGGG', 'GGGGGGLLGGFGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
     buildings: [{ at: [1, 3], type: 'golf' }, { at: [13, 4], type: 'tennis' }], bot: { guard: 0 },
-    intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Zeig, dass du es besser kannst!',
+    intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm auch die Tennisanlage!',
     slots: [null, 'amateur'], units: ['golfer', 'jogger'], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
 ];
 
