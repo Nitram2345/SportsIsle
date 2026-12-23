@@ -8,6 +8,8 @@ import { nextAction } from '../src/logic/ai.js';
 import { reachable, moveCost } from '../src/logic/movement.js';
 import { playTargets } from '../src/logic/play.js';
 import { apply, productionOptions, idleFacilities } from '../src/logic/game.js';
+import { BUILDINGS } from '../src/config.js';
+import { promoteTargets } from '../src/logic/merge.js';
 import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 
 // ---- level descriptions ---------------------------------------------------------------------
@@ -121,8 +123,8 @@ function build(d) {
   const f = {
     format: 1, kind: 'level', id: d.id, name: d.title, author: 'Sports Isle', width: w, height: h,
     players: { min: 1, max: d.starts.length }, terrain: d.rows, roads: d.roads ?? [],
-    buildings: d.buildings ?? [], specials: [], starts: d.starts,
-    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
+    buildings: d.buildings ?? [], specials: d.specials ?? [], starts: d.starts,
+    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: d.maxRank ?? 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
   };
   const { map, level } = loadLevel(f);
   const errs = validateLevel(map, level);
@@ -166,9 +168,14 @@ function rivalTargets(s, me, d) {
 
 function humanTurn(s, d) {
   const me = s.level.human, own = () => Object.values(s.units).filter(u => u.owner === me).map(u => u.id).sort();
+  if (d.bot?.promote) for (const id of own()) {
+    const t = s.units[id] && promoteTargets(s, id);
+    if (t?.length) s = apply(s, { type: 'promote', unitId: id, withId: t[0] }).state;
+  }
   if (!d.bot?.noProduce) for (const at of idleFacilities(s)) {
-    const opts = productionOptions(s, me, at).filter(o => o.rank === 0).sort((a, b) => ['golfer', 'tennis', 'jogger'].indexOf(a.unitType) - ['golfer', 'tennis', 'jogger'].indexOf(b.unitType));
-    if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: 0 }).state;
+    const pref = d.units?.length ? d.units : ['golfer', 'tennis', 'jogger'];
+    const opts = productionOptions(s, me, at).sort((a, b) => b.rank - a.rank || pref.indexOf(a.unitType) - pref.indexOf(b.unitType));
+    if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: opts[0].rank }).state;
   }
   own().forEach((id, i) => {
     for (let step = 0; step < 6 && !s.result; step++) {
@@ -232,6 +239,12 @@ const index = [];
 for (const d of LEVELS) {
   const b = build(d);
   if (b.errs.length) { console.log(`${d.id}: INVALID`, b.errs); failed = true; continue; }
+  if (d.units.length && parseInt(d.id) >= 24) {   // (levels 1-23 predate this rule) human start units must be allowed (or produced by its own facilities)
+    const ok = new Set(d.units);
+    for (const [c, r] of d.starts[0].facilities) for (const x of d.buildings ?? []) if (x.at[0] === c && x.at[1] === r) BUILDINGS[x.type].produces.forEach(p => ok.add(p));
+    const bad = d.starts[0].units.filter(u => u !== 'torchbearer' && !ok.has(u));
+    if (bad.length) { console.log(`${d.id}: INVALID units`, bad); failed = true; continue; }
+  }
   index.push({ file: d.id + '.json' });
   if (only && only !== d.id) continue;
   writeFileSync(`levels/${d.id}.json`, JSON.stringify(b.file, null, 1) + '\n');
