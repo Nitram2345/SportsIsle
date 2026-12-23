@@ -1,7 +1,7 @@
 // Map editor: paint layers, start points with line-ups, import/export, test play.
 import { createEmptyMap, loadMap, saveMap, validateMap, canPlace, uniqueMapId, applyShallows } from '../logic/map.js';
 import { pixelToHex, parseKey, hexToPixel } from '../logic/hex.js';
-import { TERRAIN, BUILDINGS, SPECIALS, UNITS, RULES, RANKS, AI_LEVELS } from '../config.js';
+import { TERRAIN, BUILDINGS, SPECIALS, UNITS, RULES, RANKS, AI_LEVELS, PLAYER_COLORS } from '../config.js';
 import { loadLevel, saveLevel, validateLevel, levelHash, newLevel, isLevelFile } from '../logic/level.js';
 import { HEX_SIZE } from '../render/renderer.js';
 import { createCamera, screenToWorld, zoomAt, centerOn } from '../render/camera.js';
@@ -28,7 +28,7 @@ const SW = {
 };
 
 export function startEditorView(initial, { renderer, canvas, show, onExit, onTestPlay, level: initialLevel = null }) {
-  let map = initial, level = initialLevel, tool = null, detach = null, saveTimer = null, assignFor = null, lastPainted = null;
+  let map = initial, level = initialLevel, goalEdit = 0, tool = null, detach = null, saveTimer = null, assignFor = null, lastPainted = null;
   const camera = createCamera();
   const view = { camera, state: null, viewer: null, starts: [] };
   const restart = (m, lv = null) => startEditorView(m, { renderer, canvas, show, onExit, onTestPlay, level: lv });
@@ -79,7 +79,14 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     redraw();
   }
 
-  const redraw = () => { view.starts = map.starts; view.goalTiles = level ? level.goals[0].tiles : null; renderer.draw(view); };
+  // the goal being edited: its flags (or its wave path) are what the map shows
+  const editing = () => level?.goals[Math.min(goalEdit, level.goals.length - 1)];
+  const redraw = () => {
+    const g = editing();
+    view.starts = map.starts; view.goalTiles = g ? (g.type === 'waves' ? [] : g.tiles) : null;
+    view.wavePath = g?.type === 'waves' ? g.path ?? [] : null; view.waveColor = level && PLAYER_COLORS[level.slots.length % PLAYER_COLORS.length];
+    renderer.draw(view);
+  };
 
   function toast(text) {
     const t = $('ed-toast'); t.textContent = text; t.classList.add('show');
@@ -110,14 +117,25 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     group([...Object.entries(SPECIALS).map(([id, s]) => btn(s.name, { layer: 'special', value: id }, `<span style="font-size:18px">${s.icon}</span>`)),
            btn('Sonder weg', { layer: 'special', value: null }, '<span style="font-size:16px">🚫</span>')]);
     group([btn('Start', { layer: 'start' }, '<span style="font-size:18px">🚩</span>')]);
-    if (level) group([btn('Ziel-Felder', { layer: 'goal' }, '<span style="font-size:18px">🚩</span>'), btn('Level', { layer: 'settings' }, '<span style="font-size:18px">⚙️</span>')]);
+    if (level) group([btn('Ziel-Felder', { layer: 'goal' }, '<span style="font-size:18px">🚩</span>'),
+      ...(editing().type === 'waves' ? [btn('Pfad', { layer: 'path' }, '<span style="font-size:18px">🌊</span>')] : []),
+      btn('Level', { layer: 'settings' }, '<span style="font-size:18px">⚙️</span>')]);
+  }
+
+  const markTool = () => document.querySelectorAll('#ed-tools .tool').forEach(b => b.classList.toggle('on', !!tool && b.dataset.tool === `${tool.layer}:${tool.value ?? 'none'}`));
+  // the tool bar depends on the goal being edited (the path tool only exists for waves)
+  function refreshTools() {
+    buildTools();
+    if (tool?.layer === 'path' && editing().type !== 'waves') return selectTool({ layer: 'settings' });
+    markTool();
   }
 
   function selectTool(t, el) {
     tool = t; assignFor = null; $('ed-panel').hidden = true; $('ed-panel').classList.remove('lv');
-    document.querySelectorAll('#ed-tools .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === `${t.layer}:${t.value ?? 'none'}`));
+    markTool();
     el?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
-    if (t.layer === 'goal') toast('Tippe auf Felder: Ziel-Feld setzen oder entfernen');
+    if (t.layer === 'goal') toast(editing().type === 'waves' ? 'Für Wellen: Werkzeug Pfad nutzen' : 'Tippe auf Felder: Ziel-Feld setzen oder entfernen');
+    if (t.layer === 'path') toast('Tippe auf Felder: Pfad-Punkte der Reihe nach, letzten Punkt nochmal tippen zum Entfernen');
     if (t.layer === 'settings') levelPanel();
     if (t.layer === 'start') toast('Tippe auf ein Feld: Startpunkt setzen oder bearbeiten');
   }
@@ -134,6 +152,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     if (assignFor !== null) return assignFacility(k);
     if (!tool || tool.layer === 'pan' || tool.layer === 'settings') return;
     if (tool.layer === 'goal') { if (isTap) toggleGoal(k); return; }
+    if (tool.layer === 'path') { if (isTap) pathTap(k); return; }
     if (tool.layer === 'start') { if (isTap) startTap(k); return; }
     if (!isTap && k === lastPainted) return;
     lastPainted = k;
@@ -209,13 +228,29 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
 
 // ---------- level mode ----------
   function toggleGoal(k) {
-    const t = level.goals[0].tiles, i = t.indexOf(k);
-    if (i >= 0) t.splice(i, 1); else t.push(k);
+    const g = editing();
+    if (g.type === 'waves') return toast('Für Wellen: Werkzeug Pfad nutzen');
+    const i = g.tiles.indexOf(k);
+    if (i >= 0) g.tiles.splice(i, 1); else g.tiles.push(k);
     changed(false);
   }
 
-  function levelPanel() {
-    const p = $('ed-panel'), g = level.goals[0];
+  // path point: appended in order; tapping the last one again removes it
+  function pathTap(k) {
+    const g = editing(), path = g.path ??= [];
+    if (path.at(-1) === k) path.pop();
+    else if (!TERRAIN[map.tiles[k].terrain].passable) return toast('Pfad-Punkte müssen begehbar sein');
+    else path.push(k);
+    changed(false); levelPanel(true);
+  }
+
+  const GOAL_TYPES = [['retire', 'Alle zum Aufgeben bringen'], ['reach', 'Ankommen'], ['takeOver', 'Sportstätte übernehmen'], ['hold', 'Durchhalten'], ['waves', 'Wellen aufhalten']];
+  const newWave = after => ({ after, units: ['jogger', 'jogger', 'jogger'] });
+
+  // keepOpen: re-render after an edit (keeps scroll position); otherwise the panel opens fresh
+  function levelPanel(keepOpen = false) {
+    const p = $('ed-panel'), scroll = p.scrollTop;
+    if (keepOpen && p.hidden) return;
     p.hidden = false; p.classList.add('lv');
     const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     p.innerHTML = `<h3>Level-Einstellungen</h3>
@@ -224,9 +259,9 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
       <small>nur ausfüllen, wenn Spieler ihren Fortschritt behalten sollen</small>
       <label>Titel <input type="text" id="lv-title" maxlength="40"></label>
       <label>Einleitung <textarea id="lv-intro" maxlength="200" rows="3"></textarea></label>
-      <label>Ziel ${sel('lv-goal', [['retire', 'Alle zum Aufgeben bringen'], ['reach', 'Ankommen'], ['takeOver', 'Sportstätte übernehmen'], ['hold', 'Durchhalten']], g.type)}</label>
-      <label id="lv-who-row">Wer muss ankommen? ${sel('lv-who', [['all', 'Alle Start-Einheiten'], ['torch', 'Nur Fackelträger']], g.who ?? 'all')}</label>
-      <label id="lv-until-row">Durchhalten bis Runde <input type="number" id="lv-until" min="1"></label>
+      <div><b>Ziele</b> (nacheinander)</div>
+      <div id="lv-goals"></div>
+      <div class="chips"><button class="chip" id="lv-addgoal">+ Ziel</button></div>
       <label>Runden (leer = ohne Limit) <input type="number" id="lv-rounds" min="1"></label>
       <div id="lv-stars-row"><label>★★★ bis Runde <input type="number" id="lv-s3" min="1"></label>
         <label>★★ bis Runde <input type="number" id="lv-s2" min="1"></label></div>
@@ -237,30 +272,80 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
       <div class="chips"><button class="chip" id="lv-done">Fertig</button></div>`;
     const $$ = id => p.querySelector('#' + id);
     $$('lv-over').value = level.hashOverwrite ?? ''; $$('lv-title').value = level.title; $$('lv-intro').value = level.intro;
-    $$('lv-until').value = g.until ?? ''; $$('lv-rounds').value = level.rounds ?? '';
+    $$('lv-rounds').value = level.rounds ?? '';
     $$('lv-s3').value = level.stars?.[0] ?? ''; $$('lv-s2').value = level.stars?.[1] ?? '';
-    const num = id => { const v = parseInt($$(id).value, 10); return v > 0 ? v : null; };
+    const num = (el, min = 1) => { const v = parseInt(el.value, 10); return v >= min ? v : null; };
     const sync = () => {
-      $$('lv-who-row').hidden = g.type !== 'reach'; $$('lv-until-row').hidden = g.type !== 'hold'; $$('lv-stars-row').hidden = g.type === 'hold';
+      const last = level.goals.at(-1).type;
+      $$('lv-stars-row').hidden = last === 'hold' || last === 'waves';   // those win by trophies / always 3 stars
       $$('lv-hash').textContent = levelHash(saveLevel(map, level));
     };
     const upd = fn => () => { fn(); sync(); changed(false); };
+    // structural change: other rows/tools depend on it
+    const redo = fn => () => { fn(); sync(); changed(false); refreshTools(); levelPanel(true); };
     $$('lv-over').oninput = upd(() => { level.hashOverwrite = $$('lv-over').value.trim() || null; });
     $$('lv-title').oninput = upd(() => { level.title = $$('lv-title').value; });
     $$('lv-intro').oninput = upd(() => { level.intro = $$('lv-intro').value; });
-    $$('lv-goal').onchange = upd(() => {
-      g.type = $$('lv-goal').value;
-      if (g.type === 'reach') g.who ??= 'all'; else delete g.who;
-      if (g.type === 'hold') g.until ??= 5; else delete g.until;
-      $$('lv-who').value = g.who ?? 'all'; $$('lv-until').value = g.until ?? '';
-    });
-    $$('lv-who').onchange = upd(() => { g.who = $$('lv-who').value; });
-    $$('lv-until').oninput = upd(() => { g.until = num('lv-until'); });
-    $$('lv-rounds').oninput = upd(() => { level.rounds = num('lv-rounds'); });
-    const stars = upd(() => { const a = num('lv-s3'), b = num('lv-s2'); level.stars = a && b ? [a, b] : null; });
+    $$('lv-rounds').oninput = upd(() => { level.rounds = num($$('lv-rounds')); });
+    const stars = upd(() => { const a = num($$('lv-s3')), b = num($$('lv-s2')); level.stars = a && b ? [a, b] : null; });
     $$('lv-s3').oninput = stars; $$('lv-s2').oninput = stars;
     $$('lv-hide').checked = !!level.hideFlags; $$('lv-hide').onchange = upd(() => { level.hideFlags = $$('lv-hide').checked; });
     $$('lv-rank').onchange = upd(() => { level.maxRank = Number($$('lv-rank').value); });
+
+    // ----- goal list -----
+    const mk = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+    const chip = (text, fn, on = false) => mk('button', { className: 'chip' + (on ? ' on' : ''), textContent: text, onclick: fn });
+    const field = (label, input) => mk('label', {}, label + ' ', input);
+    const numIn = (value, min, max, fn) => mk('input', { type: 'number', min, max, value: value ?? '', oninput: e => fn(num(e.target, min)) });
+    const move = (i, d) => { const j = i + d; if (j < 0 || j >= level.goals.length) return; [level.goals[i], level.goals[j]] = [level.goals[j], level.goals[i]]; if (goalEdit === i) goalEdit = j; else if (goalEdit === j) goalEdit = i; };
+    const setType = (g, type) => {
+      for (const k of ['who', 'until', 'for', 'path', 'waves', 'lives']) delete g[k];
+      g.type = type;
+      if (type === 'reach') g.who = 'all';
+      if (type === 'hold') g.until = 5;
+      if (type === 'waves') Object.assign(g, { path: [], waves: [newWave(1)], lives: RULES.waveLives });
+    };
+    const unitTypes = Object.keys(UNITS).filter(u => u !== 'torchbearer');
+    const waveRows = (g, redoRows) => g.waves.map((w, n) => {
+      const counts = Object.entries(w.units.reduce((a, u) => (a[u] = (a[u] ?? 0) + 1, a), {}));
+      const row = mk('div', { className: 'wave-row' });
+      const head = mk('div', { className: 'chips' },
+        mk('span', { textContent: `Welle ${n + 1}: nach` }), numIn(w.after, 1, 99, v => { w.after = v ?? 1; sync(); changed(false); }),
+        mk('span', { textContent: 'Runden · Stufe' }), mk('select', { onchange: e => { w.rank = Number(e.target.value) || undefined; if (!w.rank) delete w.rank; sync(); changed(false); } }, ...[0, 1, 2, 3].map(r => mk('option', { value: r, textContent: RANKS[r].short, selected: (w.rank ?? 0) === r }))),
+        chip('✕', () => { g.waves.splice(n, 1); redoRows(); }));
+      const sum = mk('div', { textContent: counts.length ? `${w.units.length} Einh.: ` + counts.map(([u, c]) => `${c}× ${UNITS[u].name}`).join(', ') : '–' });
+      const plus = mk('div', { className: 'chips' }, mk('span', { textContent: '+' }), ...unitTypes.map(u => chip(UNITS[u].name, () => { if (w.units.length >= 8) return toast('Höchstens 8 Einheiten pro Welle'); w.units.push(u); redoRows(); })));
+      const minus = counts.length ? mk('div', { className: 'chips' }, mk('span', { textContent: '−' }), ...counts.map(([u]) => chip(UNITS[u].name, () => { w.units.splice(w.units.lastIndexOf(u), 1); redoRows(); }))) : '';
+      row.append(head, sum, plus, minus);
+      return row;
+    });
+    const goalRow = (g, i) => {
+      const row = mk('div', { className: 'goal-row' + (i === goalEdit ? ' on' : '') });
+      row.append(
+        mk('div', { className: 'chips' },
+          mk('label', { className: 'inline' }, mk('input', { type: 'radio', name: 'lv-edit', checked: i === goalEdit, onchange: () => { goalEdit = i; redraw(); refreshTools(); levelPanel(true); } }), ` Ziel ${i + 1} bearbeiten`),
+          chip('↑', redo(() => move(i, -1))), chip('↓', redo(() => move(i, 1))),
+          chip('✕', redo(() => { if (level.goals.length < 2) return toast('Ein Ziel braucht das Level mindestens'); level.goals.splice(i, 1); goalEdit = Math.min(goalEdit, level.goals.length - 1); }))),
+        field('Art', mk('select', { onchange: e => { setType(g, e.target.value); goalEdit = i; redo(() => {})(); } }, ...GOAL_TYPES.map(([v, t]) => mk('option', { value: v, textContent: t, selected: v === g.type })))),
+        field('Satz', mk('input', { type: 'text', maxLength: 80, value: g.text ?? '', placeholder: 'kurzer Satz (optional)', oninput: e => { if (e.target.value) g.text = e.target.value; else delete g.text; sync(); changed(false); } })));
+      if (g.type === 'reach') row.append(field('Wer muss ankommen?', mk('select', { onchange: e => { g.who = e.target.value; sync(); changed(false); } }, ...[['all', 'Alle Einheiten'], ['torch', 'Nur Fackelträger']].map(([v, t]) => mk('option', { value: v, textContent: t, selected: (g.who ?? 'all') === v })))));
+      if (g.type === 'hold') row.append(i === 0
+        ? field('Durchhalten bis Runde', numIn(g.until, 1, 99, v => { g.until = v; sync(); changed(false); }))
+        : field('Durchhalten für Runden', numIn(g.for, 1, 99, v => { g.for = v; sync(); changed(false); })));
+      if (['reach', 'takeOver', 'hold'].includes(g.type)) row.append(mk('small', { textContent: `Zielfelder: ${g.tiles.length} (Werkzeug Ziel-Felder)` }));
+      if (g.type === 'waves') {
+        const rows = mk('div'), fill = () => rows.replaceChildren(...waveRows(g, redoWaves));
+        const redoWaves = () => { sync(); changed(false); fill(); };
+        fill();
+        row.append(mk('small', { textContent: `Pfad: ${(g.path ?? []).length} Punkte (Werkzeug Pfad, mind. 2)` }), mk('div', { className: 'chips' }, chip('Pfad leeren', redo(() => { g.path = []; }))),
+          field('Pokale (1–5)', numIn(g.lives ?? RULES.waveLives, 1, 5, v => { g.lives = v ?? RULES.waveLives; sync(); changed(false); })), rows,
+          mk('div', { className: 'chips' }, chip('+ Welle', () => { g.waves.push(newWave((g.waves.at(-1)?.after ?? 0) + 2)); redoWaves(); })));
+      }
+      return row;
+    };
+    $$('lv-goals').replaceChildren(...level.goals.map(goalRow));
+    $$('lv-addgoal').onclick = redo(() => { level.goals.push({ type: 'reach', tiles: [], who: 'all' }); goalEdit = level.goals.length - 1; });
+
     const types = Object.keys(UNITS).filter(u => u !== 'torchbearer');
     const unitChips = () => {
       const on = level.units ?? types;
@@ -282,8 +367,8 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     }));
     $$('lv-done').onclick = () => { p.hidden = true; };
     sync();
+    p.scrollTop = scroll;
   }
-
 
   function assignFacility(k) {
     const i = assignFor; assignFor = null;
