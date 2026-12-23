@@ -68,19 +68,21 @@
   ],
   "units": [],
   "maxRank": 0,
-  "goal": {
-   "type": "hold",
-   "tiles": [
-    [
-     3,
-     2
-    ]
-   ],
-   "until": 6
-  },
+  "goals": [
+   {
+    "type": "hold",
+    "tiles": [
+     [
+      3,
+      2
+     ]
+    ],
+    "until": 6
+   }
+  ],
   "rounds": 8,
   "stars": null,
   "hideFlags": false
  },
- "hash": "1d86db8f8e7fee"
+ "hash": "11577a42970a4b"
 }

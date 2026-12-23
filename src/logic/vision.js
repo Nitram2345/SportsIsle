@@ -32,7 +32,7 @@ export function visibleTiles(state, pid) {
 }
 
 export function visibleUnits(state, pid, tiles = visibleTiles(state, pid)) {
-  return Object.values(state.units).filter(u => u.owner === pid || tiles.has(u.at));
+  return Object.values(state.units).filter(u => u.owner === pid || tiles.has(u.at) || state.players[u.owner]?.wave);   // wave units are always in sight
 }
 
 export function updateMemory(state, pid) {

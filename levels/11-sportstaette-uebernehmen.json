@@ -48,15 +48,17 @@
   ],
   "units": [],
   "maxRank": 0,
-  "goal": {
-   "type": "takeOver",
-   "tiles": [
-    [
-     7,
-     2
+  "goals": [
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      7,
+      2
+     ]
     ]
-   ]
-  },
+   }
+  ],
   "rounds": 5,
   "stars": [
    2,
@@ -64,5 +66,5 @@
   ],
   "hideFlags": false
  },
- "hash": "10f5a4061a11"
+ "hash": "10fa4ee12619ab"
 }

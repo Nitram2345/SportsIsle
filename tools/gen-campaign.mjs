@@ -1,4 +1,4 @@
-// Generator for the bundled campaign levels 1-20: the SOURCE of levels/NN-*.json and levels/index.json.
+// Generator for the bundled campaign levels 1-23: the SOURCE of levels/NN-*.json and levels/index.json.
 // Usage: node tools/gen-campaign.mjs [id]   (SEEDS=40 for a longer simulation)
 // Writes the files, then plays every level with a simple bot (human) + the real AI (opponents) and
 // exits 1 if a level is invalid or not won within its round limit. Stars/limits are written by hand below.
@@ -11,7 +11,7 @@ import { apply, productionOptions, idleFacilities } from '../src/logic/game.js';
 import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 
 // ---- level descriptions ---------------------------------------------------------------------
-// rows: terrain chars (G grass, F forest, H hill, L lake ...); start: [c,r]; goal.tiles: [c,r];
+// rows: terrain chars (G grass, F forest, H hill, L lake ...); start: [c,r]; goal / goals (a list = sequence; waves goal: path, waves, lives): tiles [c,r];
 // bot: { noProduce, guard } (guard: index of the unit that stays on the first own facility) - the bot never produces (shows the level is winnable without).
 const S = (at, units, facilities = []) => ({ at, units, facilities });
 const grid = (w, h, over = {}, base = 'G') => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => over[`${c},${r}`] ?? base).join(''));
@@ -62,8 +62,9 @@ const LEVELS = [
   { id: '12-neue-jogger', hideFlags: true, title: 'Neue Jogger', starts: [S([0, 3], ['jogger', 'jogger'])],
     rows: ['GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGLLLLGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGGGGGG'],
     buildings: [{ at: [6, 1], type: 'park' }], bot: { noProduce: true },
-    intro: 'Ein Park stellt neue Jogger her. Übernimm ihn und wähle Jogger. Der neue Jogger erkundet für dich. Beide Läufer müssen zur Fahne.',
-    slots: [null], units: ['jogger'], goal: { type: 'reach', who: 'all', tiles: [[13, 3], [13, 4]] }, rounds: 7, stars: [3, 5] },
+    intro: 'Übernimm zuerst den Park. Er stellt neue Jogger her. Danach müssen alle Läufer zur Fahne.',
+    slots: [null], units: ['jogger'], rounds: 7, stars: [3, 5],
+    goals: [{ type: 'takeOver', tiles: [[6, 1]], text: 'Park übernehmen' }, { type: 'reach', who: 'all', tiles: [[13, 3], [13, 4]], text: 'Alle zur Fahne' }] },
   { id: '13-golfplatz', title: 'Der Golfplatz', starts: [S([1, 2], ['jogger', 'golfer'], [[1, 2]]), S([10, 3], ['jogger', 'jogger', 'jogger'])],
     rows: grid(12, 6, { '5,1': 'F', '6,4': 'F', '7,2': 'F' }), buildings: [{ at: [1, 2], type: 'golf' }], bot: { guard: 0 },
     intro: 'Der Golfplatz stellt neue Golfer her. Wähle ihn aus und tippe auf Golfer. Nach ein paar Runden kommt Hilfe.',
@@ -97,6 +98,21 @@ const LEVELS = [
     buildings: [{ at: [1, 3], type: 'golf' }, { at: [13, 4], type: 'tennis' }], bot: { guard: 0 },
     intro: 'Jetzt kannst du alles! Erkunde, spiele die Gegner an und lass neue Golfer machen. Übernimm auch die Tennisanlage!',
     slots: [null, 'amateur'], units: ['golfer', 'jogger'], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
+  { id: '21-die-erste-welle', title: 'Die erste Welle', starts: [S([6, 2], ['golfer', 'golfer', 'jogger', 'jogger'], [[5, 2]])],
+    rows: grid(12, 6, { '3,4': 'F', '8,1': 'F', '9,4': 'F' }), buildings: [{ at: [5, 2], type: 'park' }],
+    intro: 'Drei Jogger laufen den gestrichelten Pfad entlang. Spiele sie an, bevor sie ankommen! Jeder, der durchkommt, kostet einen Pokal.',
+    slots: [null], units: ['jogger'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [11, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '22-drei-fahnen', title: 'Drei Fahnen', starts: [S([0, 3], ['jogger', 'jogger'])],
+    rows: ['GGGGGGGGGGGGGG', 'GGGGFFGGGGGGGG', 'GGGGGGGGGGGGGG', 'GGGGGGGGGFGGGG', 'GGFGGGGGGGGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGGLLGGGGG', 'GGGGGGGGGGGGGG'],
+    intro: 'Lauf zur ersten Fahne. Hast du sie erreicht, erscheint die nächste. Nach der dritten Fahne hast du gewonnen!',
+    slots: [null], units: [], rounds: 10, stars: [5, 8],
+    goals: [{ type: 'reach', who: 'all', tiles: [[6, 0], [7, 0]], text: 'Erste Fahne' }, { type: 'reach', who: 'all', tiles: [[13, 3], [13, 4]], text: 'Zweite Fahne' }, { type: 'reach', who: 'all', tiles: [[6, 7], [7, 7]], text: 'Dritte Fahne' }] },
+  { id: '23-erst-halten-dann-holen', title: 'Erst halten, dann holen', starts: [S([6, 2], ['golfer', 'golfer', 'jogger', 'jogger'])],
+    rows: grid(14, 6, { '3,4': 'F', '8,1': 'F', '9,4': 'F' }), buildings: [{ at: [13, 0], type: 'park' }],
+    intro: 'Zwei Wellen Jogger kommen. Halte sie auf! Danach wartet am Rand ein freier Park. Übernimm ihn.',
+    slots: [null], units: [], rounds: 16, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [7, 3], [13, 3]], waves: [{ after: 2, units: ['jogger', 'jogger'] }, { after: 5, units: ['jogger', 'jogger', 'jogger'] }], lives: 3, text: 'Halte die Jogger auf' }, { type: 'takeOver', tiles: [[13, 0]], text: 'Park übernehmen' }] },
 ];
 
 // ---- file building --------------------------------------------------------------------------
@@ -106,7 +122,7 @@ function build(d) {
     format: 1, kind: 'level', id: d.id, name: d.title, author: 'Sports Isle', width: w, height: h,
     players: { min: 1, max: d.starts.length }, terrain: d.rows, roads: d.roads ?? [],
     buildings: d.buildings ?? [], specials: [], starts: d.starts,
-    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goal: d.goal, rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
+    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
   };
   const { map, level } = loadLevel(f);
   const errs = validateLevel(map, level);
@@ -149,15 +165,15 @@ function rivalTargets(s, me, d) {
 }
 
 function humanTurn(s, d) {
-  const me = s.level.human, goal = s.level.goal, own = () => Object.values(s.units).filter(u => u.owner === me).map(u => u.id).sort();
+  const me = s.level.human, own = () => Object.values(s.units).filter(u => u.owner === me).map(u => u.id).sort();
   if (!d.bot?.noProduce) for (const at of idleFacilities(s)) {
     const opts = productionOptions(s, me, at).filter(o => o.rank === 0).sort((a, b) => ['golfer', 'tennis', 'jogger'].indexOf(a.unitType) - ['golfer', 'tennis', 'jogger'].indexOf(b.unitType));
     if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: 0 }).state;
   }
-  const goalTiles = goal.tiles;
   own().forEach((id, i) => {
     for (let step = 0; step < 6 && !s.result; step++) {
       const u = s.units[id]; if (!u) return;
+      const goal = s.level.goal, goalTiles = goal.tiles;
       const seen = Object.values(s.units).filter(x => x.owner !== me && playTargets(s, id).includes(x.id));
       if (seen.length && !u.hasMoved && !u.hasPlayed) {
         seen.sort((a, b) => a.motivation - b.motivation);
@@ -171,6 +187,11 @@ function humanTurn(s, d) {
         // the first unit guards the facility, the others go for rivals they can see
         rivalTargets(s, me, d); const rivals = Object.values(memo);
         src = i === 0 || !rivals.length ? goalTiles : rivals;
+      } else if (goal.type === 'waves') {
+        // stand next to the middle of the path (not on it) and play whoever comes by
+        const mid = goal.path[goal.path.length >> 1], onPath = new Set(goal.path);
+        const posts = neighbors(mid, s.width, s.height).filter(k => !onPath.has(k) && isFinite(moveCost(s.tiles[k], u)));
+        src = [posts[i % posts.length]];
       } else src = [goalTiles[i % goalTiles.length]];
       const dist = field(s, u, src), r = reachable(s, id);
       const best = Object.keys(r).sort((a, b) => (dist[a] ?? 1e9) - (dist[b] ?? 1e9))[0];
@@ -198,8 +219,8 @@ function simulate(d, built, seed) {
     const before = s.round;
     s = s.current === s.level.human ? humanTurn(s, d) : aiTurn(s, s.current);
     if (process.env.TRACE == seed) console.log(before, s.current, Object.values(s.units).map(u => `${u.id}${u.type[0]}${u.owner}@${u.at}:${u.motivation}`).join(' '));
-    if (s.result) return { ...s.result, round: before, nearest };
-    for (const u of Object.values(s.units)) if (u.owner !== s.level.human) for (const k of s.level.goal.tiles) nearest = Math.min(nearest, distance(u.at, k));
+    if (s.result) return { ...s.result, round: before, nearest, leaks: s.level.leaks };
+    for (const u of Object.values(s.units)) if (u.owner !== s.level.human) for (const k of s.level.goal.tiles ?? []) nearest = Math.min(nearest, distance(u.at, k));
   }
   return { won: false, reason: 'stuck', nearest };
 }
@@ -219,7 +240,14 @@ for (const d of LEVELS) {
   const lost = res.filter(r => !r.won).map(r => r.reason);
   const three = wins[Math.floor((wins.length - 1) / 2)] ?? 0, two = Math.ceil(three * 1.5);
   const worst = wins.at(-1) ?? 0, limit = d.rounds ?? 0;
-  const near = d.goal.type === 'hold' ? ` nearest rival ${Math.min(...res.map(r => r.nearest))}` : '';
+  const first = (d.goals ?? [d.goal])[0], isWaves = (d.goals ?? [d.goal]).some(g => g.type === 'waves');
+  const near = first.type === 'hold' ? ` nearest rival ${Math.min(...res.map(r => r.nearest))}` : '';
+  if (isWaves) {   // stars come from leaks: 3 stars = no leak in the median
+    const st = res.map(r => r.won ? r.stars : 0).sort((a, c) => a - c);
+    console.log(`${d.id}: won in rounds [${res.map(r => r.won ? r.round : r.reason).join(' ')}], stars [${st.join(' ')}], leaks [${res.map(r => r.leaks)}], limit ${d.rounds}`);
+    if (lost.length || worst > d.rounds || st[Math.floor((st.length - 1) / 2)] !== 3) { console.log('  FAIL lost, over limit or median below 3 stars'); failed = true; }
+    continue;
+  }
   console.log(`${d.id}: won in rounds [${res.map(r => r.won ? r.round : r.reason).join(' ')}], median ${three}, worst ${worst}, suggested stars [${three}, ${two}], rounds limit ${Math.max(2 * three, two + 2)}; now stars ${JSON.stringify(d.stars)} limit ${limit}${near}`);
   if (lost.length || (limit && worst > limit)) { console.log(`  FAIL ${lost.length} lost/stuck, worst ${worst} vs limit ${limit}`); failed = true; }
 }

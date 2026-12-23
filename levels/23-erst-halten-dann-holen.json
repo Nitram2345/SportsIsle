@@ -1,0 +1,109 @@
+{
+ "format": 1,
+ "id": "23-erst-halten-dann-holen",
+ "name": "Erst halten, dann holen",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGFGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGFGGGGGFGGGG",
+  "GGGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    13,
+    0
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "golfer",
+    "golfer",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Erst halten, dann holen",
+  "intro": "Zwei Wellen Jogger kommen. Halte sie auf! Danach wartet am Rand ein freier Park. Übernimm ihn.",
+  "slots": [
+   null
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "waves",
+    "tiles": [],
+    "text": "Halte die Jogger auf",
+    "lives": 3,
+    "path": [
+     [
+      0,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      13,
+      3
+     ]
+    ],
+    "waves": [
+     {
+      "after": 2,
+      "units": [
+       "jogger",
+       "jogger"
+      ]
+     },
+     {
+      "after": 5,
+      "units": [
+       "jogger",
+       "jogger",
+       "jogger"
+      ]
+     }
+    ]
+   },
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      13,
+      0
+     ]
+    ],
+    "text": "Park übernehmen"
+   }
+  ],
+  "rounds": 16,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "4c2dc5f8039f1"
+}

@@ -159,7 +159,7 @@ export const PLAYER_COLORS = [
 ];
 
 // concede: single-player retire levels end early when the human owns more than these shares
-export const RULES = { unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16, concede: { facilities: 0.75, units: 0.9 } };
+export const RULES = { waveLives: 3, unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16, concede: { facilities: 0.75, units: 0.9 } };
 
 // Ranks: produced units start at rank 0; two of the same kind and rank side by side
 // can be promoted (button) into one of the next rank. motivation and power x1.4 per rank

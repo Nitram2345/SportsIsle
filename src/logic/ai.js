@@ -22,7 +22,7 @@ export function observe(state, pid, tiles = visibleTiles(state, pid)) {
   for (const [id, e] of Object.entries(seen))
     if (tiles.has(e.at) && state.units[id]?.at !== e.at) delete seen[id];
   for (const u of Object.values(state.units))
-    if (u.owner !== pid && tiles.has(u.at)) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, motivation: u.motivation, rank: u.rank ?? 0 };
+    if (u.owner !== pid && tiles.has(u.at) && !state.players[u.owner].wave) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, motivation: u.motivation, rank: u.rank ?? 0 };
   return { rng, turn, done: old.turn === turn ? [...(old.done ?? [])] : [], seen };
 }
 
@@ -57,7 +57,7 @@ function context(state, pid, notes) {
   const threat = (u, k) => { const a = actors(k); if (a.length < backup(k)) return 0; return Math.min(1, a.reduce((sum, power) => sum + Math.max(1, power - effective(u, 'calm')), 0) / u.motivation); };
   const own = Object.values(state.units).filter(u => u.owner === pid);
   const fields = {}, hits = {};
-  const targetsOf = id => hits[id] ??= playTargets(state, id);   // fog check is costly: once per unit and call
+  const targetsOf = id => hits[id] ??= playTargets(state, id).filter(t => !state.players[state.units[t].owner].wave);   // wave units are not this player's business   // fog check is costly: once per unit and call
   // scouts look for land and facilities, not for fights
   const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? rivals.filter(fights).map(e => e.at) : [])]);
   return { state, pid, notes, level, tiles, rivals, targets, takeable, threat, field, own, targetsOf };
@@ -218,9 +218,30 @@ function production(c, at) {
   };
   return options.filter(o => o.rank === 0 || o.time <= 2 * base(o.unitType)).reduce((a, b) => value(b) > value(a) ? b : a);
 }
+// Wave controller: play a human unit in reach (the weakest), else walk toward the next waypoint; stuck units wait.
+function waveAction(state, pid, notes) {
+  const path = state.level?.goal?.path, fields = {};
+  const open = Object.values(state.units).filter(u => u.owner === pid && u.wave && !notes.done.includes(u.id)).sort((a, b) => unitNo(a.id) - unitNo(b.id));
+  for (const u of open) {
+    const fresh = !u.hasMoved && !u.hasPlayed || (u.playsUsed && !u.hasPlayed);
+    const target = fresh && playTargets(state, u.id).sort((a, b) => state.units[a].motivation - state.units[b].motivation)[0];
+    if (target) return { action: { type: 'play', unitId: u.id, targetId: target }, notes };
+    notes.done.push(u.id);
+    const goal = path?.[u.pathIndex];
+    if (!goal || u.hasPlayed || u.playsUsed) continue;
+    const f = fields[u.type + goal] ??= goalField(state, pid, u.type, [goal], false);
+    let best = null;
+    for (const [k, p] of Object.entries(reachable(state, u.id))) if (f[k] < (best ? best[0] : f[u.at] ?? Infinity)) best = [f[k], p];
+    if (best) return { action: { type: 'move', unitId: u.id, path: best[1] }, notes };
+  }
+  return { action: { type: 'endTurn' }, notes };
+}
+
 // Next action for player pid (the current player) plus updated notes to store first.
 export function nextAction(state, pid) {
-  const notes = observe(state, pid), c = context(state, pid, notes);
+  const notes = observe(state, pid);
+  if (state.players[pid].wave) return waveAction(state, pid, notes);
+  const c = context(state, pid, notes);
   const done = id => notes.done.push(id);
   const follow = followStep(c);
   if (follow) return { action: follow, notes };

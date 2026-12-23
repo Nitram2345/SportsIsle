@@ -1,5 +1,5 @@
 // Offline cache. ponytail: SHELL is maintained by hand; tests/pwa.test.js fails when it drifts. Bump CACHE on every release.
-const CACHE = 'si-v5';
+const CACHE = 'si-v6';
 const SHELL = [
   './',
   'index.html',
@@ -15,6 +15,7 @@ const SHELL = [
   'src/logic/campaign.js',
   'src/logic/game.js',
   'src/logic/goals.js',
+  'src/logic/waves.js',
   'src/logic/hex.js',
   'src/logic/level.js',
   'src/logic/map.js',

@@ -169,7 +169,7 @@ function playLevel(json, { campaignIndex = null, back } = {}) {
   play(levelGame(map, level, Date.now() | 0), { showIntro: true, json, campaignIndex, back });
 }
 
-const LOSS_TEXT = { rounds: 'Die Runden sind um.', out: 'Alle deine Spieler haben aufgegeben.', lostFacility: 'Deine Sportstätte wurde übernommen.', lostUnit: 'Ein Spieler hat unterwegs aufgegeben.' };
+const LOSS_TEXT = { rounds: 'Die Runden sind um.', out: 'Alle deine Spieler haben aufgegeben.', lostFacility: 'Deine Sportstätte wurde übernommen.', lostUnit: 'Ein Spieler hat unterwegs aufgegeben.', waves: 'Zu viele Gegner sind durchgekommen.' };
 function levelEnd(result, level, opts) {
   // a continued game has no opts: find the file and campaign index by the progress key
   let { json, campaignIndex } = opts;
@@ -192,8 +192,8 @@ function levelEnd(result, level, opts) {
 
 $('btn-continue').onclick = async () => {
   const s = loadGame();
-  if (s?.version < 3) { clearGame(); $('start-msg').textContent = 'Der Spielstand stammt aus einer älteren Version und wurde verworfen.'; show('start'); return; }
-  if (s?.version !== 3 || !s.players || !s.units) { clearGame(); $('start-msg').textContent = 'Der Spielstand war beschädigt und wurde verworfen.'; show('start'); return; }
+  if (s?.version < 4) { clearGame(); $('start-msg').textContent = 'Der Spielstand stammt aus einer älteren Version und wurde verworfen.'; show('start'); return; }
+  if (s?.version !== 4 || !s.players || !s.units) { clearGame(); $('start-msg').textContent = 'Der Spielstand war beschädigt und wurde verworfen.'; show('start'); return; }
   if (s.level?.goal) await loadCampaign();
   play(s);
 };
