@@ -179,7 +179,7 @@ const LEVELS = [
     slots: [null, 'club'], units: ['swimmer', 'tennis', 'soccer'], maxRank: 1, goal: { type: 'retire', tiles: [] }, rounds: 22, stars: [10, 15] },
   { id: '38-kuestenwelle', title: 'Die Küstenwelle', starts: [S([6, 2], ['swimmer', 'swimmer', 'hockey', 'hockey'])],
     rows: shore(['GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGWWWGGGGG', 'WWWWWWWWWWWWW', 'WWWWWWWWWWWWW']), maxRank: 1,
-    intro: 'Die Jogger laufen an der Küste entlang. Haltet sie auf!',
+    intro: 'Die Jogger laufen an der Küste entlang. Halte sie auf!',
     slots: [null], units: ['swimmer', 'hockey'], rounds: 12, stars: null,
     goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
   { id: '39-der-karateka', title: 'Der Karateka', starts: [S([1, 2], ['karate', 'karate']), S([9, 2], ['jogger', 'golfer'])],
