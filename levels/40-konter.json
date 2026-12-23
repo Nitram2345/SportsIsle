@@ -64,12 +64,12 @@
     "tiles": []
    }
   ],
-  "rounds": 20,
+  "rounds": 24,
   "stars": [
    10,
    15
   ],
   "hideFlags": false
  },
- "hash": "1c75c9611c5e7"
+ "hash": "1d0a5778bffabd"
 }

@@ -53,7 +53,7 @@
  "kind": "level",
  "level": {
   "title": "Ein starker Gegner",
-  "intro": "Der Gegner ist jetzt stärker: ein Computer-Spieler vom Club. Nutze den See, nur der Schwimmer schwimmt hindurch. Spiele alle an!",
+  "intro": "Der Gegner ist jetzt stärker: ein stärkerer Gegner. Nutze den See, nur der Schwimmer schwimmt hindurch. Spiele alle an!",
   "slots": [
    null,
    "club"
@@ -70,12 +70,12 @@
     "tiles": []
    }
   ],
-  "rounds": 20,
+  "rounds": 22,
   "stars": [
    10,
    15
   ],
   "hideFlags": false
  },
- "hash": "186e4e5497de45"
+ "hash": "1f8817402deb2b"
 }

@@ -21,8 +21,8 @@
  "specials": [
   {
    "at": [
-    5,
-    2
+    1,
+    1
    ],
    "type": "sprint"
   }
@@ -68,12 +68,12 @@
     "who": "all"
    }
   ],
-  "rounds": 10,
+  "rounds": 7,
   "stars": [
-   5,
-   8
+   3,
+   5
   ],
   "hideFlags": false
  },
- "hash": "1feaed15cb818e"
+ "hash": "9414b23e6343b"
 }
