@@ -29,6 +29,16 @@ export const GOALS = {
   },
 };
 
+// Make goals[index] the active goal: escort, hold deadline, wave counters are fixed now.
+export function activateGoal(state, index) {
+  const L = state.level, g = L.goals[index];
+  Object.assign(L, { goalIndex: index, goalStart: state.round, goal: g });
+  const mine = Object.values(state.units).filter(u => u.owner === L.human).flatMap(u => [u, ...cargoOf(u)]);
+  L.escort = g.type !== 'reach' ? [] : (g.who === 'torch' ? mine.filter(u => u.type === 'torchbearer') : mine).map(u => u.id);
+  if (g.type === 'hold' && g.for) g.until = state.round + g.for;
+  if (g.type === 'waves') { L.leaks = 0; L.wavesSpawned = 0; }
+}
+
 // round (optional): the round the action was played in, for the stars (endTurn may already have advanced state.round)
 export function checkLevel(state, events, round = state.round) {
   const L = state.level;
@@ -45,6 +55,11 @@ export function checkLevel(state, events, round = state.round) {
   if (reason) return lose(reason);
   const conceded = !g.won(state, ctx) && g.concede?.(state, ctx);
   if (conceded || g.won(state, ctx)) {
+    if (L.goalIndex < L.goals.length - 1) {   // sequence: next goal; the new goal may already hold
+      events.push({ type: 'goalReached', index: L.goalIndex });
+      activateGoal(state, L.goalIndex + 1);
+      return checkLevel(state, events, round);
+    }
     const stars = L.goal.type === 'hold' ? 3 : starsFor(L, round), reason = conceded ? 'concede' : undefined;
     state.result = { won: true, stars, ...(reason && { reason }) }; events.push({ type: 'levelWon', stars, ...(reason && { reason }) });
   } else if (L.rounds && state.round > L.rounds) lose('rounds');
@@ -57,4 +72,7 @@ const GOAL_TEXT = {
   hold: g => `Sportstätte halten bis Runde ${g.until}`,
 };
 // HUD / intro line; level is the runtime level or state.level
-export const goalLine = (level, round) => `🏁 ${GOAL_TEXT[level.goal.type](level.goal)}` + (level.rounds ? ` · Runde ${round}/${level.rounds}` : '');
+export const goalLine = (level, round) => {
+  const g = level.goal, n = level.goals?.length ?? 1, prefix = n > 1 ? `Ziel ${(level.goalIndex ?? 0) + 1}/${n}: ` : '';
+  return `🏁 ${prefix}${g.text ?? GOAL_TEXT[g.type](g)}` + (level.rounds ? ` · Runde ${round}/${level.rounds}` : '');
+};

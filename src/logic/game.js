@@ -9,7 +9,7 @@ import { doTackle } from './tackle.js';
 import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
-import { checkLevel } from './goals.js';
+import { checkLevel, activateGoal } from './goals.js';
 
 const pick = (state, list) => list[Math.floor(random(state) * list.length)];
 
@@ -47,11 +47,11 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
     const free = freeTilesNear(state, s.at, s.units.length);
     s.units.forEach((type, i) => { if (free[i]) spawnUnit(state, type, pid, free[i]); });
   });
-  if (level?.goal) {
-    const human = startSlots.indexOf(level.slots.indexOf(null)), { goal } = level;
-    const mine = Object.values(state.units).filter(u => u.owner === human);
-    const escort = goal.type !== 'reach' ? [] : (goal.who === 'torch' ? mine.filter(u => u.type === 'torchbearer') : mine).map(u => u.id);
-    state.level = { key: level.key, title: level.title, intro: level.intro, goal: structuredClone(goal), rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, hideFlags: !!level.hideFlags, human, escort };
+  const goals = level?.goals ?? (level?.goal && [level.goal]);
+  if (goals) {
+    const human = startSlots.indexOf(level.slots.indexOf(null));
+    state.level = { key: level.key, title: level.title, intro: level.intro, goals: structuredClone(goals), goalIndex: 0, goalStart: 1, rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, hideFlags: !!level.hideFlags, human, escort: [] };
+    activateGoal(state, 0);
   } else if (level) state.level = { units: level.units ?? null, maxRank: level.maxRank ?? 3 };
   startTurn(state, 0, []);
   return state;

@@ -79,7 +79,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
     redraw();
   }
 
-  const redraw = () => { view.starts = map.starts; view.goalTiles = level ? level.goal.tiles : null; renderer.draw(view); };
+  const redraw = () => { view.starts = map.starts; view.goalTiles = level ? level.goals[0].tiles : null; renderer.draw(view); };
 
   function toast(text) {
     const t = $('ed-toast'); t.textContent = text; t.classList.add('show');
@@ -209,13 +209,13 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
 
 // ---------- level mode ----------
   function toggleGoal(k) {
-    const t = level.goal.tiles, i = t.indexOf(k);
+    const t = level.goals[0].tiles, i = t.indexOf(k);
     if (i >= 0) t.splice(i, 1); else t.push(k);
     changed(false);
   }
 
   function levelPanel() {
-    const p = $('ed-panel'), g = level.goal;
+    const p = $('ed-panel'), g = level.goals[0];
     p.hidden = false; p.classList.add('lv');
     const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     p.innerHTML = `<h3>Level-Einstellungen</h3>

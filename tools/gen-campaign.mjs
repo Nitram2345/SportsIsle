@@ -106,7 +106,7 @@ function build(d) {
     format: 1, kind: 'level', id: d.id, name: d.title, author: 'Sports Isle', width: w, height: h,
     players: { min: 1, max: d.starts.length }, terrain: d.rows, roads: d.roads ?? [],
     buildings: d.buildings ?? [], specials: [], starts: d.starts,
-    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goal: d.goal, rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
+    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
   };
   const { map, level } = loadLevel(f);
   const errs = validateLevel(map, level);

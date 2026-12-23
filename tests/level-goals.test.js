@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../src/logic/game.js';
-import { loadLevel, levelGame } from '../src/logic/level.js';
-import { starsFor, goalLine, checkLevel } from '../src/logic/goals.js';
+import { loadLevel, saveLevel, levelGame } from '../src/logic/level.js';
+import { starsFor, goalLine, checkLevel, activateGoal } from '../src/logic/goals.js';
 import { neighbors } from '../src/logic/hex.js';
 import { sample, place, exploreAll } from './helpers.js';
 
 // Level game from the sample file, patched by `patch` (level block fields, starts, ...).
-function lv({ goal, slots = [null], starts, units, rounds = 10, stars = [4, 7] } = {}) {
+function lv({ goal, goals, slots = [null], starts, units, rounds = 10, stars = [4, 7] } = {}) {
   const f = sample();
-  f.level = { ...f.level, slots, rounds, stars, ...(goal && { goal }) };
+  f.level = { ...f.level, slots, rounds, stars, ...(goal && { goal }), ...(goals && { goals }) };
   if (starts) f.starts = starts;
   if (units) f.starts[0].units = units;
   const { map, level } = loadLevel(f), s = levelGame(map, level, 1);
@@ -160,7 +160,7 @@ test('after the result no action is accepted', () => {
 });
 
 test('goalLine texts', () => {
-  const L = (goal, rounds = null) => ({ goal, rounds });
+  const L = (goal, rounds = null) => ({ goal, goals: [goal], rounds });
   assert.equal(goalLine(L({ type: 'retire' }), 1), '🏁 Alle anderen sollen aufgeben');
   assert.equal(goalLine(L({ type: 'reach' }, 10), 3), '🏁 Alle zur Fahne · Runde 3/10');
   assert.equal(goalLine(L({ type: 'reach', who: 'torch' }), 1), '🏁 Fackel zur Fahne');
@@ -195,4 +195,45 @@ test('concede: other goals are not affected', () => {
     s.units = { a: { id: 'a', type: 'jogger', owner: 0, at: '1,1' } }; s.facilities = {};
     checkLevel(s, []); assert.notEqual(s.result?.reason, 'concede');
   }
+});
+
+test('old goal field loads as goals [goal]; saveLevel writes goals only', () => {
+  const f = sample(), { map, level } = loadLevel(f);
+  assert.equal(level.goals.length, 1); assert.equal(level.goals[0].type, 'reach');
+  const out = saveLevel(map, level);
+  assert.equal(out.level.goal, undefined); assert.equal(out.level.goals.length, 1);
+  assert.equal(loadLevel(out).level.key, level.key);          // old and new shape hash alike
+});
+
+test('sequence: reaching goal 1 activates goal 2, only the last wins', () => {
+  const s = lv({ units: ['jogger'], goals: [{ type: 'reach', who: 'all', tiles: [[5, 3]] }, { type: 'reach', who: 'all', tiles: [[5, 2]] }] });
+  const j = unit(s, 'jogger'); j.at = '5,2';
+  let r = move(s, j.id, '5,3');
+  assert.ok(r.events.some(e => e.type === 'goalReached' && e.index === 0));
+  assert.equal(r.state.level.goalIndex, 1); assert.deepEqual(r.state.level.goal.tiles, ['5,2']);
+  assert.ok(!types(r.events).includes('levelWon')); assert.equal(r.state.result ?? null, null);
+  r = move(r.state, j.id, '5,2');
+  assert.ok(types(r.events).includes('levelWon')); assert.ok(!types(r.events).includes('goalReached'));
+});
+
+test('takeOver then reach (level 12 shape): escort = human units alive at activation, incl. produced ones', () => {
+  const s = lv({ goals: [{ type: 'takeOver', tiles: [[3, 0]] }, { type: 'reach', who: 'all', tiles: [[5, 3], [4, 3], [5, 2]] }] });
+  s.tiles['3,0'].building = 'golf'; s.facilities['3,0'] = { type: 'golf', owner: null, producing: null, progress: 0, needed: 0 };
+  assert.deepEqual(s.level.escort, []);
+  const extra = place(s, 'jogger', 0, '2,2'), g = unit(s, 'golfer'); g.at = '2,0';
+  const r = move(s, g.id, '3,0');
+  assert.ok(r.events.some(e => e.type === 'goalReached' && e.index === 0));
+  assert.equal(r.state.level.escort.length, 3); assert.ok(r.state.level.escort.includes(extra.id));
+});
+
+test('hold with for counts from activation', () => {
+  const s = lv({ goals: [{ type: 'takeOver', tiles: [[3, 0]] }, { type: 'hold', tiles: [[3, 0]], for: 2 }] });
+  s.round = 3; activateGoal(s, 1);
+  assert.equal(s.level.goal.until, 5); assert.equal(s.level.goalStart, 3); assert.equal(s.level.goalIndex, 1);
+});
+
+test('goalLine: Ziel i/n prefix for lists, text wins over the default', () => {
+  const goals = [{ type: 'reach' }, { type: 'takeOver' }, { type: 'hold', until: 4, text: 'Halte durch!' }];
+  assert.equal(goalLine({ goals, goalIndex: 1, goal: goals[1], rounds: null }, 1), '🏁 Ziel 2/3: Sportstätte übernehmen');
+  assert.equal(goalLine({ goals, goalIndex: 2, goal: goals[2], rounds: 8 }, 3), '🏁 Ziel 3/3: Halte durch! · Runde 3/8');
 });

@@ -53,20 +53,22 @@
    "jogger"
   ],
   "maxRank": 0,
-  "goal": {
-   "type": "reach",
-   "tiles": [
-    [
-     13,
-     3
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      13,
+      3
+     ],
+     [
+      13,
+      4
+     ]
     ],
-    [
-     13,
-     4
-    ]
-   ],
-   "who": "all"
-  },
+    "who": "all"
+   }
+  ],
   "rounds": 7,
   "stars": [
    3,
@@ -74,5 +76,5 @@
   ],
   "hideFlags": true
  },
- "hash": "1254f6e1fc51a0"
+ "hash": "19250bb052cb5b"
 }

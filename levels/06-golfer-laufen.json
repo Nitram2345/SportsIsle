@@ -41,20 +41,22 @@
   ],
   "units": [],
   "maxRank": 0,
-  "goal": {
-   "type": "reach",
-   "tiles": [
-    [
-     9,
-     2
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      3
+     ]
     ],
-    [
-     9,
-     3
-    ]
-   ],
-   "who": "all"
-  },
+    "who": "all"
+   }
+  ],
   "rounds": 8,
   "stars": [
    4,
@@ -62,5 +64,5 @@
   ],
   "hideFlags": false
  },
- "hash": "445871bfc6e95"
+ "hash": "11a05044287fee"
 }

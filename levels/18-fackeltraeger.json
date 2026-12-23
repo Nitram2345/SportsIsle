@@ -43,16 +43,18 @@
   ],
   "units": [],
   "maxRank": 0,
-  "goal": {
-   "type": "reach",
-   "tiles": [
-    [
-     11,
-     3
-    ]
-   ],
-   "who": "torch"
-  },
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      11,
+      3
+     ]
+    ],
+    "who": "torch"
+   }
+  ],
   "rounds": 7,
   "stars": [
    3,
@@ -60,5 +62,5 @@
   ],
   "hideFlags": true
  },
- "hash": "1d98a95df439a8"
+ "hash": "1c9bdd622ab39d"
 }

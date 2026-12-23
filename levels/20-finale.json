@@ -87,10 +87,12 @@
    "jogger"
   ],
   "maxRank": 0,
-  "goal": {
-   "type": "retire",
-   "tiles": []
-  },
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
   "rounds": 20,
   "stars": [
    10,
@@ -98,5 +100,5 @@
   ],
   "hideFlags": false
  },
- "hash": "1b573750b27f6d"
+ "hash": "71151247a01b2"
 }

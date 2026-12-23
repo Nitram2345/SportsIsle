@@ -55,10 +55,12 @@
   ],
   "units": [],
   "maxRank": 0,
-  "goal": {
-   "type": "retire",
-   "tiles": []
-  },
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
   "rounds": 18,
   "stars": [
    9,
@@ -66,5 +68,5 @@
   ],
   "hideFlags": false
  },
- "hash": "1692661028fee"
+ "hash": "62e8db1a3e9ca"
 }

@@ -70,10 +70,12 @@
    "golfer"
   ],
   "maxRank": 0,
-  "goal": {
-   "type": "retire",
-   "tiles": []
-  },
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
   "rounds": 12,
   "stars": [
    6,
@@ -81,5 +83,5 @@
   ],
   "hideFlags": false
  },
- "hash": "1c9a950b285954"
+ "hash": "f1b34abbc9cb5"
 }
