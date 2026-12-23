@@ -1,4 +1,4 @@
-// Generator for the bundled campaign levels 1-23: the SOURCE of levels/NN-*.json and levels/index.json.
+// Generator for the bundled campaign levels 1-33: the SOURCE of levels/NN-*.json and levels/index.json.
 // Usage: node tools/gen-campaign.mjs [id]   (SEEDS=40 for a longer simulation)
 // Writes the files, then plays every level with a simple bot (human) + the real AI (opponents) and
 // exits 1 if a level is invalid or not won within its round limit. Stars/limits are written by hand below.
@@ -137,6 +137,28 @@ const LEVELS = [
     intro: 'Der Gegner hat einen Hockeyplatz. Übernimm ihn und halte ihn bis Runde 8. Dort entstehen neue Hockeyspieler.',
     slots: [null, 'amateur'], units: ['hockey', 'jogger'], rounds: 12, stars: null,
     goals: [{ type: 'takeOver', tiles: [[10, 2]], text: 'Hockeyplatz übernehmen' }, { type: 'hold', tiles: [[10, 2]], until: 8, text: 'Platz halten' }] },
+  { id: '29-der-fussballer', title: 'Der Fußballer', starts: [S([1, 2], ['soccer', 'soccer']), S([9, 2], ['jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Fußballer ist ein Kämpfer. Wen er trifft, ist benommen und bleibt eine Runde stehen. Spiele die Jogger an!',
+    slots: [null, 'amateur'], units: ['soccer'], goal: { type: 'retire', tiles: [] }, rounds: 16, stars: [8, 12] },
+  { id: '30-zusammenlegen', title: 'Zusammenlegen', starts: [S([1, 2], ['soccer', 'soccer', 'golfer']), S([9, 2], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }), maxRank: 1, bot: { promote: true },
+    intro: 'Stehen zwei gleiche Spieler nebeneinander, kannst du sie zusammenlegen. So wird ein stärkerer Clubspieler mit Stern. Probier es mit den Fußballern!',
+    slots: [null, 'amateur'], units: ['soccer', 'golfer'], goal: { type: 'retire', tiles: [] }, rounds: 14, stars: [6, 9] },
+  { id: '31-ruhepol', title: 'Der Ruhepol', starts: [S([4, 3], ['tennis', 'hockey'], [[3, 2]]), S([9, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(10, 6, { '6,1': 'F', '6,4': 'F', '5,3': 'F' }), buildings: [{ at: [3, 2], type: 'park' }], specials: [{ at: [4, 2], type: 'shield' }], maxRank: 1,
+    intro: 'Auf dem Ruhepol mit dem Gesicht bist du ein paar Runden gelassener. Stell dich dorthin und halte den Park bis Runde 6!',
+    slots: [null, 'amateur'], units: ['tennis', 'hockey'], goal: { type: 'hold', tiles: [[3, 2]], until: 6 }, rounds: 8, stars: null },
+  { id: '32-clubspieler-bauen', title: 'Clubspieler bauen', starts: [S([1, 2], ['golfer', 'golfer', 'golfer'], [[0, 2]]), S([8, 2], ['jogger', 'jogger'], [[8, 2]])],
+    rows: grid(9, 5, { '4,1': 'F', '4,3': 'F', '6,2': 'H' }), buildings: [{ at: [0, 2], type: 'golf' }, { at: [8, 2], type: 'park' }], maxRank: 1, bot: { promote: true, guard: 1 },
+    intro: 'Lege zwei Golfer zusammen. Danach baut der Golfplatz gleich Clubspieler. Übernimm den Park und spiele dann alle Gegner an.',
+    slots: [null, 'amateur'], units: ['golfer', 'jogger'], rounds: 16, stars: null,
+    goals: [{ type: 'takeOver', tiles: [[8, 2]], text: 'Park übernehmen' }, { type: 'retire', tiles: [], text: 'Alle Gegner anspielen' }] },
+  { id: '33-club-welle', title: 'Clubspieler kommen', starts: [S([6, 2], ['soccer', 'soccer', 'hockey', 'hockey'])],
+    rows: grid(13, 6, { '3,2': 'H', '4,2': 'H', '5,2': 'H', '7,2': 'H', '8,2': 'H', '9,2': 'H', '3,4': 'H', '4,4': 'H', '5,4': 'H', '7,4': 'H', '8,4': 'H', '9,4': 'H' }), maxRank: 1,
+    intro: 'Jetzt kommen Gegner mit Stern: Clubspieler. Sie sind stärker. Halte sie gemeinsam auf und spiele sie an!',
+    slots: [null], units: ['soccer', 'hockey'], rounds: 13, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['tennis'], rank: 1 }, { after: 4, units: ['tennis'], rank: 1 }], lives: 3 }] },
 ];
 
 // ---- file building --------------------------------------------------------------------------

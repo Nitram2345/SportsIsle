@@ -14,8 +14,8 @@ test('every bundled level loads, validates, and its stored hash matches', () => 
   }
 });
 
-test('the campaign has exactly 28 levels with ids 01-… to 28-…', () => {
+test('the campaign has exactly 33 levels with ids 01-… to 33-…', () => {
   const index = JSON.parse(readFileSync('levels/index.json', 'utf8'));
-  assert.equal(index.length, 28);
+  assert.equal(index.length, 33);
   index.forEach((e, i) => assert.ok(e.file.startsWith(String(i + 1).padStart(2, '0') + '-'), e.file));
 });

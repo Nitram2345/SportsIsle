@@ -1,0 +1,99 @@
+{
+ "format": 1,
+ "id": "31-ruhepol",
+ "name": "Der Ruhepol",
+ "author": "Sports Isle",
+ "width": 10,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG",
+  "GGGGGFGGGG",
+  "GGGGGGFGGG",
+  "GGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    3,
+    2
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [
+  {
+   "at": [
+    4,
+    2
+   ],
+   "type": "shield"
+  }
+ ],
+ "starts": [
+  {
+   "at": [
+    4,
+    3
+   ],
+   "units": [
+    "tennis",
+    "hockey"
+   ],
+   "facilities": [
+    [
+     3,
+     2
+    ]
+   ]
+  },
+  {
+   "at": [
+    9,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Ruhepol",
+  "intro": "Auf dem Ruhepol mit dem Gesicht bist du ein paar Runden gelassener. Stell dich dorthin und halte den Park bis Runde 6!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "tennis",
+   "hockey"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "hold",
+    "tiles": [
+     [
+      3,
+      2
+     ]
+    ],
+    "until": 6
+   }
+  ],
+  "rounds": 8,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "1f655e9aaa981c"
+}

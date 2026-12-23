@@ -1,0 +1,107 @@
+{
+ "format": 1,
+ "id": "32-clubspieler-bauen",
+ "name": "Clubspieler bauen",
+ "author": "Sports Isle",
+ "width": 9,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGG",
+  "GGGGFGGGG",
+  "GGGGGGHGG",
+  "GGGGFGGGG",
+  "GGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    0,
+    2
+   ],
+   "type": "golf"
+  },
+  {
+   "at": [
+    8,
+    2
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "golfer",
+    "golfer",
+    "golfer"
+   ],
+   "facilities": [
+    [
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "at": [
+    8,
+    2
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": [
+    [
+     8,
+     2
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Clubspieler bauen",
+  "intro": "Lege zwei Golfer zusammen. Danach baut der Golfplatz gleich Clubspieler. Übernimm den Park und spiele dann alle Gegner an.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "golfer",
+   "jogger"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      8,
+      2
+     ]
+    ],
+    "text": "Park übernehmen"
+   },
+   {
+    "type": "retire",
+    "tiles": [],
+    "text": "Alle Gegner anspielen"
+   }
+  ],
+  "rounds": 16,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "a4405b1f07c65"
+}

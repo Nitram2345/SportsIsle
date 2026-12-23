@@ -1,0 +1,92 @@
+{
+ "format": 1,
+ "id": "33-club-welle",
+ "name": "Clubspieler kommen",
+ "author": "Sports Isle",
+ "width": 13,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGG",
+  "GGGGGGGGGGGGG",
+  "GGGHHHGHHHGGG",
+  "GGGGGGGGGGGGG",
+  "GGGHHHGHHHGGG",
+  "GGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "soccer",
+    "soccer",
+    "hockey",
+    "hockey"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Clubspieler kommen",
+  "intro": "Jetzt kommen Gegner mit Stern: Clubspieler. Sie sind stärker. Halte sie gemeinsam auf und spiele sie an!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "soccer",
+   "hockey"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "waves",
+    "tiles": [],
+    "lives": 3,
+    "path": [
+     [
+      0,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "waves": [
+     {
+      "after": 2,
+      "units": [
+       "tennis"
+      ],
+      "rank": 1
+     },
+     {
+      "after": 4,
+      "units": [
+       "tennis"
+      ],
+      "rank": 1
+     }
+    ]
+   }
+  ],
+  "rounds": 13,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "15b0a9e32cb2d8"
+}
