@@ -10,11 +10,11 @@
   "max": 1
  },
  "terrain": [
-  "GHHHHHHHHHHG",
-  "GHHHHHHHHHHG",
+  "gHhMMHHhhHMg",
+  "GHHhHFFHHhHG",
   "GGGGGGGGGGGG",
-  "GHHHHHHHHHHG",
-  "GHHHHHHHHHHG"
+  "GhHHFFHHhHHG",
+  "gHMMHhhHHMHg"
  ],
  "roads": [
   [
@@ -108,5 +108,5 @@
   ],
   "hideFlags": false
  },
- "hash": "d78c4fc3414d"
+ "hash": "fc398e84a70d0"
 }
