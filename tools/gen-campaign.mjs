@@ -1,4 +1,4 @@
-// Generator for the bundled campaign levels 1-33: the SOURCE of levels/NN-*.json and levels/index.json.
+// Generator for the bundled campaign levels 1-38: the SOURCE of levels/NN-*.json and levels/index.json.
 // Usage: node tools/gen-campaign.mjs [id]   (SEEDS=40 for a longer simulation)
 // Writes the files, then plays every level with a simple bot (human) + the real AI (opponents) and
 // exits 1 if a level is invalid or not won within its round limit. Stars/limits are written by hand below.
@@ -17,6 +17,8 @@ import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 // bot: { noProduce, guard } (guard: index of the unit that stays on the first own facility) - the bot never produces (shows the level is winnable without).
 const S = (at, units, facilities = []) => ({ at, units, facilities });
 const grid = (w, h, over = {}, base = 'G') => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => over[`${c},${r}`] ?? base).join(''));
+// water next to land becomes shallow (U), as the editor does; W/L = deep water
+const shore = rows => rows.map((row, r) => [...row].map((ch, c) => 'WL'.includes(ch) && neighbors(`${c},${r}`, row.length, rows.length).some(k => { const [x, y] = parseKey(k); return !'WLUR'.includes(rows[y][x]); }) ? 'U' : ch).join(''));
 const LEVELS = [
   { id: '01-loslaufen', title: 'Loslaufen', rows: grid(10, 5), starts: [S([0, 2], ['jogger'])],
     intro: 'Tippe auf den Jogger und dann auf ein Feld. So läuft er los. Bring ihn bis zur Fahne!',
@@ -159,6 +161,27 @@ const LEVELS = [
     intro: 'Jetzt kommen Gegner mit Stern: Clubspieler. Sie sind stärker. Halte sie gemeinsam auf und spiele sie an!',
     slots: [null], units: ['soccer', 'hockey'], rounds: 13, stars: null,
     goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['tennis'], rank: 1 }, { after: 4, units: ['tennis'], rank: 1 }], lives: 3 }] },
+  { id: '34-der-schwimmer', title: 'Der Schwimmer', starts: [S([0, 2], ['swimmer', 'swimmer'])],
+    rows: shore(['GFGWWWWWGFG', 'GGGWWWWWGGG', 'GGGWWWWWGGG', 'GGGWWWWWGGG', 'GFGWWWWWGGF']),
+    intro: 'Der Schwimmer ist im Wasser schnell. An Land ist er langsam. Schwimm übers Meer zur Fahne!',
+    slots: [null], units: ['swimmer'], goal: { type: 'reach', who: 'all', tiles: [[10, 2], [10, 3]] }, rounds: 8, stars: [4, 6] },
+  { id: '35-schwimmbad-insel', title: 'Das Schwimmbad', starts: [S([1, 2], ['swimmer', 'golfer'])],
+    rows: shore(['GGGWWWWWWWWW', 'GGGWWWGGGWWW', 'GGGWWWGGGWWW', 'GGGWWWGGGWWW', 'GGGWWWWWWWWW']), buildings: [{ at: [7, 2], type: 'pool' }],
+    intro: 'Auf der Insel steht ein Schwimmbad. Der Golfer kommt nicht durchs tiefe Wasser. Der Schwimmer schon. Übernimm das Bad!',
+    slots: [null], units: ['swimmer', 'golfer'], goal: { type: 'takeOver', tiles: [[7, 2]] }, rounds: 7, stars: [3, 5] },
+  { id: '36-wege-bauen', title: 'Einen Weg bauen', starts: [S([0, 5], ['jogger', 'torchbearer'])],
+    rows: ['GGGGGGGGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG'], bot: { stay: true },
+    intro: 'Der Jogger kann einen Weg anlegen. Das dauert ein paar Runden. Auf dem Weg ist der Fackelträger schneller. Er muss zur Fahne!',
+    slots: [null], units: ['jogger', 'torchbearer'], goal: { type: 'reach', who: 'torch', tiles: [[11, 5]] }, rounds: 7, stars: [3, 5] },
+  { id: '37-starker-gegner', title: 'Ein starker Gegner', starts: [S([1, 3], ['swimmer', 'swimmer', 'tennis', 'soccer', 'soccer']), S([10, 3], ['jogger', 'golfer', 'tennis', 'jogger'])],
+    rows: shore(['GGGGGGGGGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGGGGGGGGG']),
+    intro: 'Der Gegner ist jetzt stärker: ein Computer-Spieler vom Club. Nutze den See, nur der Schwimmer schwimmt hindurch. Spiele alle an!',
+    slots: [null, 'club'], units: ['swimmer', 'tennis', 'soccer'], maxRank: 1, goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
+  { id: '38-kuestenwelle', title: 'Die Küstenwelle', starts: [S([6, 2], ['swimmer', 'swimmer', 'hockey', 'hockey'])],
+    rows: shore(['GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGWWWGGGGG', 'WWWWWWWWWWWWW', 'WWWWWWWWWWWWW']), maxRank: 1,
+    intro: 'Die Jogger laufen an der Küste entlang, auch durch das seichte Wasser. Der Schwimmer steht im Wasser, der Hockeyspieler an Land. Haltet sie auf!',
+    slots: [null], units: ['swimmer', 'hockey'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
 ];
 
 // ---- file building --------------------------------------------------------------------------
@@ -230,6 +253,7 @@ function humanTurn(s, d) {
         seen.sort((a, b) => a.motivation - b.motivation);
         s = apply(s, { type: 'play', unitId: id, targetId: seen[0].id }).state; return;
       }
+      if (d.bot?.stay && u.type !== 'torchbearer') return;   // others stay put (so they do not block the flag)
       let src;
       if (d.bot?.guard === i) { rivalTargets(s, me, d); src = [d.starts[0].facilities[0].join(',')]; }
       else if (goal.type === 'retire') {

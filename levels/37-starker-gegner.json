@@ -1,0 +1,81 @@
+{
+ "format": 1,
+ "id": "37-starker-gegner",
+ "name": "Ein starker Gegner",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 7,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGGG",
+  "GGGGUUUUGGGG",
+  "GGGGULLUGGGG",
+  "GGGGULLUGGGG",
+  "GGGGULLUGGGG",
+  "GGGGUUUUGGGG",
+  "GGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    3
+   ],
+   "units": [
+    "swimmer",
+    "swimmer",
+    "tennis",
+    "soccer",
+    "soccer"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    10,
+    3
+   ],
+   "units": [
+    "jogger",
+    "golfer",
+    "tennis",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Ein starker Gegner",
+  "intro": "Der Gegner ist jetzt stärker: ein Computer-Spieler vom Club. Nutze den See, nur der Schwimmer schwimmt hindurch. Spiele alle an!",
+  "slots": [
+   null,
+   "club"
+  ],
+  "units": [
+   "swimmer",
+   "tennis",
+   "soccer"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 20,
+  "stars": [
+   10,
+   15
+  ],
+  "hideFlags": false
+ },
+ "hash": "186e4e5497de45"
+}

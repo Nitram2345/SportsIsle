@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "id": "38-kuestenwelle",
+ "name": "Die Küstenwelle",
+ "author": "Sports Isle",
+ "width": 13,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGG",
+  "GGGGGGGGGGGGG",
+  "GGGGGGGGGGGGG",
+  "GGGGGUUUGGGGG",
+  "UUUUUUWWUUUUU",
+  "WWWWWWWWWWWWW"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "swimmer",
+    "swimmer",
+    "hockey",
+    "hockey"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Die Küstenwelle",
+  "intro": "Die Jogger laufen an der Küste entlang, auch durch das seichte Wasser. Der Schwimmer steht im Wasser, der Hockeyspieler an Land. Haltet sie auf!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "swimmer",
+   "hockey"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "waves",
+    "tiles": [],
+    "lives": 3,
+    "path": [
+     [
+      0,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "waves": [
+     {
+      "after": 2,
+      "units": [
+       "jogger",
+       "jogger",
+       "jogger"
+      ]
+     },
+     {
+      "after": 4,
+      "units": [
+       "jogger",
+       "jogger",
+       "jogger"
+      ]
+     }
+    ]
+   }
+  ],
+  "rounds": 12,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "7eb71a6187869"
+}

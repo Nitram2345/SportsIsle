@@ -1,0 +1,74 @@
+{
+ "format": 1,
+ "id": "35-schwimmbad-insel",
+ "name": "Das Schwimmbad",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGUWWUUUUWW",
+  "GGGUWUGGGUWW",
+  "GGGUWUGGGUWW",
+  "GGGUWUGGGUWW",
+  "GGGUWWUUUUWW"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    7,
+    2
+   ],
+   "type": "pool"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "swimmer",
+    "golfer"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Das Schwimmbad",
+  "intro": "Auf der Insel steht ein Schwimmbad. Der Golfer kommt nicht durchs tiefe Wasser. Der Schwimmer schon. Übernimm das Bad!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "swimmer",
+   "golfer"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      7,
+      2
+     ]
+    ]
+   }
+  ],
+  "rounds": 7,
+  "stars": [
+   3,
+   5
+  ],
+  "hideFlags": false
+ },
+ "hash": "4955ffd4207b0"
+}
