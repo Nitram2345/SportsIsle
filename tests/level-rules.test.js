@@ -11,7 +11,7 @@ const own = (s, at, type, owner = 0) => { s.facilities[at] = { type, owner, prod
 test('level game: state.level carries rules, human index and escort ids', () => {
   const { map, level } = loadLevel(sample());
   const s = levelGame(map, level, 1);
-  assert.equal(s.version, 3); assert.equal(s.level.human, 0); assert.equal(s.level.key, level.key);
+  assert.equal(s.version, 4); assert.equal(s.level.human, 0); assert.equal(s.level.key, level.key);
   assert.deepEqual(s.level.escort.sort(), Object.keys(s.units).sort());
 });
 test('production offers only allowed unit types', () => {

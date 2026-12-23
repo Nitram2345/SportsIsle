@@ -22,7 +22,7 @@ export function levelHash(f) {
   // defaults filled in, so a hand-written file without optional fields hashes like its editor round trip
   const { title, intro, goal, ...rest } = f.level ?? {};
   if (goal && !rest.goals) rest.goals = [goal];   // old files: goal -> goals [goal], same hash
-  const rules = { ...rest, units: rest.units ?? null, maxRank: rest.maxRank ?? 3, rounds: rest.rounds ?? null, stars: rest.stars ?? null, hideFlags: rest.hideFlags ?? false };
+  const rules = { ...rest, units: rest.units ?? null, maxRank: rest.maxRank ?? 3, rounds: rest.rounds ?? null, stars: rest.stars ?? null, hideFlags: rest.hideFlags ?? false, goals: rest.goals?.map(({ text, ...g }) => g) };
   const { width, height, terrain, roads, buildings, specials, starts } = f;
   return cyrb53(canon({ width, height, terrain, roads, buildings, specials, starts, level: rules }));
 }

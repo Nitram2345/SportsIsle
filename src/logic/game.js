@@ -36,7 +36,7 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
   if (goals?.some(g => g.type === 'waves')) players = [...players, { name: 'Wellen', ai: 'wave', wave: true, color: PLAYER_COLORS.find(c => !players.some(p => p.color === c)) }];
   const { width, height } = map.meta;
   const state = {
-    version: 3, rng: seed | 0, mapId: map.meta.id, width, height,
+    version: 4, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
     players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null, ...(p.wave && { wave: true }) })),
     current: 0, round: 1, winner: null,
@@ -89,6 +89,8 @@ export function suggestStarts(map, n, seed) {
 }
 
 export function startTurn(state, pid, events) {
+  // wave units pushed or spawned onto their next waypoint (or the exit) count it as walked
+  if (state.players[pid].wave) for (const u of Object.values(state.units)) if (u.owner === pid && u.wave) waveMoved(state, u, [u.at], events);
   for (const [at, f] of Object.entries(state.facilities)) if (f.owner === pid) tickProduction(state, at, f, events);
   for (const u of Object.values(state.units)) if (u.owner === pid) {
     const move = effective(u, 'move');
@@ -299,7 +301,7 @@ export function checkElimination(state, events) {
     if (!hasUnit && !hasFacility) { p.alive = false; events.push({ type: 'eliminated', player: pid }); }
   });
   const alive = state.players.map((p, i) => p.alive && !p.wave ? i : -1).filter(i => i >= 0);
-  if (alive.length === 1 && state.winner === null && (!state.level?.goal || state.level.goal.type === 'retire')) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
+  if (alive.length === 1 && state.winner === null && (!state.level?.goal || state.level.goal.type === 'retire' && state.level.goalIndex === state.level.goals.length - 1)) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
 }
 
 // Own units of the current player that have neither moved nor played yet ("next unit").

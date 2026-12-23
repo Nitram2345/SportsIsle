@@ -190,3 +190,28 @@ test('wave HUD line, announcement one round ahead, texts', () => {
   s.level.wavesSpawned = 1; s.level.leaks = 1; assert.equal(waveAhead(s), 0);
   assert.equal(goalLine(s.level, 3), '🌊 Letzte Welle · 🏆🏆 · Runde 3/10');
 });
+
+test('wave unit standing on its next waypoint (pushed / spawned there) counts it at the start of the wave turn', () => {
+  const { s } = wl();
+  const r = endRound(endRound(s).state).state;           // wave spawned, walked once
+  const u = waveUnits(r)[0];
+  u.at = '5,2'; u.pathIndex = 1;                         // e.g. tackled onto waypoint 1
+  const a = end(r).state;                                 // human ends -> wave turn starts
+  assert.equal(a.units[u.id].pathIndex, 2);
+  a.units[u.id].at = '9,2'; a.current = 0;               // now standing on the exit
+  const b = end(a);
+  assert.ok(!b.state.units[u.id]); assert.equal(b.state.level.leaks, 1);
+});
+
+test('wave with no room at the path start waits instead of counting as spawned', () => {
+  const { s } = wl({ terrain: ['WWWWWWWWWW', 'WWWWWWWWWW', 'GWWWWWWWWG', 'WWWWWWWWWW', 'WWWWWGWWWW'] });
+  const r = endRound(s).state;
+  assert.equal(r.level.wavesSpawned, 0); assert.equal(r.result ?? null, null);
+});
+
+test('retire as a first goal of a sequence does not set a winner', () => {
+  const { s } = wl({ rival: true, slots: [null, 'amateur'], goals: [{ type: 'retire' }, WAVES] });
+  for (const id of Object.keys(s.units)) if (s.units[id].owner === 1) delete s.units[id];
+  const r = end(s).state;
+  assert.equal(r.winner, null);
+});

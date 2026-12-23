@@ -325,7 +325,7 @@ export function startEditorView(initial, { renderer, canvas, show, onExit, onTes
         mk('div', { className: 'chips' },
           mk('label', { className: 'inline' }, mk('input', { type: 'radio', name: 'lv-edit', checked: i === goalEdit, onchange: () => { goalEdit = i; redraw(); refreshTools(); levelPanel(true); } }), ` Ziel ${i + 1} bearbeiten`),
           chip('↑', redo(() => move(i, -1))), chip('↓', redo(() => move(i, 1))),
-          chip('✕', redo(() => { if (level.goals.length < 2) return toast('Ein Ziel braucht das Level mindestens'); level.goals.splice(i, 1); goalEdit = Math.min(goalEdit, level.goals.length - 1); }))),
+          chip('✕', redo(() => { if (level.goals.length < 2) return toast('Ein Ziel braucht das Level mindestens'); level.goals.splice(i, 1); if (goalEdit > i) goalEdit--; goalEdit = Math.min(goalEdit, level.goals.length - 1); }))),
         field('Art', mk('select', { onchange: e => { setType(g, e.target.value); goalEdit = i; redo(() => {})(); } }, ...GOAL_TYPES.map(([v, t]) => mk('option', { value: v, textContent: t, selected: v === g.type })))),
         field('Satz', mk('input', { type: 'text', maxLength: 80, value: g.text ?? '', placeholder: 'kurzer Satz (optional)', oninput: e => { if (e.target.value) g.text = e.target.value; else delete g.text; sync(); changed(false); } })));
       if (g.type === 'reach') row.append(field('Wer muss ankommen?', mk('select', { onchange: e => { g.who = e.target.value; sync(); changed(false); } }, ...[['all', 'Alle Einheiten'], ['torch', 'Nur Fackelträger']].map(([v, t]) => mk('option', { value: v, textContent: t, selected: (g.who ?? 'all') === v })))));

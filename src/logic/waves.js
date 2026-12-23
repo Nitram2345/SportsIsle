@@ -18,9 +18,10 @@ export function spawnDue(state, events) {
   if (L?.goal?.type !== 'waves' || pid < 0) return;
   const { path, waves } = L.goal;
   while (L.wavesSpawned < waves.length && L.goalStart + waves[L.wavesSpawned].after <= state.round) {
-    const w = waves[L.wavesSpawned++], tiles = freeTilesNear(state, path[0], w.units.length);
+    const w = waves[L.wavesSpawned], tiles = freeTilesNear(state, path[0], w.units.length);
+    if (tiles.length < w.units.length) break;   // no room at the start: the wave waits for the next round
+    L.wavesSpawned++;
     w.units.forEach((type, i) => {
-      if (!tiles[i]) return;   // ponytail: no room at the start -> that unit is skipped; maps have space
       const u = spawnUnit(state, type, pid, tiles[i]);
       if (w.rank) { u.rank = w.rank; u.motivation = maxMotivation(u); }
       Object.assign(u, { wave: true, pathIndex: 1 });
