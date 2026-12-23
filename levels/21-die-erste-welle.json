@@ -1,0 +1,98 @@
+{
+ "format": 1,
+ "id": "21-die-erste-welle",
+ "name": "Die erste Welle",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGG",
+  "GGGGGGGGFGGG",
+  "GGGGGGGGGGGG",
+  "GGGGGGGGGGGG",
+  "GGGFGGGGGFGG",
+  "GGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    5,
+    2
+   ],
+   "type": "park"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "golfer",
+    "golfer",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": [
+    [
+     5,
+     2
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Die erste Welle",
+  "intro": "Drei Jogger laufen den gestrichelten Pfad entlang. Spiele sie an, bevor sie ankommen! Jeder, der durchkommt, kostet einen Pokal.",
+  "slots": [
+   null
+  ],
+  "units": [
+   "jogger"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "waves",
+    "tiles": [],
+    "lives": 3,
+    "path": [
+     [
+      0,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "waves": [
+     {
+      "after": 2,
+      "units": [
+       "jogger",
+       "jogger",
+       "jogger"
+      ]
+     }
+    ]
+   }
+  ],
+  "rounds": 12,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "1f3e8d4cc718f3"
+}

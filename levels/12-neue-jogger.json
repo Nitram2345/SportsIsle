@@ -45,7 +45,7 @@
  "kind": "level",
  "level": {
   "title": "Neue Jogger",
-  "intro": "Ein Park stellt neue Jogger her. Übernimm ihn und wähle Jogger. Der neue Jogger erkundet für dich. Beide Läufer müssen zur Fahne.",
+  "intro": "Übernimm zuerst den Park. Er stellt neue Jogger her. Danach müssen alle Läufer zur Fahne.",
   "slots": [
    null
   ],
@@ -54,6 +54,16 @@
   ],
   "maxRank": 0,
   "goals": [
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      6,
+      1
+     ]
+    ],
+    "text": "Park übernehmen"
+   },
    {
     "type": "reach",
     "tiles": [
@@ -66,7 +76,8 @@
       4
      ]
     ],
-    "who": "all"
+    "who": "all",
+    "text": "Alle zur Fahne"
    }
   ],
   "rounds": 7,
@@ -76,5 +87,5 @@
   ],
   "hideFlags": true
  },
- "hash": "19250bb052cb5b"
+ "hash": "16db4afd1f9fb1"
 }

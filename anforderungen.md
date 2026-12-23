@@ -247,21 +247,23 @@ Neue Map (6–40 × 6–40), Pinsel je Schicht (Gelände, Straße, Bebauung, Son
 
 Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prüft `apply()` das Ziel (`src/logic/goals.js`). Danach steht `state.result` und weitere Aktionen werden abgelehnt.
 
-- **Ziele:** `retire` (alle anderen geben auf), `reach` (alle Start-Einheiten oder nur der Fackelträger stehen auf Zielfeldern; Passagiere zählen auf dem Feld ihres Trägers; zusammengelegte Einheiten werden weiterverfolgt), `takeOver` (alle Ziel-Sportstätten gehören dem Menschen), `hold` (nach Runde `until` gehören sie ihm noch).
-- **Sterne:** Sieg bis Runde `stars[0]` = 3 Sterne, bis `stars[1]` = 2, sonst 1; ohne `stars` und bei `hold` immer 3. Ein Sieg in der letzten Runde zählt.
-- **Verloren:** `out` (der Mensch hat aufgegeben), `lostUnit` (eine Einheit bei `reach` hat aufgegeben), `lostFacility` (bei `hold` übernimmt ein Gegner), `rounds` (erst zu Beginn der Runde `rounds`+1).
+- **Ziele:** `retire` (alle anderen geben auf), `reach` (alle Start-Einheiten oder nur der Fackelträger stehen auf Zielfeldern; Passagiere zählen auf dem Feld ihres Trägers; zusammengelegte Einheiten werden weiterverfolgt), `takeOver` (alle Ziel-Sportstätten gehören dem Menschen), `hold` (nach Runde `until` gehören sie ihm noch), `waves` (Wellen aufhalten).
+- **Zielfolge:** Ein Level hat eine Liste `goals` (alte Dateien mit `goal` werden zu einer Liste mit einem Eintrag). Immer ist ein Ziel aktiv; ist es erreicht, kommt das Ereignis `goalReached` (Dialog „Super! …“) und das nächste wird aktiv (Begleiter bei `reach` und Frist bei `hold` mit `for` zählen ab Aktivierung). Nur das letzte Ziel gewinnt das Level. Jedes Ziel kann einen kurzen `text` haben (höchstens 80 Zeichen); die Anzeige lautet „Ziel i/n: …“. Nur die Fahnen des aktiven Ziels werden gezeigt.
+- **Wellen:** Ziel `waves` (`path` = Wegpunkte, `waves` = Liste `{ after, units }` mit 1–8 Einheiten und `after` = Runden nach Aktivierung, `lives` = Pokale, Standard 3). Die Gegner gehören einem zusätzlichen Spieler „Wellen“ (letzter Spieler, nie ausgeschieden, immer sichtbar), laufen den Pfad entlang, spielen nur Einheiten des Menschen in Reichweite an und übernehmen nichts. Jede Einheit, die das Pfadende erreicht, kostet einen Pokal (`leaks`); bei `leaks >= lives` ist das Level verloren (`waves`), sind alle Wellen gekommen und besiegt, ist es gewonnen. Wellenlevel brauchen ein Rundenlimit.
+- **Sterne:** Sieg bis Runde `stars[0]` = 3 Sterne, bis `stars[1]` = 2, sonst 1; ohne `stars` und bei `hold` immer 3. Bei Wellen zählen die Durchgekommenen: keiner = 3 Sterne, einer = 2, zwei = 1 (bei 3 Pokalen), alle = verloren. Ein Sieg in der letzten Runde zählt.
+- **Verloren:** `out` (der Mensch hat aufgegeben), `lostUnit` (eine Einheit bei `reach` hat aufgegeben), `lostFacility` (bei `hold` übernimmt ein Gegner), `waves` (zu viele Gegner durchgekommen), `rounds` (erst zu Beginn der Runde `rounds`+1).
 - Nur bei `retire` beendet der klassische Sieg das Spiel; sonst zählt allein das Ziel.
 
 ### Kampagne
 - **Zielgruppe:** Kinder ab 7–8 Jahren, die lesen können. Sehr langsam steigern: pro Level höchstens eine neue Einheit oder Regel; Einleitung kurz (höchstens 200 Zeichen). Ränge erst ab etwa Level 20. Langfristig etwa 10 Level je Einheitentyp (~140–170). Weg-Rätsel ohne Gegner gibt es, aber selten.
 - **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json`; die Position ist die Levelnummer. Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste. Darunter „Eigene Levels“ (aus dem Editor, immer offen, ohne Sterne).
-- **Aktueller Stand:** 20 mitgelieferte Level (`01-loslaufen` bis `20-finale`, siehe unten).
+- **Aktueller Stand:** 23 mitgelieferte Level (`01-loslaufen` bis `23-erst-halten-dann-holen`, siehe unten).
 - **Freischalten:** Level 1 ist immer offen; jedes weitere ist offen, wenn es selbst oder sein Vorgänger mindestens einen Stern hat; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
 - **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
 - **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
-- **Woher die Level kommen:** Die Level 1–20 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor. Level ab 21 entstehen im Map-Editor (Level-Modus), werden exportiert und ins Projekt übernommen.
+- **Woher die Level kommen:** Die Level 1–23 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor. Level ab 24 entstehen im Map-Editor (Level-Modus), werden exportiert und ins Projekt übernommen.
 
-### Kampagne Level 1–20
+### Kampagne Level 1–23
 
 Überall Gegner „Einfacher Amateur“, keine Ränge; Einheiten nur Jogger, Golfer, Tennis, Fackelträger. Alle Level sind klein (8×5 bis 14×8). Die erlaubten Einheiten (`units`) sind nur die, die das Level braucht (meist keine Produktion). Titel und Einleitung (höchstens 200 Zeichen) stehen im Skript; Sterne und Rundenlimit kommen aus der Simulation (Skript schlägt vor, Werte stehen von Hand in `LEVELS`).
 
@@ -278,7 +280,7 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 |  | 09 | 09-nicht-jeder-treffer | Nicht jeder Schlag trifft | Treffer-Chance | 2 Golfer gegen 3 Jogger |
 |  | 10 | 10-jogger-erkundet | Erst erkunden | Jogger erkundet, Golfer spielt | Jogger + 2 Golfer gegen 2 Jogger, Nebel |
 | Sportstätten | 11 | 11-sportstaette-uebernehmen | Der freie Park | Sportstätte übernehmen | freien Park übernehmen |
-|  | 12 | 12-neue-jogger | Neue Jogger | Produzieren: neue Jogger | Ankommen; Park am Weg hilft (Übernahme freiwillig) |
+|  | 12 | 12-neue-jogger | Neue Jogger | Zielfolge, Produzieren | 1. Park übernehmen, 2. alle zur Fahne (neue Jogger laufen mit) |
 |  | 13 | 13-golfplatz | Der Golfplatz | Golfplatz produziert Golfer | aufgeben lassen |
 |  | 14 | 14-durchhalten | Durchhalten | Durchhalten | eigenen Park bis Runde 6 halten |
 | Tennis | 15 | 15-zweiter-aufschlag | Der zweite Aufschlag | Tennis: zweiter Aufschlag | aufgeben lassen |
@@ -288,9 +290,13 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 |  | 19 | 19-mit-begleitung | Mit Begleitung | Fackelträger mit Begleitschutz | Fackel zur Fahne, gegen Amateur |
 |  | 20 | 20-finale | Das Finale | alles Gelernte | aufgeben lassen (auch die gegnerische Tennisanlage übernehmen) |
 
-Bei „aufgeben lassen“ scheidet ein Gegner erst aus, wenn er weder Einheiten noch Sportstätten hat (Level 20: Tennisanlage übernehmen). Level 12 ist ohne Übernahme des Parks gewinnbar; in Level 14 kommen die Gegner bis an die Sportstätte heran.
+| Wellen | 21 | 21-die-erste-welle | Die erste Welle | Wellen, Pokale | 1 Welle mit 3 Joggern aufhalten, Start: 2 Golfer + 2 Jogger + Park |
+|  | 22 | 22-drei-fahnen | Drei Fahnen | Mehrere Ziele nacheinander | 3 Fahnen nacheinander, nur Jogger |
+|  | 23 | 23-erst-halten-dann-holen | Erst halten, dann holen | Wellen, dann Übernahme | 2 Wellen (2 und 3 Jogger), danach freien Park übernehmen |
 
-**Skript `tools/gen-campaign.mjs`:** Quelle der Level 1–20. `node tools/gen-campaign.mjs` erzeugt alle Dateien und `levels/index.json`, `node tools/gen-campaign.mjs <id>` nur ein Level (Index immer komplett). Es spielt jedes Level mit einem einfachen Läufer-Bot (Mensch, kennt nur das Erkundete) und der echten Computer-Spieler-KI (Gegner) mit 8 Zufallszahlen (`SEEDS=40` für mehr, `TRACE=<seed>` zeigt den Verlauf), gibt Median und schlechtesten Fall der Gewinnrunde samt vorgeschlagener Sterne/Limits aus und endet mit Fehler, wenn ein Level ungültig oder nicht im Rundenlimit zu gewinnen ist. Das Skript wird von der App nicht geladen.
+Bei „aufgeben lassen“ scheidet ein Gegner erst aus, wenn er weder Einheiten noch Sportstätten hat (Level 20: Tennisanlage übernehmen). In Level 12 muss der Park übernommen werden (Ziel 1), neue Jogger sind freiwillig; in Level 14 kommen die Gegner bis an die Sportstätte heran.
+
+**Skript `tools/gen-campaign.mjs`:** Quelle der Level 1–23 (Zielfolgen und Wellen werden unterstützt; bei Wellenlevels stellt sich der Bot neben die Pfadmitte und spielt Gegner an; Bedingung: Median 3 Sterne, also kein Pokal verloren). `node tools/gen-campaign.mjs` erzeugt alle Dateien und `levels/index.json`, `node tools/gen-campaign.mjs <id>` nur ein Level (Index immer komplett). Es spielt jedes Level mit einem einfachen Läufer-Bot (Mensch, kennt nur das Erkundete) und der echten Computer-Spieler-KI (Gegner) mit 8 Zufallszahlen (`SEEDS=40` für mehr, `TRACE=<seed>` zeigt den Verlauf), gibt Median und schlechtesten Fall der Gewinnrunde samt vorgeschlagener Sterne/Limits aus und endet mit Fehler, wenn ein Level ungültig oder nicht im Rundenlimit zu gewinnen ist. Das Skript wird von der App nicht geladen.
 
 ## 9. Bedienung (Spiel)
 

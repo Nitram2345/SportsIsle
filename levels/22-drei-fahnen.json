@@ -1,0 +1,102 @@
+{
+ "format": 1,
+ "id": "22-drei-fahnen",
+ "name": "Drei Fahnen",
+ "author": "Sports Isle",
+ "width": 14,
+ "height": 8,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGGG",
+  "GGGGFFGGGGGGGG",
+  "GGGGGGGGGGGGGG",
+  "GGGGGGGGGFGGGG",
+  "GGFGGGGGGGGGGG",
+  "GGGGGGGLLGGGGG",
+  "GGGGGGGLLGGGGG",
+  "GGGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    3
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Drei Fahnen",
+  "intro": "Lauf zur ersten Fahne. Hast du sie erreicht, erscheint die nächste. Nach der dritten Fahne hast du gewonnen!",
+  "slots": [
+   null
+  ],
+  "units": [],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "who": "all",
+    "text": "Erste Fahne"
+   },
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      13,
+      3
+     ],
+     [
+      13,
+      4
+     ]
+    ],
+    "who": "all",
+    "text": "Zweite Fahne"
+   },
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "who": "all",
+    "text": "Dritte Fahne"
+   }
+  ],
+  "rounds": 10,
+  "stars": [
+   5,
+   8
+  ],
+  "hideFlags": false
+ },
+ "hash": "64dec5ddd5639"
+}
