@@ -1,0 +1,80 @@
+{
+ "format": 1,
+ "id": "43-das-finale-2",
+ "name": "Das Finale am Meer",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGUWUUUUGGG",
+  "GGGUUGGUUGGG",
+  "GGUUUGGUWUGG",
+  "GGGUUUUUUGGG",
+  "GGGGUUWUGGGG",
+  "GGGGGUUGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    3
+   ],
+   "units": [
+    "swimmer",
+    "swimmer",
+    "soccer",
+    "soccer",
+    "karate"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    11,
+    3
+   ],
+   "units": [
+    "jogger",
+    "golfer",
+    "tennis",
+    "karate"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Das Finale am Meer",
+  "intro": "Ein Meer mit einer Insel und ein Gegner vom Club. Nur der Schwimmer kommt durchs tiefe Wasser. Nutze alle drei Sportler und spiele alle an!",
+  "slots": [
+   null,
+   "club"
+  ],
+  "units": [
+   "swimmer",
+   "soccer",
+   "karate"
+  ],
+  "maxRank": 1,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 18,
+  "stars": [
+   9,
+   14
+  ],
+  "hideFlags": false
+ },
+ "hash": "18e95be5e3c9e4"
+}

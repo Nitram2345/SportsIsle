@@ -1,4 +1,4 @@
-// Generator for the bundled campaign levels 1-38: the SOURCE of levels/NN-*.json and levels/index.json.
+// Generator for the bundled campaign levels 1-43: the SOURCE of levels/NN-*.json and levels/index.json.
 // Usage: node tools/gen-campaign.mjs [id]   (SEEDS=40 for a longer simulation)
 // Writes the files, then plays every level with a simple bot (human) + the real AI (opponents) and
 // exits 1 if a level is invalid or not won within its round limit. Stars/limits are written by hand below.
@@ -182,6 +182,27 @@ const LEVELS = [
     intro: 'Die Jogger laufen an der Küste entlang, auch durch das seichte Wasser. Der Schwimmer steht im Wasser, der Hockeyspieler an Land. Haltet sie auf!',
     slots: [null], units: ['swimmer', 'hockey'], rounds: 12, stars: null,
     goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '39-der-karateka', title: 'Der Karateka', starts: [S([1, 2], ['karate', 'karate']), S([9, 2], ['jogger', 'golfer'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Karateka ist zäh. Spielst du ihn direkt von nebenan an, spielt er zurück. Spiele die Gegner an!',
+    slots: [null, 'amateur'], units: ['karate'], goal: { type: 'retire', tiles: [] }, rounds: 18, stars: [9, 14] },
+  { id: '40-konter', title: 'Der Konter', starts: [S([1, 2], ['golfer', 'golfer', 'karate']), S([9, 2], ['karate', 'jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Karateka spielt zurück, wenn du direkt neben ihm anspielst. Die Golfer spielen aus der Ferne. Dann kontert er nicht!',
+    slots: [null, 'amateur'], units: ['golfer', 'karate'], goal: { type: 'retire', tiles: [] }, rounds: 20, stars: [10, 15] },
+  { id: '41-die-mauer', title: 'Die Mauer', starts: [S([6, 2], ['karate', 'karate', 'hockey'])],
+    rows: grid(13, 6, { '3,2': 'H', '4,2': 'H', '5,2': 'H', '7,2': 'H', '8,2': 'H', '9,2': 'H', '3,4': 'H', '4,4': 'H', '5,4': 'H', '7,4': 'H', '8,4': 'H', '9,4': 'H' }),
+    intro: 'Die Karatekas sind eine Mauer. Die Jogger beißen sich an ihnen fest. Stell sie an die enge Stelle und spiele die Jogger an!',
+    slots: [null], units: ['karate', 'hockey'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '42-auf-der-insel', title: 'Auf der Insel', starts: [S([7, 2], ['karate', 'swimmer'], [[7, 2]]), S([1, 2], ['swimmer', 'swimmer', 'swimmer'])],
+    rows: shore(['WWWWWWWWWWWWW', 'GGWWWWGGGWWWW', 'GGGWWWGGGGWWW', 'GGWWWWGGGWWWW', 'WWWWWWWWWWWWW']), buildings: [{ at: [7, 2], type: 'pool' }], bot: { stay: true },
+    intro: 'Halte das Schwimmbad bis Runde 6. Der Karateka ist zäh und hält die Insel. Der Schwimmer hilft im Wasser.',
+    slots: [null, 'amateur'], units: ['swimmer', 'karate'], goal: { type: 'hold', tiles: [[7, 2]], until: 6 }, rounds: 8, stars: null },
+  { id: '43-das-finale-2', title: 'Das Finale am Meer', starts: [S([1, 3], ['swimmer', 'swimmer', 'soccer', 'soccer', 'karate']), S([11, 3], ['jogger', 'golfer', 'tennis', 'karate'])],
+    rows: shore(['GGGWWWWWWGGG', 'GGGWWGGWWGGG', 'GGWWWGGWWWGG', 'GGGWWWWWWGGG', 'GGGGWWWWGGGG', 'GGGGGWWGGGGG']), maxRank: 1,
+    intro: 'Ein Meer mit einer Insel und ein Gegner vom Club. Nur der Schwimmer kommt durchs tiefe Wasser. Nutze alle drei Sportler und spiele alle an!',
+    slots: [null, 'club'], units: ['swimmer', 'soccer', 'karate'], goal: { type: 'retire', tiles: [] }, rounds: 18, stars: [9, 14] },
 ];
 
 // ---- file building --------------------------------------------------------------------------

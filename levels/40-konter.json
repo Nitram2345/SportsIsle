@@ -1,0 +1,75 @@
+{
+ "format": 1,
+ "id": "40-konter",
+ "name": "Der Konter",
+ "author": "Sports Isle",
+ "width": 11,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGG",
+  "GGGGFGGGGGG",
+  "GGGGGHGGGGG",
+  "GGGGGGFGGGG",
+  "GGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "golfer",
+    "golfer",
+    "karate"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    9,
+    2
+   ],
+   "units": [
+    "karate",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Konter",
+  "intro": "Der Karateka spielt zurück, wenn du direkt neben ihm anspielst. Die Golfer spielen aus der Ferne. Dann kontert er nicht!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "golfer",
+   "karate"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 20,
+  "stars": [
+   10,
+   15
+  ],
+  "hideFlags": false
+ },
+ "hash": "1c75c9611c5e7"
+}
