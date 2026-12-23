@@ -1,0 +1,90 @@
+{
+ "format": 1,
+ "id": "42-auf-der-insel",
+ "name": "Auf der Insel",
+ "author": "Sports Isle",
+ "width": 13,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "UUUWWWUUUUWWW",
+  "GGUWWUGGGUWWW",
+  "GGGUWUGGGGUWW",
+  "GGUWWUGGGUWWW",
+  "UUUWWWUUUUWWW"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    7,
+    2
+   ],
+   "type": "pool"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    7,
+    2
+   ],
+   "units": [
+    "karate",
+    "swimmer"
+   ],
+   "facilities": [
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "swimmer",
+    "swimmer",
+    "swimmer"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Auf der Insel",
+  "intro": "Halte das Schwimmbad bis Runde 6. Der Karateka ist zäh und hält die Insel. Der Schwimmer hilft im Wasser.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "swimmer",
+   "karate"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "hold",
+    "tiles": [
+     [
+      7,
+      2
+     ]
+    ],
+    "until": 6
+   }
+  ],
+  "rounds": 8,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "d36e7efaaf5b0"
+}

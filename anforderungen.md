@@ -257,11 +257,11 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 ### Kampagne
 - **Zielgruppe:** Kinder ab 7–8 Jahren, die lesen können. Sehr langsam steigern: pro Level höchstens eine neue Einheit oder Regel; Einleitung kurz (höchstens 200 Zeichen). Ränge erst ab etwa Level 20. Langfristig etwa 10 Level je Einheitentyp (~140–170). Weg-Rätsel ohne Gegner gibt es, aber selten.
 - **Reihenfolge:** Mitgelieferte Level stehen in `levels/index.json`; die Position ist die Levelnummer. Die Levelauswahl zeigt sie nummeriert mit Sternen; „Weiter“ startet das erste ungelöste. Darunter „Eigene Levels“ (aus dem Editor, immer offen, ohne Sterne).
-- **Aktueller Stand:** 23 mitgelieferte Level (`01-loslaufen` bis `23-erst-halten-dann-holen`, siehe unten).
+- **Aktueller Stand:** 43 mitgelieferte Level (`01-loslaufen` bis `43-das-finale-2`, siehe unten).
 - **Freischalten:** Level 1 ist immer offen; jedes weitere ist offen, wenn es selbst oder sein Vorgänger mindestens einen Stern hat; gesperrte Zeilen zeigen 🔒. Später hinzugekommene Level sind nachzuholen, schon gelöste werden übersprungen.
 - **Fortschritt:** Gespeichert wird die beste Sternezahl je Level in `si.progress`, nicht unter der Levelnummer, sondern unter einem Hash des Levels (Karte, Startpunkte und Regeln; ohne Titel, Einleitung, ID, Name, Autor). Der Hash steht in `hash` (wird beim Speichern berechnet und nie mit eingerechnet). Mit dem optionalen Feld `hashOverwrite` lässt sich ein Hash vorgeben, damit Änderungen den Fortschritt nicht verwerfen; auch er geht nicht in die Berechnung ein. Schlüssel = `hashOverwrite ?? Hash`.
 - **Mehrspieler:** Gelöste mitgelieferte Level mit mindestens 2 Startpunkten erscheinen in „Neues Spiel“ als „⭐ Titel“ (klassisches Ziel, erlaubte Einheiten und höchste Stufe des Levels gelten).
-- **Woher die Level kommen:** Die Level 1–23 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor. Level ab 24 entstehen im Map-Editor (Level-Modus), werden exportiert und ins Projekt übernommen.
+- **Woher die Level kommen:** Die Level 1–43 erzeugt das Skript `tools/gen-campaign.mjs` (Quelle dieser Level; Änderungen nur dort, danach neu erzeugen). Es spielt jedes Level automatisch durch, bricht ab, wenn eines nicht im Rundenlimit gewinnbar ist, und schlägt Sterne-Grenzen vor.
 
 ### Kampagne Level 1–23
 
@@ -296,7 +296,34 @@ Ein Level ist eine Map mit festen Regeln (`state.level`). Nach jeder Aktion prü
 
 Bei „aufgeben lassen“ scheidet ein Gegner erst aus, wenn er weder Einheiten noch Sportstätten hat (Level 20: Tennisanlage übernehmen). In Level 12 muss der Park übernommen werden (Ziel 1), neue Jogger sind freiwillig; in Level 14 kommen die Gegner bis an die Sportstätte heran.
 
-**Skript `tools/gen-campaign.mjs`:** Quelle der Level 1–23 (Zielfolgen und Wellen werden unterstützt; bei Wellenlevels stellt sich der Bot neben die Pfadmitte und spielt Gegner an; Bedingung: Median 3 Sterne, also kein Pokal verloren). `node tools/gen-campaign.mjs` erzeugt alle Dateien und `levels/index.json`, `node tools/gen-campaign.mjs <id>` nur ein Level (Index immer komplett). Es spielt jedes Level mit einem einfachen Läufer-Bot (Mensch, kennt nur das Erkundete) und der echten Computer-Spieler-KI (Gegner) mit 8 Zufallszahlen (`SEEDS=40` für mehr, `TRACE=<seed>` zeigt den Verlauf), gibt Median und schlechtesten Fall der Gewinnrunde samt vorgeschlagener Sterne/Limits aus und endet mit Fehler, wenn ein Level ungültig oder nicht im Rundenlimit zu gewinnen ist. Das Skript wird von der App nicht geladen.
+### Kampagne Level 24–43
+
+Erzeugt ebenfalls von `tools/gen-campaign.mjs`. Neue Einheit nur alle 5 Level (24 Hockey, 29 Fußball, 34 Schwimmer, 39 Karate); das erste Level einer neuen Einheit ist exklusiv. Nicht immer sind alle bekannten Einheiten erlaubt. Rang 1 ab Level 30, Gegner „Amateur“, nur 37 und 43 „Club“.
+
+| Nr. | Titel | Neu | Ziel |
+|---|---|---|---|
+| 24 | Der Hockeyspieler | Hockey: stark, nur auf offenem Gelände | aufgeben lassen |
+| 25 | Das Sprintfeld | ⚡ Sprintfeld | Ankommen |
+| 26 | Manndeckung | Hockey deckt Gegner | Wellen |
+| 27 | Der Kraftraum | 💪 Kraftraum | aufgeben lassen |
+| 28 | Der Hockeyplatz | Hockeyplatz | Übernehmen, dann halten |
+| 29 | Der Fußballer | Fußball: Treffer macht benommen | aufgeben lassen |
+| 30 | Zusammenlegen | Zusammenlegen zum Clubspieler ★ | aufgeben lassen |
+| 31 | Der Ruhepol | 😌 Ruhepol | Park halten |
+| 32 | Clubspieler bauen | Platz baut Clubspieler | Übernehmen, aufgeben lassen |
+| 33 | Clubspieler kommen | Wellen mit Clubspielern | Wellen |
+| 34 | Der Schwimmer | Schwimmer, Wasser | Ankommen über Wasser |
+| 35 | Das Schwimmbad | Schwimmbad auf Insel | Übernehmen |
+| 36 | Einen Weg bauen | Jogger legt Weg an | Fackel zur Fahne |
+| 37 | Ein starker Gegner | Gegner „Club“ | aufgeben lassen |
+| 38 | Die Küstenwelle | Wellen an der Küste | Wellen |
+| 39 | Der Karateka | Karate: zäh, spielt zurück | aufgeben lassen |
+| 40 | Der Konter | Konter: aus der Ferne anspielen | aufgeben lassen |
+| 41 | Die Mauer | Karate als Mauer | Wellen |
+| 42 | Auf der Insel | Insel halten | Schwimmbad bis Runde 6 halten |
+| 43 | Das Finale am Meer | Finale: Meer und Insel, Gegner „Club“ | aufgeben lassen |
+
+**Skript `tools/gen-campaign.mjs`:** Quelle der Level 1–43 (Zielfolgen und Wellen werden unterstützt; bei Wellenlevels stellt sich der Bot neben die Pfadmitte und spielt Gegner an; Bedingung: Median 3 Sterne, also kein Pokal verloren). `node tools/gen-campaign.mjs` erzeugt alle Dateien und `levels/index.json`, `node tools/gen-campaign.mjs <id>` nur ein Level (Index immer komplett). Es spielt jedes Level mit einem einfachen Läufer-Bot (Mensch, kennt nur das Erkundete) und der echten Computer-Spieler-KI (Gegner) mit 8 Zufallszahlen (`SEEDS=40` für mehr, `TRACE=<seed>` zeigt den Verlauf), gibt Median und schlechtesten Fall der Gewinnrunde samt vorgeschlagener Sterne/Limits aus und endet mit Fehler, wenn ein Level ungültig oder nicht im Rundenlimit zu gewinnen ist. Das Skript wird von der App nicht geladen.
 
 ## 9. Bedienung (Spiel)
 

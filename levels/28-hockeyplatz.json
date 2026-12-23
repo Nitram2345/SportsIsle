@@ -1,0 +1,102 @@
+{
+ "format": 1,
+ "id": "28-hockeyplatz",
+ "name": "Der Hockeyplatz",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGGG",
+  "GGGGGFGGGGGG",
+  "GGGGGGGHGGGG",
+  "GGGGGFGGGGGG",
+  "GGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [
+  {
+   "at": [
+    10,
+    2
+   ],
+   "type": "hockey"
+  }
+ ],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "jogger",
+    "hockey",
+    "hockey",
+    "hockey"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    10,
+    2
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": [
+    [
+     10,
+     2
+    ]
+   ]
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Hockeyplatz",
+  "intro": "Der Gegner hat einen Hockeyplatz. Übernimm ihn und halte ihn bis Runde 8. Dort entstehen neue Hockeyspieler.",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "hockey",
+   "jogger"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "takeOver",
+    "tiles": [
+     [
+      10,
+      2
+     ]
+    ],
+    "text": "Hockeyplatz übernehmen"
+   },
+   {
+    "type": "hold",
+    "tiles": [
+     [
+      10,
+      2
+     ]
+    ],
+    "until": 8,
+    "text": "Platz halten"
+   }
+  ],
+  "rounds": 12,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "7ae35b75c9fea"
+}

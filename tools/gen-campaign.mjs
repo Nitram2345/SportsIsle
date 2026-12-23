@@ -1,4 +1,4 @@
-// Generator for the bundled campaign levels 1-23: the SOURCE of levels/NN-*.json and levels/index.json.
+// Generator for the bundled campaign levels 1-43: the SOURCE of levels/NN-*.json and levels/index.json.
 // Usage: node tools/gen-campaign.mjs [id]   (SEEDS=40 for a longer simulation)
 // Writes the files, then plays every level with a simple bot (human) + the real AI (opponents) and
 // exits 1 if a level is invalid or not won within its round limit. Stars/limits are written by hand below.
@@ -8,6 +8,8 @@ import { nextAction } from '../src/logic/ai.js';
 import { reachable, moveCost } from '../src/logic/movement.js';
 import { playTargets } from '../src/logic/play.js';
 import { apply, productionOptions, idleFacilities } from '../src/logic/game.js';
+import { BUILDINGS } from '../src/config.js';
+import { promoteTargets } from '../src/logic/merge.js';
 import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 
 // ---- level descriptions ---------------------------------------------------------------------
@@ -15,6 +17,8 @@ import { neighbors, distance, parseKey } from '../src/logic/hex.js';
 // bot: { noProduce, guard } (guard: index of the unit that stays on the first own facility) - the bot never produces (shows the level is winnable without).
 const S = (at, units, facilities = []) => ({ at, units, facilities });
 const grid = (w, h, over = {}, base = 'G') => Array.from({ length: h }, (_, r) => Array.from({ length: w }, (_, c) => over[`${c},${r}`] ?? base).join(''));
+// water next to land becomes shallow (U), as the editor does; W/L = deep water
+const shore = rows => rows.map((row, r) => [...row].map((ch, c) => 'WL'.includes(ch) && neighbors(`${c},${r}`, row.length, rows.length).some(k => { const [x, y] = parseKey(k); return !'WLUR'.includes(rows[y][x]); }) ? 'U' : ch).join(''));
 const LEVELS = [
   { id: '01-loslaufen', title: 'Loslaufen', rows: grid(10, 5), starts: [S([0, 2], ['jogger'])],
     intro: 'Tippe auf den Jogger und dann auf ein Feld. So läuft er los. Bring ihn bis zur Fahne!',
@@ -113,6 +117,92 @@ const LEVELS = [
     intro: 'Zwei Wellen Jogger kommen. Halte sie auf! Danach wartet am Rand ein freier Park. Übernimm ihn.',
     slots: [null], units: [], rounds: 16, stars: null,
     goals: [{ type: 'waves', path: [[0, 3], [7, 3], [13, 3]], waves: [{ after: 2, units: ['jogger', 'jogger'] }, { after: 5, units: ['jogger', 'jogger', 'jogger'] }], lives: 3, text: 'Halte die Jogger auf' }, { type: 'takeOver', tiles: [[13, 0]], text: 'Park übernehmen' }] },
+  { id: '24-der-hockeyspieler', title: 'Der Hockeyspieler', starts: [S([1, 2], ['hockey', 'hockey']), S([9, 2], ['jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '4,2': 'F', '6,3': 'H', '6,4': 'H', '5,0': 'F' }),
+    intro: 'Der Hockeyspieler ist stark. Auf Wald und Hügel kann er nicht laufen. Bleib auf freiem Gelände und spiele die Jogger an!',
+    slots: [null, 'amateur'], units: ['hockey'], goal: { type: 'retire', tiles: [] }, rounds: 12, stars: [4, 6] },
+  { id: '25-sprintfeld', title: 'Das Sprintfeld', starts: [S([0, 2], ['jogger', 'hockey'])],
+    rows: grid(12, 5, { '3,1': 'F', '3,2': 'F', '3,3': 'F', '7,0': 'H', '7,1': 'H', '7,3': 'H', '7,4': 'H' }), specials: [{ at: [1, 1], type: 'sprint' }],
+    intro: 'Auf dem Sprintfeld bist du ein paar Runden schneller. Lauf drüber und dann zur Fahne. Beide müssen ankommen!',
+    slots: [null], units: ['jogger', 'hockey'], goal: { type: 'reach', who: 'all', tiles: [[11, 2], [11, 3]] }, rounds: 7, stars: [3, 5] },
+  { id: '26-manndeckung', title: 'Manndeckung', starts: [S([6, 2], ['hockey', 'hockey', 'golfer'])],
+    rows: grid(13, 6, { '3,2': 'H', '4,2': 'H', '5,2': 'H', '7,2': 'H', '8,2': 'H', '9,2': 'H', '3,4': 'H', '4,4': 'H', '5,4': 'H', '7,4': 'H', '8,4': 'H', '9,4': 'H' }),
+    intro: 'Der Hockeyspieler deckt Gegner. Wer neben ihm vorbeiläuft, bleibt stehen. Tipp: Stell ihn an die enge Stelle. Spiele die Jogger an!',
+    slots: [null], units: ['hockey', 'golfer'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '27-kraftraum', title: 'Der Kraftraum', starts: [S([1, 2], ['golfer', 'tennis']), S([9, 2], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F' }), specials: [{ at: [4, 2], type: 'power' }],
+    intro: 'Im Kraftraum spielst du ein paar Runden stärker. Stell dich auf das Feld mit dem Hantel-Zeichen. Dann spiele die Jogger an!',
+    slots: [null, 'amateur'], units: ['golfer', 'tennis'], goal: { type: 'retire', tiles: [] }, rounds: 16, stars: [8, 12] },
+  { id: '28-hockeyplatz', title: 'Der Hockeyplatz', starts: [S([1, 2], ['jogger', 'hockey', 'hockey', 'hockey']), S([10, 2], ['jogger', 'jogger'], [[10, 2]])],
+    rows: grid(12, 5, { '5,1': 'F', '5,3': 'F', '7,2': 'H' }), buildings: [{ at: [10, 2], type: 'hockey' }],
+    intro: 'Der Gegner hat einen Hockeyplatz. Übernimm ihn und halte ihn bis Runde 8. Dort entstehen neue Hockeyspieler.',
+    slots: [null, 'amateur'], units: ['hockey', 'jogger'], rounds: 12, stars: null,
+    goals: [{ type: 'takeOver', tiles: [[10, 2]], text: 'Hockeyplatz übernehmen' }, { type: 'hold', tiles: [[10, 2]], until: 8, text: 'Platz halten' }] },
+  { id: '29-der-fussballer', title: 'Der Fußballer', starts: [S([1, 2], ['soccer', 'soccer']), S([9, 2], ['jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Fußballer ist ein Kämpfer. Wen er trifft, ist benommen und bleibt eine Runde stehen. Spiele die Jogger an!',
+    slots: [null, 'amateur'], units: ['soccer'], goal: { type: 'retire', tiles: [] }, rounds: 16, stars: [8, 12] },
+  { id: '30-zusammenlegen', title: 'Zusammenlegen', starts: [S([1, 2], ['soccer', 'soccer', 'golfer']), S([9, 2], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }), maxRank: 1, bot: { promote: true },
+    intro: 'Stehen zwei gleiche Spieler nebeneinander, kannst du sie zusammenlegen. So wird ein stärkerer Clubspieler mit Stern. Probier es mit den Fußballern!',
+    slots: [null, 'amateur'], units: ['soccer', 'golfer'], goal: { type: 'retire', tiles: [] }, rounds: 14, stars: [7, 10] },
+  { id: '31-ruhepol', title: 'Der Ruhepol', starts: [S([4, 3], ['tennis', 'hockey'], [[3, 2]]), S([9, 3], ['jogger', 'jogger', 'jogger'])],
+    rows: grid(10, 6, { '6,1': 'F', '6,4': 'F', '5,3': 'F' }), buildings: [{ at: [3, 2], type: 'park' }], specials: [{ at: [4, 2], type: 'shield' }], maxRank: 1,
+    intro: 'Auf dem Ruhepol mit dem Gesicht bist du ein paar Runden gelassener. Stell dich dorthin und halte den Park bis Runde 6!',
+    slots: [null, 'amateur'], units: ['tennis', 'hockey'], goal: { type: 'hold', tiles: [[3, 2]], until: 6 }, rounds: 8, stars: null },
+  { id: '32-clubspieler-bauen', title: 'Clubspieler bauen', starts: [S([1, 2], ['golfer', 'golfer', 'golfer'], [[0, 2]]), S([8, 2], ['jogger', 'jogger'], [[8, 2]])],
+    rows: grid(9, 5, { '4,1': 'F', '4,3': 'F', '6,2': 'H' }), buildings: [{ at: [0, 2], type: 'golf' }, { at: [8, 2], type: 'park' }], maxRank: 1, bot: { promote: true, guard: 1 },
+    intro: 'Lege zwei Golfer zusammen. Danach baut der Golfplatz gleich Clubspieler. Übernimm den Park und spiele dann alle Gegner an.',
+    slots: [null, 'amateur'], units: ['golfer', 'jogger'], rounds: 16, stars: null,
+    goals: [{ type: 'takeOver', tiles: [[8, 2]], text: 'Park übernehmen' }, { type: 'retire', tiles: [], text: 'Alle Gegner anspielen' }] },
+  { id: '33-club-welle', title: 'Clubspieler kommen', starts: [S([6, 2], ['soccer', 'soccer', 'hockey', 'hockey'])],
+    rows: grid(13, 6, { '3,2': 'H', '4,2': 'H', '5,2': 'H', '7,2': 'H', '8,2': 'H', '9,2': 'H', '3,4': 'H', '4,4': 'H', '5,4': 'H', '7,4': 'H', '8,4': 'H', '9,4': 'H' }), maxRank: 1,
+    intro: 'Jetzt kommen Gegner mit Stern: Clubspieler. Sie sind stärker. Halte sie gemeinsam auf und spiele sie an!',
+    slots: [null], units: ['soccer', 'hockey'], rounds: 13, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['tennis'], rank: 1 }, { after: 4, units: ['tennis'], rank: 1 }], lives: 3 }] },
+  { id: '34-der-schwimmer', title: 'Der Schwimmer', starts: [S([0, 2], ['swimmer', 'swimmer'])],
+    rows: shore(['GFGWWWWWGFG', 'GGGWWWWWGGG', 'GGGWWWWWGGG', 'GGGWWWWWGGG', 'GFGWWWWWGGF']),
+    intro: 'Der Schwimmer ist im Wasser schnell. An Land ist er langsam. Schwimm übers Meer zur Fahne!',
+    slots: [null], units: ['swimmer'], goal: { type: 'reach', who: 'all', tiles: [[10, 2], [10, 3]] }, rounds: 8, stars: [4, 6] },
+  { id: '35-schwimmbad-insel', title: 'Das Schwimmbad', starts: [S([1, 2], ['swimmer', 'golfer'])],
+    rows: shore(['GGGWWWWWWWWW', 'GGGWWWGGGWWW', 'GGGWWWGGGWWW', 'GGGWWWGGGWWW', 'GGGWWWWWWWWW']), buildings: [{ at: [7, 2], type: 'pool' }],
+    intro: 'Auf der Insel steht ein Schwimmbad. Der Golfer kommt nicht durchs tiefe Wasser. Der Schwimmer schon. Übernimm das Bad!',
+    slots: [null], units: ['swimmer', 'golfer'], goal: { type: 'takeOver', tiles: [[7, 2]] }, rounds: 7, stars: [3, 5] },
+  { id: '36-wege-bauen', title: 'Einen Weg bauen', starts: [S([0, 5], ['jogger', 'torchbearer'])],
+    rows: ['GGGGGGGGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG', 'GGGGGHHGGGGG'], bot: { stay: true },
+    intro: 'Bring den Fackelträger zur Fahne! Tipp: Der Jogger kann einen Weg anlegen. Darauf ist der Fackelträger schneller.',
+    slots: [null], units: ['jogger', 'torchbearer'], goal: { type: 'reach', who: 'torch', tiles: [[11, 5]] }, rounds: 7, stars: [3, 5] },
+  { id: '37-starker-gegner', title: 'Ein starker Gegner', starts: [S([1, 3], ['swimmer', 'swimmer', 'tennis', 'soccer', 'soccer']), S([10, 3], ['jogger', 'golfer', 'tennis', 'jogger'])],
+    rows: shore(['GGGGGGGGGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGLLLLGGGG', 'GGGGGGGGGGGG']),
+    intro: 'Der Gegner ist jetzt stärker: ein stärkerer Gegner. Nutze den See, nur der Schwimmer schwimmt hindurch. Spiele alle an!',
+    slots: [null, 'club'], units: ['swimmer', 'tennis', 'soccer'], maxRank: 1, goal: { type: 'retire', tiles: [] }, rounds: 22, stars: [10, 15] },
+  { id: '38-kuestenwelle', title: 'Die Küstenwelle', starts: [S([6, 2], ['swimmer', 'swimmer', 'hockey', 'hockey'])],
+    rows: shore(['GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGGGGGGGGG', 'GGGGGWWWGGGGG', 'WWWWWWWWWWWWW', 'WWWWWWWWWWWWW']), maxRank: 1,
+    intro: 'Die Jogger laufen an der Küste entlang. Halte sie auf!',
+    slots: [null], units: ['swimmer', 'hockey'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '39-der-karateka', title: 'Der Karateka', starts: [S([1, 2], ['karate', 'karate']), S([9, 2], ['jogger', 'golfer'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Karateka ist zäh. Spielst du ihn direkt von nebenan an, spielt er zurück. Spiele die Gegner an!',
+    slots: [null, 'amateur'], units: ['karate'], goal: { type: 'retire', tiles: [] }, rounds: 18, stars: [9, 14] },
+  { id: '40-konter', title: 'Der Konter', starts: [S([1, 2], ['golfer', 'golfer', 'karate']), S([9, 2], ['karate', 'jogger', 'jogger'])],
+    rows: grid(11, 5, { '4,1': 'F', '6,3': 'F', '5,2': 'H' }),
+    intro: 'Der Karateka spielt zurück, wenn du direkt neben ihm anspielst. Die Golfer spielen aus der Ferne. Dann kontert er nicht!',
+    slots: [null, 'amateur'], units: ['golfer', 'karate'], goal: { type: 'retire', tiles: [] }, rounds: 24, stars: [10, 15] },
+  { id: '41-die-mauer', title: 'Die Mauer', starts: [S([6, 2], ['karate', 'karate', 'hockey'])],
+    rows: grid(13, 6, { '3,2': 'H', '4,2': 'H', '5,2': 'H', '7,2': 'H', '8,2': 'H', '9,2': 'H', '3,4': 'H', '4,4': 'H', '5,4': 'H', '7,4': 'H', '8,4': 'H', '9,4': 'H' }),
+    intro: 'Die Karatekas sind eine Mauer. Die Jogger beißen sich an ihnen fest. Stell sie an die enge Stelle und spiele die Jogger an!',
+    slots: [null], units: ['karate', 'hockey'], rounds: 12, stars: null,
+    goals: [{ type: 'waves', path: [[0, 3], [6, 3], [12, 3]], waves: [{ after: 2, units: ['jogger', 'jogger', 'jogger'] }, { after: 4, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 }] },
+  { id: '42-auf-der-insel', title: 'Auf der Insel', starts: [S([7, 2], ['karate', 'swimmer'], [[7, 2]]), S([1, 2], ['swimmer', 'swimmer', 'swimmer'])],
+    rows: shore(['WWWWWWWWWWWWW', 'GGWWWWGGGWWWW', 'GGGWWWGGGGWWW', 'GGWWWWGGGWWWW', 'WWWWWWWWWWWWW']), buildings: [{ at: [7, 2], type: 'pool' }], bot: { stay: true },
+    intro: 'Halte das Schwimmbad bis Runde 6. Der Karateka ist zäh und hält die Insel. Der Schwimmer hilft im Wasser.',
+    slots: [null, 'amateur'], units: ['swimmer', 'karate'], goal: { type: 'hold', tiles: [[7, 2]], until: 6 }, rounds: 8, stars: null },
+  { id: '43-das-finale-2', title: 'Das Finale am Meer', starts: [S([1, 3], ['swimmer', 'swimmer', 'soccer', 'soccer', 'karate']), S([11, 3], ['jogger', 'golfer', 'tennis', 'karate'])],
+    rows: shore(['GGGWWWWWWGGG', 'GGGWWGGWWGGG', 'GGWWWGGWWWGG', 'GGGWWWWWWGGG', 'GGGGWWWWGGGG', 'GGGGGWWGGGGG']), maxRank: 1,
+    intro: 'Ein Meer mit einer Insel und ein Gegner vom Club. Nur der Schwimmer kommt durchs tiefe Wasser. Nutze alle drei Sportler und spiele alle an!',
+    slots: [null, 'club'], units: ['swimmer', 'soccer', 'karate'], goal: { type: 'retire', tiles: [] }, rounds: 25, stars: [9, 14] },
 ];
 
 // ---- file building --------------------------------------------------------------------------
@@ -121,8 +211,8 @@ function build(d) {
   const f = {
     format: 1, kind: 'level', id: d.id, name: d.title, author: 'Sports Isle', width: w, height: h,
     players: { min: 1, max: d.starts.length }, terrain: d.rows, roads: d.roads ?? [],
-    buildings: d.buildings ?? [], specials: [], starts: d.starts,
-    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
+    buildings: d.buildings ?? [], specials: d.specials ?? [], starts: d.starts,
+    level: { title: d.title, intro: d.intro, slots: d.slots, units: d.units, maxRank: d.maxRank ?? 0, goals: d.goals ?? [d.goal], rounds: d.rounds, stars: d.stars, hideFlags: d.hideFlags ?? false },
   };
   const { map, level } = loadLevel(f);
   const errs = validateLevel(map, level);
@@ -166,9 +256,14 @@ function rivalTargets(s, me, d) {
 
 function humanTurn(s, d) {
   const me = s.level.human, own = () => Object.values(s.units).filter(u => u.owner === me).map(u => u.id).sort();
+  if (d.bot?.promote) for (const id of own()) {
+    const t = s.units[id] && promoteTargets(s, id);
+    if (t?.length) s = apply(s, { type: 'promote', unitId: id, withId: t[0] }).state;
+  }
   if (!d.bot?.noProduce) for (const at of idleFacilities(s)) {
-    const opts = productionOptions(s, me, at).filter(o => o.rank === 0).sort((a, b) => ['golfer', 'tennis', 'jogger'].indexOf(a.unitType) - ['golfer', 'tennis', 'jogger'].indexOf(b.unitType));
-    if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: 0 }).state;
+    const pref = d.units?.length ? d.units : ['golfer', 'tennis', 'jogger'];
+    const opts = productionOptions(s, me, at).sort((a, b) => b.rank - a.rank || pref.indexOf(a.unitType) - pref.indexOf(b.unitType));
+    if (opts[0]) s = apply(s, { type: 'produce', at, unitType: opts[0].unitType, rank: opts[0].rank }).state;
   }
   own().forEach((id, i) => {
     for (let step = 0; step < 6 && !s.result; step++) {
@@ -179,6 +274,7 @@ function humanTurn(s, d) {
         seen.sort((a, b) => a.motivation - b.motivation);
         s = apply(s, { type: 'play', unitId: id, targetId: seen[0].id }).state; return;
       }
+      if (d.bot?.stay && u.type !== 'torchbearer') return;   // others stay put (so they do not block the flag)
       let src;
       if (d.bot?.guard === i) { rivalTargets(s, me, d); src = [d.starts[0].facilities[0].join(',')]; }
       else if (goal.type === 'retire') {
@@ -232,6 +328,12 @@ const index = [];
 for (const d of LEVELS) {
   const b = build(d);
   if (b.errs.length) { console.log(`${d.id}: INVALID`, b.errs); failed = true; continue; }
+  if (d.units.length && parseInt(d.id) >= 24) {   // (levels 1-23 predate this rule) human start units must be allowed (or produced by its own facilities)
+    const ok = new Set(d.units);
+    for (const [c, r] of d.starts[0].facilities) for (const x of d.buildings ?? []) if (x.at[0] === c && x.at[1] === r) BUILDINGS[x.type].produces.forEach(p => ok.add(p));
+    const bad = d.starts[0].units.filter(u => u !== 'torchbearer' && !ok.has(u));
+    if (bad.length) { console.log(`${d.id}: INVALID units`, bad); failed = true; continue; }
+  }
   index.push({ file: d.id + '.json' });
   if (only && only !== d.id) continue;
   writeFileSync(`levels/${d.id}.json`, JSON.stringify(b.file, null, 1) + '\n');

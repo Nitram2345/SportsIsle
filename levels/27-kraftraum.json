@@ -1,0 +1,82 @@
+{
+ "format": 1,
+ "id": "27-kraftraum",
+ "name": "Der Kraftraum",
+ "author": "Sports Isle",
+ "width": 11,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGG",
+  "GGGGFGGGGGG",
+  "GGGGGGGGGGG",
+  "GGGGGGFGGGG",
+  "GGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [
+  {
+   "at": [
+    4,
+    2
+   ],
+   "type": "power"
+  }
+ ],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "golfer",
+    "tennis"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    9,
+    2
+   ],
+   "units": [
+    "jogger",
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Kraftraum",
+  "intro": "Im Kraftraum spielst du ein paar Runden stärker. Stell dich auf das Feld mit dem Hantel-Zeichen. Dann spiele die Jogger an!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "golfer",
+   "tennis"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 16,
+  "stars": [
+   8,
+   12
+  ],
+  "hideFlags": false
+ },
+ "hash": "51e54bdecabfa"
+}

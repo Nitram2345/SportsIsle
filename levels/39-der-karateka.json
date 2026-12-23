@@ -1,0 +1,72 @@
+{
+ "format": 1,
+ "id": "39-der-karateka",
+ "name": "Der Karateka",
+ "author": "Sports Isle",
+ "width": 11,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGG",
+  "GGGGFGGGGGG",
+  "GGGGGHGGGGG",
+  "GGGGGGFGGGG",
+  "GGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "karate",
+    "karate"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    9,
+    2
+   ],
+   "units": [
+    "jogger",
+    "golfer"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Karateka",
+  "intro": "Der Karateka ist zäh. Spielst du ihn direkt von nebenan an, spielt er zurück. Spiele die Gegner an!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "karate"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 18,
+  "stars": [
+   9,
+   14
+  ],
+  "hideFlags": false
+ },
+ "hash": "1b056453d7a520"
+}

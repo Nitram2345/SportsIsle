@@ -1,0 +1,70 @@
+{
+ "format": 1,
+ "id": "34-der-schwimmer",
+ "name": "Der Schwimmer",
+ "author": "Sports Isle",
+ "width": 11,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GFGUWWWUGFG",
+  "GGGUWWWUGGG",
+  "GGGUWWWUGGG",
+  "GGGUWWWUGGG",
+  "GFGUWWWUGGF"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    0,
+    2
+   ],
+   "units": [
+    "swimmer",
+    "swimmer"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Schwimmer",
+  "intro": "Der Schwimmer ist im Wasser schnell. An Land ist er langsam. Schwimm übers Meer zur Fahne!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "swimmer"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      10,
+      2
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "who": "all"
+   }
+  ],
+  "rounds": 8,
+  "stars": [
+   4,
+   6
+  ],
+  "hideFlags": false
+ },
+ "hash": "21421f925aff2"
+}

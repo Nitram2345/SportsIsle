@@ -1,0 +1,72 @@
+{
+ "format": 1,
+ "id": "29-der-fussballer",
+ "name": "Der Fußballer",
+ "author": "Sports Isle",
+ "width": 11,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 2
+ },
+ "terrain": [
+  "GGGGGGGGGGG",
+  "GGGGFGGGGGG",
+  "GGGGGHGGGGG",
+  "GGGGGGFGGGG",
+  "GGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    1,
+    2
+   ],
+   "units": [
+    "soccer",
+    "soccer"
+   ],
+   "facilities": []
+  },
+  {
+   "at": [
+    9,
+    2
+   ],
+   "units": [
+    "jogger",
+    "jogger"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Der Fußballer",
+  "intro": "Der Fußballer ist ein Kämpfer. Wen er trifft, ist benommen und bleibt eine Runde stehen. Spiele die Jogger an!",
+  "slots": [
+   null,
+   "amateur"
+  ],
+  "units": [
+   "soccer"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "retire",
+    "tiles": []
+   }
+  ],
+  "rounds": 16,
+  "stars": [
+   8,
+   12
+  ],
+  "hideFlags": false
+ },
+ "hash": "19349fe58d7161"
+}
