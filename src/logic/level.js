@@ -99,6 +99,19 @@ export function validateLevel(map, level) {
         }
       }
     }
+    if (goal.type === 'waves') {
+      const { path = [], waves = [] } = goal;
+      if (path.length < 2) errs.push('Der Pfad braucht mindestens 2 Punkte.');
+      for (const k of path) if (!TERRAIN[map.tiles[k]?.terrain]?.passable) errs.push(`Pfad-Punkt ${k} muss begehbar sein.`);
+      if (!waves.length) errs.push('Mindestens eine Welle nötig.');
+      waves.forEach((w, n) => {
+        if (!w.units?.length || w.units.length > 8) errs.push(`Welle ${n + 1}: 1 bis 8 Einheiten.`);
+        for (const u of w.units ?? []) if (!UNITS[u]) errs.push(`Welle ${n + 1}: unbekannte Einheit "${u}".`);
+        if (!(w.after >= 1) || (n && w.after <= waves[n - 1].after)) errs.push(`Welle ${n + 1}: "nach" muss mindestens 1 sein und größer als bei der Welle davor.`);
+        if (w.rank !== undefined && !(w.rank >= 0 && w.rank <= 3)) errs.push(`Welle ${n + 1}: Stufe muss 0 bis 3 sein.`);
+      });
+      if (goal.lives !== undefined && !(Number.isInteger(goal.lives) && goal.lives >= 1 && goal.lives <= 5)) errs.push('Pokale müssen 1 bis 5 sein.');
+    }
     if (goal.type === 'retire' && !level.slots.some(s => s !== null)) errs.push('Für dieses Ziel braucht es mindestens einen Computer-Gegner.');
   });
   if (goals.some(g => g.type !== 'retire') && !level.rounds) errs.push('Das Level braucht ein Limit für die Runden.');

@@ -1,6 +1,7 @@
 // Level goals: win/loss checks after every action. Table-driven; new goal types extend GOALS.
 import { cargoOf } from './transport.js';
 import { RULES } from '../config.js';
+import { wavesDone, livesOf, starsForLeaks } from './waves.js';
 
 // 3 stars up to stars[0], 2 up to stars[1], else 1; no thresholds = always 3.
 export const starsFor = (level, round) => !level.stars || round <= level.stars[0] ? 3 : round <= level.stars[1] ? 2 : 1;
@@ -10,10 +11,10 @@ const owns = (state, tiles, who) => tiles.every(k => state.facilities[k]?.owner 
 // won(state, ctx) -> bool; lost(state, ctx) -> reason | null. ctx = { human, goal, escort, at } (at: unit id -> tile, cargo included)
 export const GOALS = {
   retire: {
-    won: (s, c) => s.players.every((p, i) => i === c.human || !p.alive),
+    won: (s, c) => s.players.every((p, i) => i === c.human || p.wave || !p.alive),
     // opponent gives up when the human clearly dominates facilities and units
     concede: (s, c) => {
-      const fac = Object.values(s.facilities), units = Object.values(s.units).flatMap(u => [u, ...cargoOf(u)]);
+      const fac = Object.values(s.facilities), units = Object.values(s.units).flatMap(u => [u, ...cargoOf(u)]).filter(u => !s.players[u.owner].wave);
       return (!fac.length || fac.filter(f => f.owner === c.human).length / fac.length > RULES.concede.facilities) &&
         units.filter(u => u.owner === c.human).length / units.length > RULES.concede.units;
     },
@@ -27,6 +28,7 @@ export const GOALS = {
     won: (s, c) => s.round > c.goal.until && owns(s, c.goal.tiles, c.human),
     lost: (s, c) => owns(s, c.goal.tiles, c.human) ? null : 'lostFacility',
   },
+  waves: { won: s => wavesDone(s), lost: (s, c) => s.level.leaks >= livesOf(c.goal) ? 'waves' : null },
 };
 
 // Make goals[index] the active goal: escort, hold deadline, wave counters are fixed now.
@@ -60,7 +62,7 @@ export function checkLevel(state, events, round = state.round) {
       activateGoal(state, L.goalIndex + 1);
       return checkLevel(state, events, round);
     }
-    const stars = L.goal.type === 'hold' ? 3 : starsFor(L, round), reason = conceded ? 'concede' : undefined;
+    const stars = L.goal.type === 'hold' ? 3 : L.goal.type === 'waves' ? starsForLeaks(livesOf(L.goal), L.leaks) : starsFor(L, round), reason = conceded ? 'concede' : undefined;
     state.result = { won: true, stars, ...(reason && { reason }) }; events.push({ type: 'levelWon', stars, ...(reason && { reason }) });
   } else if (L.rounds && state.round > L.rounds) lose('rounds');
 }
@@ -70,6 +72,7 @@ const GOAL_TEXT = {
   reach: g => g.who === 'torch' ? 'Fackel zur Fahne' : 'Alle zur Fahne',
   takeOver: () => 'Sportstätte übernehmen',
   hold: g => `Sportstätte halten bis Runde ${g.until}`,
+  waves: () => 'Halte die Gegner auf',
 };
 // HUD / intro line; level is the runtime level or state.level
 export const goalLine = (level, round) => {

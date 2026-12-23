@@ -1,5 +1,5 @@
 // Game state and the single entry point for changes: apply(state, action).
-import { UNITS, BUILDINGS, SKINS, TERRAIN, RULES, RANKS } from '../config.js';
+import { UNITS, BUILDINGS, SKINS, TERRAIN, RULES, RANKS, PLAYER_COLORS } from '../config.js';
 import { distance, neighbors } from './hex.js';
 import { random } from './rng.js';
 import { effective, updateMemory, bonus, maxMotivation } from './vision.js';
@@ -10,6 +10,7 @@ import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
 import { checkLevel, activateGoal } from './goals.js';
+import { spawnDue } from './waves.js';
 
 const pick = (state, list) => list[Math.floor(random(state) * list.length)];
 
@@ -30,11 +31,14 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
   // only what would corrupt the state; full playability check is validateMap (UI)
   for (const slot of startSlots) for (const k of map.starts[slot].facilities)
     if (!BUILDINGS[map.tiles[k]?.building]?.takeable) throw new Error(`Startpunkt ${slot + 1}: Feld ${k} ist keine Sportstätte.`);
+  const goals = level?.goals ?? (level?.goal && [level.goal]);
+  // a waves goal brings its own player, always last: never takes over, is never eliminated
+  if (goals?.some(g => g.type === 'waves')) players = [...players, { name: 'Wellen', ai: 'wave', wave: true, color: PLAYER_COLORS.find(c => !players.some(p => p.color === c)) }];
   const { width, height } = map.meta;
   const state = {
     version: 3, rng: seed | 0, mapId: map.meta.id, width, height,
     tiles: structuredClone(map.tiles),
-    players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null })),
+    players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null, ...(p.wave && { wave: true }) })),
     current: 0, round: 1, winner: null,
     units: {}, nextId: 1, facilities: {},
     explored: players.map(() => ({})), lastSeen: players.map(() => ({})),
@@ -47,7 +51,6 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
     const free = freeTilesNear(state, s.at, s.units.length);
     s.units.forEach((type, i) => { if (free[i]) spawnUnit(state, type, pid, free[i]); });
   });
-  const goals = level?.goals ?? (level?.goal && [level.goal]);
   if (goals) {
     const human = startSlots.indexOf(level.slots.indexOf(null));
     state.level = { key: level.key, title: level.title, intro: level.intro, goals: structuredClone(goals), goalIndex: 0, goalStart: 1, rounds: level.rounds, stars: level.stars, units: level.units, maxRank: level.maxRank, hideFlags: !!level.hideFlags, human, escort: [] };
@@ -187,7 +190,7 @@ function tickProduction(state, at, f, events) {
 
 function takeOver(state, at, pid, events) {
   const f = state.facilities[at];
-  if (!f || f.owner === pid) return;
+  if (!f || f.owner === pid || state.players[pid].wave) return;   // wave units never take over
   Object.assign(f, { owner: pid, producing: null, progress: 0, needed: 0, rank: 0, paused: false });
   events.push({ type: 'takenOver', at, player: pid });
   updateMemory(state, pid);
@@ -219,6 +222,7 @@ function endTurn(state, events) {
     for (const b of u.buffs) if (b.fresh) b.fresh = false; else b.turns--;
     u.buffs = u.buffs.filter(b => b.turns > 0);
   }
+  if (state.players[pid].wave) spawnDue(state, events);
   checkElimination(state, events);
   if (state.winner !== null || !state.players.some(p => p.alive)) return;
   let next = pid;
@@ -288,12 +292,12 @@ export function apply(state, action) {
 
 export function checkElimination(state, events) {
   state.players.forEach((p, pid) => {
-    if (!p.alive) return;
+    if (!p.alive || p.wave) return;
     const hasUnit = Object.values(state.units).some(u => u.owner === pid);
     const hasFacility = Object.values(state.facilities).some(f => f.owner === pid);
     if (!hasUnit && !hasFacility) { p.alive = false; events.push({ type: 'eliminated', player: pid }); }
   });
-  const alive = state.players.map((p, i) => p.alive ? i : -1).filter(i => i >= 0);
+  const alive = state.players.map((p, i) => p.alive && !p.wave ? i : -1).filter(i => i >= 0);
   if (alive.length === 1 && state.winner === null && (!state.level?.goal || state.level.goal.type === 'retire')) { state.winner = alive[0]; events.push({ type: 'won', player: alive[0] }); }
 }
 

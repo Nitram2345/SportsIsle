@@ -11,7 +11,7 @@ test('config: every unit blockedBy flag exists on some terrain or is "building"'
 test('config: produced unit types exist, 16 distinct colors, rules from spec', () => {
   for (const b of Object.values(BUILDINGS)) for (const u of b.produces) assert.ok(UNITS[u], u);
   assert.equal(new Set(PLAYER_COLORS).size, 16);
-  assert.deepEqual(RULES, { unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16, concede: { facilities: 0.75, units: 0.9 } });
+  assert.deepEqual(RULES, { waveLives: 3, unitCap: 50, slowdownFrom: 30, slowdownStep: 5, maxPlayers: 16, concede: { facilities: 0.75, units: 0.9 } });
   for (const s of Object.values(SPECIALS)) assert.equal(s.turns, 3);
 });
 test('createEmptyMap is all grass without starts', () => {

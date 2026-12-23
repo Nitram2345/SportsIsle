@@ -22,7 +22,7 @@ export function observe(state, pid, tiles = visibleTiles(state, pid)) {
   for (const [id, e] of Object.entries(seen))
     if (tiles.has(e.at) && state.units[id]?.at !== e.at) delete seen[id];
   for (const u of Object.values(state.units))
-    if (u.owner !== pid && tiles.has(u.at)) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, motivation: u.motivation, rank: u.rank ?? 0 };
+    if (u.owner !== pid && tiles.has(u.at) && !state.players[u.owner].wave) seen[u.id] = { type: u.type, owner: u.owner, at: u.at, motivation: u.motivation, rank: u.rank ?? 0 };
   return { rng, turn, done: old.turn === turn ? [...(old.done ?? [])] : [], seen };
 }
 
@@ -57,7 +57,7 @@ function context(state, pid, notes) {
   const threat = (u, k) => { const a = actors(k); if (a.length < backup(k)) return 0; return Math.min(1, a.reduce((sum, power) => sum + Math.max(1, power - effective(u, 'calm')), 0) / u.motivation); };
   const own = Object.values(state.units).filter(u => u.owner === pid);
   const fields = {}, hits = {};
-  const targetsOf = id => hits[id] ??= playTargets(state, id);   // fog check is costly: once per unit and call
+  const targetsOf = id => hits[id] ??= playTargets(state, id).filter(t => !state.players[state.units[t].owner].wave);   // wave units are not this player's business   // fog check is costly: once per unit and call
   // scouts look for land and facilities, not for fights
   const field = type => fields[type] ??= goalField(state, pid, type, [...targets, ...(fights({ type }) && !UNITS[type].scout ? rivals.filter(fights).map(e => e.at) : [])]);
   return { state, pid, notes, level, tiles, rivals, targets, takeable, threat, field, own, targetsOf };
