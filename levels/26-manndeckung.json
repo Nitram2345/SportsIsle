@@ -1,0 +1,85 @@
+{
+ "format": 1,
+ "id": "26-manndeckung",
+ "name": "Manndeckung",
+ "author": "Sports Isle",
+ "width": 13,
+ "height": 6,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGGGGGGG",
+  "GGGGGGGGGGGGG",
+  "GGGHHHGHHHGGG",
+  "GGGGGGGGGGGGG",
+  "GGGHHHGHHHGGG",
+  "GGGGGGGGGGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [],
+ "starts": [
+  {
+   "at": [
+    6,
+    2
+   ],
+   "units": [
+    "hockey",
+    "hockey",
+    "golfer"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Manndeckung",
+  "intro": "Der Hockeyspieler deckt Gegner. Wer neben ihm vorbeiläuft, muss stehen bleiben. Stell ihn an die enge Stelle und spiele die Jogger an!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "hockey",
+   "golfer"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "waves",
+    "tiles": [],
+    "lives": 3,
+    "path": [
+     [
+      0,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "waves": [
+     {
+      "after": 2,
+      "units": [
+       "jogger",
+       "jogger",
+       "jogger"
+      ]
+     }
+    ]
+   }
+  ],
+  "rounds": 12,
+  "stars": null,
+  "hideFlags": false
+ },
+ "hash": "179090c8d5a8f2"
+}

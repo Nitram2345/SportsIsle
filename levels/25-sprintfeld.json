@@ -1,0 +1,79 @@
+{
+ "format": 1,
+ "id": "25-sprintfeld",
+ "name": "Das Sprintfeld",
+ "author": "Sports Isle",
+ "width": 12,
+ "height": 5,
+ "players": {
+  "min": 1,
+  "max": 1
+ },
+ "terrain": [
+  "GGGGGGGHGGGG",
+  "GGGFGGGHGGGG",
+  "GGGFGGGGGGGG",
+  "GGGFGGGHGGGG",
+  "GGGGGGGHGGGG"
+ ],
+ "roads": [],
+ "buildings": [],
+ "specials": [
+  {
+   "at": [
+    5,
+    2
+   ],
+   "type": "sprint"
+  }
+ ],
+ "starts": [
+  {
+   "at": [
+    0,
+    2
+   ],
+   "units": [
+    "jogger",
+    "hockey"
+   ],
+   "facilities": []
+  }
+ ],
+ "kind": "level",
+ "level": {
+  "title": "Das Sprintfeld",
+  "intro": "Auf dem Sprintfeld bist du ein paar Runden schneller. Lauf drüber und dann zur Fahne. Beide müssen ankommen!",
+  "slots": [
+   null
+  ],
+  "units": [
+   "jogger",
+   "hockey"
+  ],
+  "maxRank": 0,
+  "goals": [
+   {
+    "type": "reach",
+    "tiles": [
+     [
+      11,
+      2
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "who": "all"
+   }
+  ],
+  "rounds": 10,
+  "stars": [
+   5,
+   8
+  ],
+  "hideFlags": false
+ },
+ "hash": "1feaed15cb818e"
+}
