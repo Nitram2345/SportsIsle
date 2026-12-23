@@ -180,6 +180,20 @@ export function createRenderer(canvas) {
       }
     }
 
+    // wave path: dashed line in the wave colour, start and exit markers (always visible, also in fog)
+    const wp = view.wavePath ?? (view.state?.level?.goal?.type === 'waves' ? view.state.level.goal.path : null);
+    if (wp?.length) {
+      const col = view.waveColor ?? view.state?.players.find(p => p.wave)?.color ?? '#ff3b30';
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.setLineDash([2, 8]); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9;
+      ctx.beginPath(); wp.forEach((k, i) => { const { x, y } = px(k); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(HEX_SIZE * 0.9)}px sans-serif`;
+      wp.forEach((k, i) => {
+        const { x, y } = px(k), end = i === wp.length - 1, mark = i === 0 || end;
+        ctx.beginPath(); ctx.arc(x, y, HEX_SIZE * (mark ? 0.5 : 0.22), 0, 6.2832); ctx.fillStyle = col; ctx.globalAlpha = mark ? 0.85 : 1; ctx.fill(); ctx.globalAlpha = 1;
+        if (mark) ctx.fillText(end ? '🥅' : '🌊', x, y + 1);
+      });
+    }
+
     // level goal flags
     ctx.font = `${Math.round(HEX_SIZE * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const st = view.state, hide = st?.level?.hideFlags && !view.goalTiles; // editor (goalTiles) always shows them

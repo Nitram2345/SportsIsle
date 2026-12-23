@@ -74,8 +74,17 @@ const GOAL_TEXT = {
   hold: g => `Sportstätte halten bis Runde ${g.until}`,
   waves: () => 'Halte die Gegner auf',
 };
+export const goalText = g => g.text ?? GOAL_TEXT[g.type](g);
+
+// 🌊 Welle k/m · nächste in r Runden (or Letzte Welle) · 🏆 per remaining life. Rounds until the wave shows up: it spawns at the end of round goalStart+after.
+const waveLine = (level, round) => {
+  const g = level.goal, m = g.waves.length, spawned = level.wavesSpawned ?? 0, leaks = level.leaks ?? 0;
+  const r = spawned < m ? level.goalStart + g.waves[spawned].after - round + 1 : 0, runden = `${r} ${r === 1 ? 'Runde' : 'Runden'}`;
+  const part = spawned >= m ? 'Letzte Welle' : spawned === 0 ? `Welle 1/${m} · kommt in ${runden}` : `Welle ${spawned}/${m} · nächste in ${runden}`;
+  return `${part} · ${'🏆'.repeat(Math.max(0, livesOf(g) - leaks))}`;
+};
 // HUD / intro line; level is the runtime level or state.level
 export const goalLine = (level, round) => {
   const g = level.goal, n = level.goals?.length ?? 1, prefix = n > 1 ? `Ziel ${(level.goalIndex ?? 0) + 1}/${n}: ` : '';
-  return `🏁 ${prefix}${g.text ?? GOAL_TEXT[g.type](g)}` + (level.rounds ? ` · Runde ${round}/${level.rounds}` : '');
+  return `${g.type === 'waves' ? '🌊' : '🏁'} ${prefix}${g.type === 'waves' ? waveLine(level, round) : goalText(g)}` + (level.rounds ? ` · Runde ${round}/${level.rounds}` : '');
 };

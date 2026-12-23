@@ -15,7 +15,8 @@ import { saveGame, clearGame } from '../storage.js';
 import { attachInput } from './input.js';
 import { buildAnim } from '../render/anim.js';
 import { nextInQueue } from './next-queue.js';
-import { goalLine } from '../logic/goals.js';
+import { goalLine, goalText } from '../logic/goals.js';
+import { waveAhead } from '../logic/waves.js';
 
 // respect the OS setting 'reduce motion'
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,7 +54,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
     body.innerHTML = '';
     const h = document.createElement('h3'); h.textContent = L.title;
     const p = document.createElement('p'); p.textContent = L.intro;
-    const q = document.createElement('p'); q.textContent = goalLine(L, 1);
+    const q = document.createElement('p'); q.textContent = goalLine(L, state.round);
     const b = document.createElement('button'); b.className = 'btn'; b.textContent = "Los geht's"; b.onclick = () => d.close();
     body.append(h, p, q, b);
     d.showModal();
@@ -109,12 +110,22 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
       if (e.type === 'pushed') out.push('Gegner zurückgedrängt');
       if (e.type === 'blocked') out.push('Gegner konnte nicht ausweichen');
       if (e.type === 'marking') out.push('Manndeckung – Halt!');
+      if (e.type === 'waveThrough') out.push('🏆 Ein Gegner ist durchgekommen!');
       if (e.type === 'retired') out.push('🏠 Eine Einheit gibt den Sport auf');
       if (e.type === 'eliminated') out.push(`${name(e.player)} ist ausgeschieden`);
       if (e.type === 'buff') out.push(`${SPECIALS[e.special].icon} ${SPECIALS[e.special].name}!`);
       if (e.type === 'produced' && state.units[e.unitId]?.owner === state.current) out.push(`${UNITS[state.units[e.unitId].type].name} ist bereit`);
     }
     if (out.length) toast(out.join('\n'));
+  }
+
+  // next goal of a sequence: a dialog (children could miss a toast)
+  function goalReached(events) {
+    if (!events.some(e => e.type === 'goalReached') || over()) return;
+    const d = $('menu-dialog'), body = $('menu-body'), p = document.createElement('p'), b = document.createElement('button');
+    p.textContent = 'Super! ' + goalText(state.level.goal);
+    b.className = 'btn'; b.textContent = 'Weiter'; b.onclick = () => d.close();
+    body.innerHTML = ''; body.append(p, b); d.showModal();
   }
 
   function act(action) {
@@ -130,6 +141,7 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
       if (action.type === 'endTurn') {
         eliminatedNote = r.events.filter(e => e.type === 'eliminated').map(e => `${state.players[e.player].name} ist ausgeschieden`).join('\n');
       } else describe(r.events);
+      goalReached(r.events);
       // play the action (input is blocked meanwhile); victory waits for the last hit
       const a = action.type === 'endTurn' ? null : buildAnim(before, state, action, r.events, { size: HEX_SIZE, reduced: REDUCED });
       if (a?.duration) {
@@ -423,9 +435,9 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
     }
     if (watcher === UNKNOWN) return over() ? victory() : setTimeout(computerStep, 0);
     const seen = watcher === null ? null : [visibleTiles(before, watcher), visibleTiles(state, watcher)];
-    const visible = !seen || spots(before, r.action).some(k => seen[0].has(k)) || spots(state, r.action).some(k => seen[1].has(k));
+    const visible = !seen || state.players[pid].wave || spots(before, r.action).some(k => seen[0].has(k)) || spots(state, r.action).some(k => seen[1].has(k));
     if (!visible) return over() ? victory() : setTimeout(computerStep, 0);
-    describe(r.events);
+    describe(r.events); goalReached(r.events);
     const a = buildAnim(before, state, r.action, r.events, { size: HEX_SIZE, reduced: REDUCED });
     Object.assign(view, { state, viewer: watcher });
     const next = () => { if (!running) return; if (over()) victory(); else { redraw(); setTimeout(computerStep, 0); } };
@@ -446,7 +458,9 @@ export function startGameView(initial, { renderer, canvas, show, onExit, onLevel
   function beginTurn() {
     show('game');
     watcher = state.current; busy = false; $('hud-end').disabled = false;
-    if (eliminatedNote) { toast(eliminatedNote); eliminatedNote = ''; }
+    const ahead = waveAhead(state);
+    const note = [eliminatedNote, ahead && `Nächste Runde kommt Welle ${ahead}!`].filter(Boolean).join('\n'); eliminatedNote = '';
+    if (note) toast(note);
     skippedQueue = [];   // skips only last for the current turn
     const p = state.players[state.current];
     $('hud-dot').style.background = p.color;

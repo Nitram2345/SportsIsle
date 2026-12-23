@@ -10,7 +10,7 @@ import { doFollow } from './follow.js';
 import { doBoard, doUnload, cargoOf } from './transport.js';
 import { doMerge, doPromote } from './merge.js';
 import { checkLevel, activateGoal } from './goals.js';
-import { spawnDue } from './waves.js';
+import { spawnDue, waveMoved } from './waves.js';
 
 const pick = (state, list) => list[Math.floor(random(state) * list.length)];
 
@@ -41,7 +41,7 @@ export function createGame(map, players, { seed, startSlots, level = null }) {
     players: players.map(p => ({ name: p.name, color: p.color, alive: true, ai: p.ai ?? null, ...(p.wave && { wave: true }) })),
     current: 0, round: 1, winner: null,
     units: {}, nextId: 1, facilities: {},
-    explored: players.map(() => ({})), lastSeen: players.map(() => ({})),
+    explored: players.map(p => p.wave ? Object.fromEntries(Object.keys(map.tiles).map(k => [k, true])) : {}), lastSeen: players.map(() => ({})),
   };
   for (const [k, t] of Object.entries(state.tiles))
     if (BUILDINGS[t.building]?.takeable) state.facilities[k] = { type: t.building, owner: null, producing: null, progress: 0, needed: 0 };
@@ -246,6 +246,7 @@ export function apply(state, action) {
       const u = getUnit(s, action.unitId);
       doMove(s, u, action.path, events);
       takeOver(s, u.at, u.owner, events);
+      if (u.wave) waveMoved(s, u, action.path, events);
       break;
     }
     case 'produce': doProduce(s, action.at, action.unitType, action.rank ?? 0); break;

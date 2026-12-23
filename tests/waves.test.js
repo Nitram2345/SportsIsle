@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../src/logic/game.js';
 import { loadLevel, levelGame, validateLevel } from '../src/logic/level.js';
-import { checkLevel, activateGoal } from '../src/logic/goals.js';
-import { wavePlayer, spawnDue, waveThrough, wavesDone, starsForLeaks } from '../src/logic/waves.js';
+import { checkLevel, activateGoal, goalLine } from '../src/logic/goals.js';
+import { wavePlayer, spawnDue, waveThrough, wavesDone, starsForLeaks, waveAhead } from '../src/logic/waves.js';
 import { visibleUnits, visibleTiles } from '../src/logic/vision.js';
 import { distance } from '../src/logic/hex.js';
+import { playTurn } from '../src/logic/ai.js';
 import { sample, place } from './helpers.js';
 
 const WAVES = { type: 'waves', path: [[0, 2], [5, 2], [9, 2]], waves: [{ after: 1, units: ['jogger', 'jogger', 'jogger'] }], lives: 3 };
@@ -132,4 +133,60 @@ test('validateLevel for waves goals', () => {
   bad({ waves: [{ after: 1, units: Array(9).fill('jogger') }] }, /1 bis 8/);
   bad({ waves: [{ after: 2, units: ['jogger'] }, { after: 2, units: ['jogger'] }] }, /nach/);
   bad({ lives: 6 }, /Pokal/);
+});
+
+// ---- wave controller ----
+const wunit = (s, type, at, pathIndex = 1) => Object.assign(place(s, type, 1, at), { wave: true, pathIndex });
+
+test('wave units walk the path toward the exit, through the waypoint', () => {
+  const { s } = wl(); for (const u of Object.values(s.units)) delete s.units[u.id]; place(s, 'golfer', 0, '5,0');
+  const w = wunit(s, 'jogger', '0,2');
+  let cur = end(s).state, seen = new Set(), last = 99;
+  for (let i = 0; i < 8 && cur.units[w.id]; i++) {
+    cur = playTurn(cur, 1);
+    const u = cur.units[w.id];
+    if (u) { seen.add(u.pathIndex); assert.ok(distance(u.at, '9,2') < last); last = distance(u.at, '9,2'); }
+    cur = end(cur).state;
+  }
+  assert.ok(seen.has(2), 'waypoint 5,2 passed');
+  assert.equal(cur.units[w.id], undefined); assert.equal(cur.level.leaks, 1);
+});
+
+test('wave unit plays a human unit in reach instead of walking', () => {
+  const { s } = wl(); const w = wunit(s, 'golfer', '4,3');
+  const mot = st => Object.values(st.units).filter(u => u.owner === 0).reduce((a, u) => a + u.motivation, 0), before = mot(s);
+  const r = playTurn(end(s).state, 1);
+  assert.ok(mot(r) < before);
+  assert.equal(r.units[w.id].at, '4,3');
+});
+
+test('wave unit reaching the exit leaks', () => {
+  const { s } = wl(); const w = wunit(s, 'jogger', '8,2', 2);
+  const r = playTurn(end(s).state, 1);
+  assert.equal(r.units[w.id], undefined); assert.equal(r.level.leaks, 1);
+});
+
+test('blocked path: wave units wait, the wave turn still ends, no exception', () => {
+  const walls = ['GGGLGGGGGG', 'GGGLGGGGGG', 'GGGGGGGGGG', 'GGGLGGGGGG', 'GGGLGGGGGG'];
+  const { s } = wl({ terrain: walls });
+  place(s, 'golfer', 0, '3,2');
+  wunit(s, 'jogger', '0,2'); wunit(s, 'jogger', '1,2');
+  let cur = end(s).state;
+  for (let i = 0; i < 4 && !cur.result; i++) {
+    cur = playTurn(cur, 1);
+    assert.notEqual(cur.current, 1);
+    if (cur.result) break;
+    cur = end(cur).state;
+  }
+  assert.ok(Object.values(cur.units).some(u => u.wave) || cur.result);
+});
+
+test('wave HUD line, announcement one round ahead, texts', () => {
+  const { s } = wl();                                     // wave 1 spawns at the end of round 2
+  assert.equal(goalLine(s.level, 1), '🌊 Welle 1/1 · kommt in 2 Runden · 🏆🏆🏆 · Runde 1/10');
+  assert.equal(waveAhead(s), 0);
+  s.round = 2; assert.equal(waveAhead(s), 1);
+  assert.equal(goalLine(s.level, 2), '🌊 Welle 1/1 · kommt in 1 Runde · 🏆🏆🏆 · Runde 2/10');
+  s.level.wavesSpawned = 1; s.level.leaks = 1; assert.equal(waveAhead(s), 0);
+  assert.equal(goalLine(s.level, 3), '🌊 Letzte Welle · 🏆🏆 · Runde 3/10');
 });

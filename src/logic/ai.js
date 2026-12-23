@@ -218,9 +218,30 @@ function production(c, at) {
   };
   return options.filter(o => o.rank === 0 || o.time <= 2 * base(o.unitType)).reduce((a, b) => value(b) > value(a) ? b : a);
 }
+// Wave controller: play a human unit in reach (the weakest), else walk toward the next waypoint; stuck units wait.
+function waveAction(state, pid, notes) {
+  const path = state.level?.goal?.path, fields = {};
+  const open = Object.values(state.units).filter(u => u.owner === pid && u.wave && !notes.done.includes(u.id)).sort((a, b) => unitNo(a.id) - unitNo(b.id));
+  for (const u of open) {
+    const fresh = !u.hasMoved && !u.hasPlayed || (u.playsUsed && !u.hasPlayed);
+    const target = fresh && playTargets(state, u.id).sort((a, b) => state.units[a].motivation - state.units[b].motivation)[0];
+    if (target) return { action: { type: 'play', unitId: u.id, targetId: target }, notes };
+    notes.done.push(u.id);
+    const goal = path?.[u.pathIndex];
+    if (!goal || u.hasPlayed || u.playsUsed) continue;
+    const f = fields[u.type + goal] ??= goalField(state, pid, u.type, [goal], false);
+    let best = null;
+    for (const [k, p] of Object.entries(reachable(state, u.id))) if (f[k] < (best ? best[0] : f[u.at] ?? Infinity)) best = [f[k], p];
+    if (best) return { action: { type: 'move', unitId: u.id, path: best[1] }, notes };
+  }
+  return { action: { type: 'endTurn' }, notes };
+}
+
 // Next action for player pid (the current player) plus updated notes to store first.
 export function nextAction(state, pid) {
-  const notes = observe(state, pid), c = context(state, pid, notes);
+  const notes = observe(state, pid);
+  if (state.players[pid].wave) return waveAction(state, pid, notes);
+  const c = context(state, pid, notes);
   const done = id => notes.done.push(id);
   const follow = followStep(c);
   if (follow) return { action: follow, notes };

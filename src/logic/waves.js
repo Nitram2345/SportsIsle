@@ -40,3 +40,18 @@ export const wavesDone = state => {
   const L = state.level, pid = wavePlayer(state);
   return L.wavesSpawned >= L.goal.waves.length && !Object.values(state.units).some(u => u.owner === pid);
 };
+
+// After a wave unit's move: waypoints walked over count; walking over the exit takes the unit off the map.
+export function waveMoved(state, unit, path, events) {
+  const wp = state.level?.goal?.type === 'waves' && state.level.goal.path;
+  if (!wp) return;
+  const walked = path.slice(0, path.indexOf(unit.at) + 1);
+  while (unit.pathIndex < wp.length && walked.includes(wp[unit.pathIndex])) unit.pathIndex++;
+  if (unit.pathIndex >= wp.length) waveThrough(state, unit, events);
+}
+
+// Number of the wave that spawns at the end of this round (announced to the human), else 0.
+export const waveAhead = state => {
+  const L = state.level;
+  return L?.goal?.type === 'waves' && L.wavesSpawned < L.goal.waves.length && L.goalStart + L.goal.waves[L.wavesSpawned].after === state.round ? L.wavesSpawned + 1 : 0;
+};
