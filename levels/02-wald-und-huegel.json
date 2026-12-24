@@ -10,13 +10,13 @@
   "max": 1
  },
  "terrain": [
-  "GGGGGGGGGG",
+  "GTTGGGGTTG",
+  "GGFFHHFFGS",
+  "TGHFFFFHGS",
   "GGFFHHFFGG",
-  "GGHFFFFHGG",
-  "GGFFHHFFGG",
-  "GGHFFFFHGG",
-  "GGFFHHFFGG",
-  "GGGGGGGGGG"
+  "TGHFFFFHTG",
+  "GGFFHHFFGT",
+  "GGSSTTGGTG"
  ],
  "roads": [],
  "buildings": [],
@@ -61,5 +61,5 @@
   ],
   "hideFlags": false
  },
- "hash": "6e5284c5f08dc"
+ "hash": "c1a78227cd18c"
 }
